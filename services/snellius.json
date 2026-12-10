@@ -18,6 +18,8 @@
     "trl": "trl-9",
     "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Snellius",
     "accessPolicy": "https://www.surf.nl/en/access-to-compute-services",
+    "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/nationale-supercomputer.html",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
     "orderType": "order_type-order_required"
   },
   "catalogue": {"eoscExchange": false, "serviceModel": "IaaS", "provider": "SURF"}

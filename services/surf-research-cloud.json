@@ -44,8 +44,8 @@
     "securityContactEmail": "cert@surfcert.nl",
     "trl": "trl-9",
     "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/9798172/SURF+Research+Cloud",
-    "termsOfUse": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/17825957/SRC+Acceptable+Use+Policy",
-    "privacyPolicy": "https://www.surf.nl/en/privacy-statement",
+    "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/surf-research-cloud.html",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
     "accessPolicy": "https://www.surf.nl/en/access-to-compute-services",
     "orderType": "order_type-order_required",
     "accessModes": [

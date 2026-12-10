@@ -45,7 +45,7 @@
       "trl": "trl-8",
       "userManual": "https://netherlands.openaire.eu/content",
       "termsOfUse": "https://www.openaire.eu/terms-of-use",
-      "privacyPolicy": "https://www.openaire.eu/privacy",
+      "privacyPolicy": "https://www.openaire.eu/privacy-policy",
       "accessPolicy": "https://netherlands.openaire.eu/",
       "orderType": "order_type-open_access",
       "accessModes": [
@@ -106,8 +106,8 @@
       "securityContactEmail": "info@surf.nl",
       "trl": "trl-8",
       "userManual": "https://www.surf.nl/en/services/storage-data-management/research-drive",
-      "termsOfUse": "https://www.surf.nl/en/terms-and-conditions",
-      "privacyPolicy": "https://www.surf.nl/en/privacy-statement",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/research-drive.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
       "accessPolicy": "https://servicedesk.surf.nl",
       "orderType": "order_type-order_required",
       "accessModes": [
@@ -171,6 +171,8 @@
       "trl": "trl-9",
       "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Snellius",
       "accessPolicy": "https://www.surf.nl/en/access-to-compute-services",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/nationale-supercomputer.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
       "orderType": "order_type-order_required"
     },
     "catalogue": {
@@ -230,8 +232,8 @@
       "securityContactEmail": "cert@surfcert.nl",
       "trl": "trl-9",
       "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/9798172/SURF+Research+Cloud",
-      "termsOfUse": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/17825957/SRC+Acceptable+Use+Policy",
-      "privacyPolicy": "https://www.surf.nl/en/privacy-statement",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/surf-research-cloud.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
       "accessPolicy": "https://www.surf.nl/en/access-to-compute-services",
       "orderType": "order_type-order_required",
       "accessModes": [
@@ -288,8 +290,8 @@
       "securityContactEmail": "info@surf.nl",
       "trl": "trl-8",
       "userManual": "https://www.surf.nl/en/services/storage-data-management/surffilesender",
-      "termsOfUse": "https://www.surf.nl/en/terms-and-conditions",
-      "privacyPolicy": "https://www.surf.nl/en/privacy-statement",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/surffilesender.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
       "accessPolicy": "https://filesender.surf.nl/",
       "orderType": "order_type-open_access",
       "accessModes": [
