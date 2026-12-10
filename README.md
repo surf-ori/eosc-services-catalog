@@ -35,7 +35,11 @@ The EEN registration URL is then `https://<host>/api` (planned: `https://service
 
 ## Crosswalk to the research landscape
 
-`python tools/bundle.py > site/services.json` bundles all services (also those outside the EOSC Exchange) for the catalogue UI. It adds `catalogue.landscape` (MaLDReTH stages, the short ids SPII 1B uses) and `catalogue.perspective` (`researcher-facing` or `enabling`) from the [SPII 2A taxonomy](https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/): each EOSC service class has `skos:broadMatch` links to stages; a service is researcher-facing when one of its classes that is not marked enabling lands on a researcher-facing stage. Pass a local copy of the taxonomy as the first argument to work offline.
+`python tools/bundle.py > catalogue.json` bundles all services (also those outside the EOSC Exchange) for the catalogue UI. It adds `catalogue.landscape` (MaLDReTH stages, the short ids SPII 1B uses) and `catalogue.perspective` (`researcher-facing` or `enabling`) from the [SPII 2A taxonomy](https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/): each EOSC service class has `skos:broadMatch` links to stages; a service is researcher-facing when one of its classes that is not marked enabling lands on a researcher-facing stage. Pass a local copy of the taxonomy as the first argument to work offline.
+
+## Catalogue UI
+
+[`index.html`](index.html), live at https://surf-ori.github.io/eosc-services-catalog/: one page without a build step. It reads `catalogue.json` (run `tools/bundle.py` again after changing a service), the SURF Design System and the SPII lifecycle wheel (`spii-wheel.js`, which loads the SPII 2A taxonomy itself). Choose a phase or a stage on the wheel, search, and filter on service model, perspective and provider; a card opens the details. `#<service>` (for example `#research-drive`) opens a service directly, and `?embed` hides the header for embedding. Check it locally with `python3 -m http.server`.
 
 ## Other folders
 

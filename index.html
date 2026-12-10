@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SURF EOSC Node · Service catalogue</title>
+<script src="https://surf-ori.github.io/surf-design-system/components/lib/surf-theme.js"></script>
+<script>SURFTheme.init(); if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed")</script>
+<link rel="stylesheet" href="https://surf-ori.github.io/surf-design-system/tokens.css">
+<link rel="stylesheet" href="https://surf-ori.github.io/surf-design-system/components/bundle.css">
+<script src="https://surf-ori.github.io/surf-design-system/components/lib/oat.min.js" defer></script>
+<script src="https://surf-ori.github.io/spii-design-system/spii-wheel.js"></script>
+<style>
+  :root { --land-m: var(--tone-orange-fg); --land-cycle: var(--tone-blue-fg); --land-spii: var(--tone-purple-fg); --w-on-band: var(--fg-on-accent); --spii-gorc-blue: var(--status-info); --spii-phase: var(--bg-3); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: var(--space-5); }
+  .top { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-5); }
+  h2 { font-size: var(--fs-h4); }
+  .top img { height: 40px; } .top h1 { font-size: var(--fs-h4); margin: 0; flex: 1; }
+  .logo-dark, [data-theme="dark"] .logo-light { display: none; } [data-theme="dark"] .logo-dark { display: block; }
+  .embed .top, .embed .intro { display: none; }
+  .layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-6); align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); }
+  .chips button[aria-pressed="true"] { background: var(--bg-accent); color: var(--fg-on-accent); }
+  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-4); }
+  .cards article { cursor: pointer; display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
+  .cards article:hover, .cards article:focus-visible { outline: 2px solid var(--fg-accent); }
+  .cards h3 { margin: 0; font-size: var(--fs-h6); } .cards p { margin: 0; color: var(--fg-2); }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: auto; }
+  .tag { font-size: var(--fs-caption); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--bg-2); color: var(--fg-2); border: 1px solid var(--border-1); }
+  .tag.stage { background: var(--bg-accent-soft); color: var(--fg-accent-strong); }
+  /* the wheel (rules from spii.css of the SPII design system) */
+  .spii-wheel { display: block; width: 100%; height: auto; font-family: var(--font-body, sans-serif); color: var(--foreground); }
+  .spii-wheel .w-band { fill-opacity: .9; } .spii-wheel .w-slice[data-kind="cycle"] .w-band { fill-opacity: .72; }
+  .spii-wheel .w-slice { cursor: pointer; outline: none; } .spii-wheel .w-slice.is-empty { opacity: .35; }
+  .spii-wheel .w-slice:focus-visible .w-band, .spii-wheel .w-slice.is-selected .w-band { stroke: var(--foreground); stroke-width: 6; }
+  .spii-wheel .w-label { font-size: 15px; font-weight: 700; } .spii-wheel .w-code { font: 600 11px var(--font-mono, monospace); fill: var(--w-on-band); opacity: .85; }
+  .spii-wheel .w-hub { fill: var(--card); stroke: var(--border); stroke-width: 2; }
+  .spii-wheel .w-hub-title { font-size: 19px; font-weight: 700; fill: var(--foreground); }
+  .spii-wheel .w-object circle { fill: var(--background); stroke: var(--border); stroke-width: 1.5; } .spii-wheel .w-centre:has(.w-object) .w-hub-title { display: none; }
+  .spii-wheel .w-persp .p-seg { fill: var(--background); stroke: var(--card); stroke-width: 2; } .spii-wheel .w-persp .p-icon { color: var(--spii-gorc-blue); }
+  .spii-wheel .w-phase { fill: var(--spii-phase); stroke: var(--card); stroke-width: 2; }
+  .spii-wheel .w-phase-label { font: 700 12px var(--font-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; fill: var(--foreground); }
+  .w-badge rect { fill: var(--card); fill-opacity: .94; stroke: currentColor; stroke-opacity: .35; } .w-badge { color: var(--foreground); } .w-badge text { font: 700 12px var(--font-body, sans-serif); fill: currentColor; }
+  dialog header h2 { margin: 0; } dialog dl { margin: var(--space-4) 0; display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); } dialog dd { margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img class="logo-light" src="https://surf-ori.github.io/surf-design-system/assets/logo/surf-logo.svg" alt="SURF">
+    <img class="logo-dark" src="https://surf-ori.github.io/surf-design-system/assets/logo/SURF_diap.svg" alt="SURF">
+    <h1>EOSC Node service catalogue</h1>
+    <surf-theme-toggle compact></surf-theme-toggle>
+  </header>
+  <p class="intro">Services for researchers in the Netherlands, ordered along the research lifecycle. Services marked <strong>EOSC</strong> are shared with the European Open Science Cloud through the <a href="https://github.com/surf-ori/eosc-services-catalog#api">catalogue API</a>.</p>
+  <div class="layout">
+    <section aria-labelledby="q1">
+      <h2 id="q1">Where are you in your research?</h2>
+      <div class="chips" id="phases"></div>
+      <svg class="spii-wheel" id="wheel" viewBox="-480 -480 960 960" role="img" aria-label="Research lifecycle: choose a stage"></svg>
+    </section>
+    <section aria-labelledby="q2">
+      <h2 id="q2">What do you want to do?</h2>
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search, e.g. storage, compute" aria-label="Search">
+        <select id="f-model" aria-label="Service model"><option value="">All service models</option><option>SaaS</option><option>PaaS</option><option>IaaS</option></select>
+        <select id="f-persp" aria-label="Perspective"><option value="">Researcher-facing and enabling</option><option value="researcher-facing">Researcher-facing</option><option value="enabling">Enabling</option></select>
+        <select id="f-provider" aria-label="Provider"><option value="">All providers</option></select>
+      </div>
+      <p id="count" class="muted" aria-live="polite"></p>
+      <div class="cards" id="cards"></div>
+    </section>
+  </div>
+</div>
+<dialog id="detail" closedby="any"><form method="dialog"><header><h2 id="d-title"></h2></header><div id="d-body"></div><footer><button value="close">Close</button></footer></form></dialog>
+<script>
+(function () {
+  "use strict";
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var url = function (u) { return /^https?:\/\//.test(u || "") ? u : ""; };
+  var term = function (v) { return String(v || "").split("-").slice(1).join("-").replace(/_/g, " "); };
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { stage: "", phase: "" }, services = [], model = null;
+  var slug = function (b) { return b.id.split(":").pop(); };
+  var stageLabel = function (id) { return model && model.byId[id] ? model.byId[id].label : id; };
+
+  function matches(b) {
+    var c = b.catalogue, s = b.service, q = $("q").value.trim().toLowerCase();
+    var stages = state.stage ? [state.stage] : state.phase ? model.phases.filter(function (p) { return p.id === state.phase; })[0].items : null;
+    return (!stages || c.landscape.some(function (x) { return stages.indexOf(x) >= 0; })) &&
+      (!$("f-model").value || c.serviceModel === $("f-model").value) &&
+      (!$("f-persp").value || c.perspective === $("f-persp").value) &&
+      (!$("f-provider").value || c.provider === $("f-provider").value) &&
+      (!q || [s.name, s.tagline, s.description].concat(s.tags || [], s.categories.map(function (x) { return term(x.category); })).join(" ").toLowerCase().indexOf(q) >= 0);
+  }
+  function render() {
+    var hits = services.filter(matches);
+    $("count").textContent = hits.length + " of " + services.length + " services" + (state.stage ? " for " + stageLabel(state.stage) : "");
+    $("cards").innerHTML = hits.map(function (b) {
+      var s = b.service, c = b.catalogue;
+      return '<article class="card" tabindex="0" data-id="' + esc(slug(b)) + '"><h3>' + esc(s.name) + "</h3><p>" + esc(s.tagline || "") + '</p><div class="tags">' +
+        c.landscape.map(function (x) { return '<span class="tag stage">' + esc(stageLabel(x)) + "</span>"; }).join("") +
+        '<span class="tag">' + esc(c.serviceModel) + '</span><span class="tag">' + esc(c.provider) + "</span>" + (c.eoscExchange ? '<span class="tag">EOSC</span>' : "") + "</div></article>";
+    }).join("") || '<p class="muted">No services match. Try another stage or clear the search.</p>';
+    if (model) drawWheel();
+  }
+  function drawWheel() {
+    var counts = {};
+    services.forEach(function (b) { b.catalogue.landscape.forEach(function (x) { counts[x] = (counts[x] || 0) + 1; }); });
+    var badges = {};
+    Object.keys(counts).forEach(function (k) { badges[k] = [{ svg: '<rect x="3" y="3" width="18" height="18" rx="3"/>', count: counts[k], label: "Services" }]; });
+    $("wheel").innerHTML = SPIIWheel.draw(model, { r0: 150, r1: 380, badges: badges });
+    $("wheel").querySelectorAll(".w-slice").forEach(function (g) {
+      g.classList.toggle("is-selected", g.dataset.id === state.stage);
+      g.classList.toggle("is-empty", !counts[g.dataset.id]);
+    });
+  }
+  function pick(stage) { state.stage = state.stage === stage ? "" : stage; state.phase = ""; phaseButtons(); render(); }
+  function phaseButtons() {
+    if (!model) return;
+    $("phases").innerHTML = [{ id: "", label: "Anywhere" }].concat(model.phases).map(function (p) {
+      return '<button type="button" class="outline small" data-phase="' + esc(p.id) + '" aria-pressed="' + (!state.stage && state.phase === p.id) + '">' + esc(p.label) + "</button>";
+    }).join("");
+  }
+  function open(id) {
+    var b = services.filter(function (x) { return slug(x) === id; })[0]; if (!b) return;
+    var s = b.service, c = b.catalogue, link = function (label, u) { return url(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(label) + "</a>" : ""; };
+    var rows = [
+      ["Stages", c.landscape.map(stageLabel).join(", ")], ["Perspective", c.perspective], ["Service model", c.serviceModel], ["Provider", c.provider],
+      ["Categories", s.categories.map(function (x) { return term(x.category); }).join(", ")], ["Scientific domains", (s.scientificDomains || []).map(function (x) { return term(x.scientificDomain); }).join(", ")],
+      ["For", (s.targetUsers || []).map(term).join(", ")], ["Access", (s.accessModes || []).map(term).join(", ") + (s.orderType ? " · " + term(s.orderType) : "")],
+      ["Languages", (s.languageAvailabilities || []).join(", ")], ["EOSC Exchange", c.eoscExchange ? "Yes, shared with EOSC" : "Not (yet) shared with EOSC"]
+    ];
+    $("d-title").textContent = s.name;
+    $("d-body").innerHTML = "<p>" + esc(s.description) + "</p><dl>" +
+      rows.filter(function (r) { return r[1]; }).map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl><p>" +
+      [link("Website", s.webpage), link("User manual", s.userManual), link("Terms of use", s.termsOfUse), link("Access policy", s.accessPolicy),
+       s.helpdeskEmail ? '<a href="mailto:' + esc(s.helpdeskEmail) + '">Helpdesk</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
+      (url(c.launchUrl) ? '<p><a class="button" href="' + esc(c.launchUrl) + '" target="_blank" rel="noopener">Open ' + esc(s.name) + "</a></p>" : "");
+    history.replaceState(null, "", "#" + id);
+    if (!$("detail").open) $("detail").showModal();
+  }
+
+  $("cards").addEventListener("click", function (e) { var a = e.target.closest("article[data-id]"); if (a) open(a.dataset.id); });
+  $("cards").addEventListener("keydown", function (e) { var a = e.target.closest("article[data-id]"); if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(a.dataset.id); } });
+  $("wheel").addEventListener("click", function (e) { var g = e.target.closest(".w-slice"); if (g) pick(g.dataset.id); });
+  $("wheel").addEventListener("keydown", function (e) { var g = e.target.closest(".w-slice"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(g.dataset.id); } });
+  $("phases").addEventListener("click", function (e) { var b = e.target.closest("button[data-phase]"); if (b) { state.phase = b.dataset.phase; state.stage = ""; phaseButtons(); render(); } });
+  ["q", "f-model", "f-persp", "f-provider"].forEach(function (id) { $(id).addEventListener("input", render); });
+  $("detail").addEventListener("close", function () { history.replaceState(null, "", location.pathname + location.search); });
+
+  Promise.all([
+    fetch("catalogue.json").then(function (r) { return r.json(); }),
+    SPIIWheel.load().catch(function () { return null; })
+  ]).then(function (res) {
+    services = res[0].sort(function (a, b) { return a.service.name.localeCompare(b.service.name); }); model = res[1];
+    if (!model) { $("wheel").outerHTML = '<p class="muted">The research lifecycle could not be loaded. You can still search the services.</p>'; $("phases").hidden = true; }
+    Array.from(new Set(services.map(function (b) { return b.catalogue.provider; }))).sort().forEach(function (p) { $("f-provider").insertAdjacentHTML("beforeend", "<option>" + esc(p) + "</option>"); });
+    phaseButtons(); render();
+    if (location.hash) open(decodeURIComponent(location.hash.slice(1)));
+  });
+})();
+</script>
+</body>
+</html>
