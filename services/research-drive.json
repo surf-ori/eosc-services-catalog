@@ -1,0 +1,57 @@
+{
+  "id": "surf-node:servicebundle:research-drive",
+  "service": {
+    "id": "surf-node:servicebundle:research-drive",
+    "abbreviation": "RD",
+    "name": "Research Drive",
+    "webpage": "https://www.surf.nl/en/services/storage-data-management/research-drive",
+    "description": "Does your research team need a lot of storage capacity for research data? Are you working with other institutions, industry or international partners? Research Drive allows you to store and share your research data in an online environment.",
+    "tagline": "Secure and flexible collaboration",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-engineering_and_technology"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-storage_services"
+      },
+      {
+        "category": "service_classification-research_support_collaboration"
+      }
+    ],
+    "targetUsers": [
+      "target_user-research_communities",
+      "target_user-research_groups",
+      "target_user-research_projects",
+      "target_user-researchers"
+    ],
+    "tags": [
+      "drive",
+      "research",
+      "storage-data-management",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN",
+      "NL"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "securityContactEmail": "info@surf.nl",
+    "trl": "trl-8",
+    "userManual": "https://www.surf.nl/en/services/storage-data-management/research-drive",
+    "termsOfUse": "https://www.surf.nl/en/terms-and-conditions",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement",
+    "accessPolicy": "https://servicedesk.surf.nl",
+    "orderType": "order_type-order_required",
+    "accessModes": [
+      "access_mode-other"
+    ]
+  },
+  "catalogue": {
+    "eoscExchange": true,
+    "serviceModel": "SaaS",
+    "provider": "SURF"
+  }
+}
