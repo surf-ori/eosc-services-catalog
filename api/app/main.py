@@ -6,10 +6,11 @@ import json
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
+from api import scrape
 from api.eosc_model import PagingServiceBundle, ServiceBundle
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,6 +47,17 @@ def get_catalogue() -> FileResponse:
     """Every service (also those outside the EOSC Exchange) with `catalogue`: stages, perspective, practices
     (`tools/bundle.py`). Not part of the EEN interface; the EEN reads `/api/services`."""
     return FileResponse(CATALOGUE_FILE, media_type="application/json")
+
+
+@app.get("/api/scrape", tags=["catalogue"], summary="Read a service's web page into a partial service bundle")
+def get_scrape(url: str = Query(..., description="The service's web page (http or https, public address)")) -> dict:
+    """For the "Add your tool" form: the fields the page gives about itself (`api/scrape.py`)."""
+    try:
+        return scrape.scrape(scrape.fetch(url), url)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    except OSError as e:
+        raise HTTPException(502, f"The page could not be read: {e}") from e
 
 
 @app.get("/api/services", response_model=PagingServiceBundle, response_model_exclude_none=True, tags=["services"])
