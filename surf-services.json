@@ -1,0 +1,1279 @@
+[
+ {
+  "group": "Compute",
+  "items": [
+   {
+    "name": "Cloud Research Consultancy",
+    "url": "https://www.surf.nl/en/services/compute/cloud-research-consultancy",
+    "prefill": {
+     "service": {
+      "name": "Cloud Research Consultancy",
+      "description": "Cloud Research Consultancy provides hands-on support to create cloud research environments that meet technical and scientific requirements. We guide teams from initial concepts through deployment and long-term operations, ensuring reliable, efficient infrastructure designed for collaboration.",
+      "webpage": "https://www.surf.nl/en/services/compute/cloud-research-consultancy",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "High-performance Dataprocessing",
+    "url": "https://www.surf.nl/en/services/compute/high-performance-data-processing",
+    "prefill": {
+     "service": {
+      "name": "High-performance data processing",
+      "description": "Do you want to process and store large amounts of data? Our team of experts will support you in using our high-throughput data processing systems and storage solutions.",
+      "webpage": "https://www.surf.nl/en/services/compute/high-performance-data-processing",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/1474704/Data+Processing+-+GRID",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "HPC Cloud",
+    "url": "https://www.surf.nl/en/services/compute/hpc-cloud",
+    "prefill": {
+     "service": {
+      "name": "HPC Cloud: your flexible computing environment",
+      "description": "With HPC Cloud, you have control over your computing infrastructure, for yourself or your project team. Depending on your needs, you can expand the infrastructure. You can use different operating systems and analysis software. HPC Cloud is hosted in our data centre and you get access via SURF Research Cloud.",
+      "webpage": "https://www.surf.nl/en/services/compute/hpc-cloud",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "LUMI",
+    "url": "https://www.surf.nl/en/services/compute/lumi",
+    "prefill": {
+     "service": {
+      "name": "LUMI",
+      "description": "LUMI: One of Europe’s fastest supercomputers",
+      "webpage": "https://www.surf.nl/en/services/compute/lumi",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/LUMI",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SANE",
+    "url": "https://www.surf.nl/en/services/compute/sane",
+    "prefill": {
+     "service": {
+      "name": "SANE - Trusted research environment for analysing sensitive data",
+      "description": "Een veilige onderzoeksomgeving waarin onderzoekers gevoelige data analyseren terwijl dataleveranciers de volledige controle over de data behouden. SANE is onderdeel van SURF Research Cloud.",
+      "webpage": "https://www.surf.nl/en/services/compute/sane",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Working+with+sensitive+data",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Snellius: the National Supercomputer",
+    "url": "https://www.surf.nl/en/services/compute/snellius-the-national-supercomputer",
+    "prefill": {
+     "service": {
+      "name": "Snellius: the National Supercomputer",
+      "description": "Would you like to use the largest system in the Netherlands in terms of high-performance computing, fast processors and GPUs, a very fast internal network, lots of memory space and the ability to process large data sets? Meet our National Supercomputer Snellius.",
+      "webpage": "https://www.surf.nl/en/services/compute/snellius-the-national-supercomputer",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Snellius",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURF Research Cloud",
+    "url": "https://www.surf.nl/en/services/compute/surf-research-cloud",
+    "prefill": {
+     "service": {
+      "name": "SURF Research Cloud",
+      "description": "SURF Research Cloud is a portal where you easily build a virtual research environment. You can use preconfigured workspaces and datasets or add them yourself. Institutions, research communities and suppliers can contribute to Research Cloud's functionality and catalogue by integrating their computing and data services.",
+      "webpage": "https://www.surf.nl/en/services/compute/surf-research-cloud",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "group": "Flexible education",
+  "items": [
+   {
+    "name": "edubadges",
+    "url": "https://www.surf.nl/en/services/flexible-education/edubadges",
+    "prefill": {
+     "service": {
+      "name": "edubadges",
+      "description": "edubadges is the platform for digital certificates for Dutch education. With an edubadge, you give students or workers proof of the knowledge and skills they have acquired. An edubadge is issued digitally within SURF's secure and reliable platform.",
+      "webpage": "https://www.surf.nl/en/services/flexible-education/edubadges",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "eduXchange",
+    "url": "https://www.surf.nl/en/services/flexible-education/eduxchange",
+    "prefill": {
+     "service": {
+      "name": "eduXchange",
+      "description": "With eduXchange, students can easily choose minors and modules, both at their own institution and elsewhere. They are guaranteed that ECs earned elsewhere will be recognised by their own institution. In this way, studying without borders becomes the new standard.",
+      "webpage": "https://www.surf.nl/en/services/flexible-education/eduxchange",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/195885285/eduXchange+wat+is+het",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Kies Op Maat",
+    "url": "https://www.surf.nl/en/services/flexible-education/kies-op-maat",
+    "prefill": {
+     "service": {
+      "name": "Kies op Maat",
+      "description": "Kies op Maat offers a broad range of education from more than 30 institutions. Students can easily enrol for a minor or course at another educational institution. Kies op Maat will be incorporated into EduXchange and will be phased out as a standalone service.",
+      "webpage": "https://www.surf.nl/en/services/flexible-education/kies-op-maat",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "support@kiesopmaat.nl",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFeduhub",
+    "url": "https://www.surf.nl/en/services/flexible-education/surfeduhub",
+    "prefill": {
+     "service": {
+      "name": "SURFeduhub",
+      "description": "SURFeduhub is the platform for sharing educational data between Dutch educational institutions. Safely and via open standards. For example, students can easily view the educational programmes of their own institution and other institutions, timetables or study progress information.",
+      "webpage": "https://www.surf.nl/en/services/flexible-education/surfeduhub",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/198967324/SURFeduhub",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "group": "Identity & access management",
+  "items": [
+   {
+    "name": "edu.nl",
+    "url": "https://www.surf.nl/en/services/identity-access-management/edunl",
+    "prefill": {
+     "service": {
+      "name": "edu.nl: privacy-friendly URL shortener",
+      "description": "edu.nl is the privacy-friendly URL shortener for education and research. Edu.nl's shortened links do not store visitors' personal data.",
+      "webpage": "https://www.surf.nl/en/services/identity-access-management/edunl",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "eduID",
+    "url": "https://www.surf.nl/en/services/identity-and-access-management/eduid",
+    "prefill": {
+     "service": {
+      "name": "eduID: a single digital identity for education and research",
+      "description": "eduID is an institution-independent digital identity that allows students to access any educational institution: before, during and after their studies. You can also use eduID to give researchers, internship supervisors, alumni, professionals and other external parties secure access to your institution's applications.",
+      "webpage": "https://www.surf.nl/en/services/identity-and-access-management/eduid",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/136183907/eduID",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURF Research Access Management",
+    "url": "https://www.surf.nl/en/services/identity-access-management/surf-research-access-management",
+    "prefill": {
+     "service": {
+      "name": "SURF Research Access Management",
+      "description": "Easy, efficient and secure login for researchers. An optimised authorisation and authentication service: SURF Research Access Management.",
+      "webpage": "https://www.surf.nl/en/services/identity-access-management/surf-research-access-management",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/display/IAM/Advantages+of+SRAM",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFconext",
+    "url": "https://www.surf.nl/en/services/identity-access-management/surfconext",
+    "prefill": {
+     "service": {
+      "name": "SURFconext",
+      "description": "Let your users log in to all the cloud services your institution uses with one username and password. Both for services that everyone uses and services for small specialist teams. Secure, easy and privacy-friendly.",
+      "webpage": "https://www.surf.nl/en/services/identity-access-management/surfconext",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "info@surfconext.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/pages/viewpage.action?pageId=128909843",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFsecureID",
+    "url": "https://www.surf.nl/en/services/identity-and-access-management/surfsecureid",
+    "prefill": {
+     "service": {
+      "name": "SURFsecureID",
+      "description": "With SURFsecureID you add an extra step to logging in: the user logs in with a username, password and a second factor, such as a mobile app (tiqr). SURFsecureID also has different levels of reliability: your institution can choose which level is desired for a particular application. You can also combine SURFsecureID with Microsoft Azure MFA.",
+      "webpage": "https://www.surf.nl/en/services/identity-and-access-management/surfsecureid",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/IAM/pages/74222689/FAQ+SURFsecureID",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "group": "Network connectivity",
+  "items": [
+   {
+    "name": "eduroam",
+    "url": "https://www.surf.nl/en/services/network-connectivity/eduroam",
+    "prefill": {
+     "service": {
+      "name": "eduroam",
+      "description": "With eduroam, students, teachers, staff and researchers can easily and securely access your own institution's fixed and wireless network. But also at all other institutions that offer eduroam.",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/eduroam",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "eduroam Visitor Access",
+    "url": "https://www.surf.nl/en/services/network-connectivity/eduroam-visitor-access",
+    "prefill": {
+     "service": {
+      "name": "eduroam Visitor Access",
+      "description": "With eduroam Visitor Access, you easily create temporary eduroam accounts for your visitors. They get access to the same secure and reliable Wi-Fi network as your own users. It doesn't matter whether they are one person or a large group.",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/eduroam-visitor-access",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "EVPN",
+    "url": "https://www.surf.nl/en/services/network-connectivity/evpn",
+    "prefill": {
+     "service": {
+      "name": "SURFlicht trails",
+      "description": "A super-fast, exclusive connection. Need a super-fast, highly reliable connection to another institution, data centre or service provider, for example? With SURFlichtpaden you create an exclusive, direct connection outside the public Internet. Our lightpaths offer extra security, reliability and high, guaranteed capacity.",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/evpn",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "processupport@surf.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/111706377/ii.+Dienstcomponent+-+Private+Connectivity+-+EVPN",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Internet",
+    "url": "https://www.surf.nl/en/services/network-connectivity/internet",
+    "prefill": {
+     "service": {
+      "name": "SURFinternet",
+      "description": "SURFinternet offers Dutch education and research a faster, reliable internet connection, from 1 to 100 Gigabits per second.",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/internet",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "processupport@surf.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/111706375/i.+Dienstcomponent+-+Internet",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "IoTnet Pilot",
+    "url": "https://www.surf.nl/en/services/network-connectivity/iotnet",
+    "prefill": {
+     "service": {
+      "name": "IoTnet | Pilot",
+      "description": "Maak met deze pilot-dienst gebruik van een gecontroleerd en betrouwbaar IoT-netwerk: specifiek voor het aansluiten van draadloze low-power sensoren en andere IoT-devices. Zo kunnen gebruikers altijd snel en eenvoudig aan de slag en blijft de data binnen ons eigen gecontroleerde SURF-netwerk.",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/iotnet",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/248545478/Voorbeelden+van+toepassingen ",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "iotroam",
+    "url": "https://www.surf.nl/en/services/network-connectivity/iotroam",
+    "prefill": {
+     "service": {
+      "name": "iotroam",
+      "description": "With iotroam, you can connect IoT devices to your own institution's network in a secure and traceable way. With the self-service portal, students, faculty, staff and researchers can easily connect their own devices.",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/iotroam",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/User+manual+iotroam",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "NetherLight",
+    "url": "https://www.surf.nl/en/services/network-connectivity/netherlight",
+    "prefill": {
+     "service": {
+      "name": "NetherLight",
+      "description": "NetherLight is a crucial node for exchanging research traffic. It is an open network exchange located in Amsterdam that connects research and education communities (European and international) to each other. It also connects Dutch R&E communities to the services of various cloud providers.",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/netherlight",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/142574132/NetherLight",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Secondary Site Connection",
+    "url": "https://www.surf.nl/en/services/network-connectivity/secondary-site-connection",
+    "prefill": {
+     "service": {
+      "name": "Connection dislocation",
+      "description": "Connect all your locations to the SURF network",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/secondary-site-connection",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/111706383/v.+Dienstcomponent+-+Secondary+Site+Connection",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURF Time&Frequency",
+    "url": "https://www.surf.nl/en/services/network-connectivity/surf-timefrequency",
+    "prefill": {
+     "service": {
+      "name": "SURF Time&Frequency",
+      "description": "SURF Time&Frequency delivers time and frequency signals at various levels of precision via the SURF network. This enables research institutions to carry out experiments where precision synchronisation is crucial, without relying on GPS.",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/surf-timefrequency",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/111706381/iv.+Dienstcomponent+-+Time+Frequency",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFdomains",
+    "url": "https://www.surf.nl/en/services/network-connectivity/surfdomains",
+    "prefill": {
+     "service": {
+      "name": "SURF domains",
+      "description": "As an ICT administrator, you register and transfer internet domains easily via SURFdomeinen. Managing the DNS is also easy, via the online portal.",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/surfdomains",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/198967846/DNS+Firewall",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFfirewall",
+    "url": "https://www.surf.nl/en/services/network-connectivity/surffirewall",
+    "prefill": {
+     "service": {
+      "name": "SURFfirewall",
+      "description": "SURFfirewall takes procurement and management of your firewall out of your hands. For a fixed monthly fee, you get a firewall that we manage and that is scalable in capacity and functionality. You no longer have to worry about it. You only manage the rules yourself, via our user-friendly portal. So you stay in control.",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/surffirewall",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/147095560/SURFfirewall",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFwireless",
+    "url": "https://www.surf.nl/en/services/network-connectivity/surfwireless",
+    "prefill": {
+     "service": {
+      "name": "SURFwireless",
+      "description": "Your users want a fast Wi-Fi network that is available anytime, anywhere. Purchasing and maintaining such a network requires a lot of time and knowledge. SURFwireless offers Wifi as a Service. This provides you with a reliable, high-quality wifi6 network, which you can use for years to come.",
+      "webpage": "https://www.surf.nl/en/services/network-connectivity/surfwireless",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/198967459/SURFwireless",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "group": "Procurement & delivery",
+  "items": [
+   {
+    "name": "Content Procurement",
+    "url": "https://www.surf.nl/en/services/procurement-contracting/content-procurement",
+    "prefill": {
+     "service": {
+      "name": "Content Procurement",
+      "description": "As a library at a university, university of applied sciences or university medical centre, make use of our services in the areas of content brokerage, open access and research intelligence.",
+      "webpage": "https://www.surf.nl/en/services/procurement-contracting/content-procurement",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "IT procurement",
+    "url": "https://www.surf.nl/en/services/procurement-delivery/it-procurement",
+    "prefill": {
+     "service": {
+      "name": "IT procurement",
+      "description": "Joint purchasing on the best terms",
+      "webpage": "https://www.surf.nl/en/services/procurement-delivery/it-procurement",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURF Vendor Compliance",
+    "url": "https://www.surf.nl/en/services/procurement-delivery/surf-vendor-compliance",
+    "prefill": {
+     "service": {
+      "name": "Suppliers Compliance Services",
+      "description": "Through SURF, the members make joint agreements with ICT and content suppliers on the supply and purchase of products and services. In this way, the members jointly ensure scale and an efficient point of contact for suppliers.",
+      "webpage": "https://www.surf.nl/en/services/procurement-delivery/surf-vendor-compliance",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFcumulus",
+    "url": "https://www.surf.nl/en/services/procurement-delivery/surfcumulus",
+    "prefill": {
+     "service": {
+      "name": "SURFcumulus | Safe and easy to the cloud",
+      "description": "Do you also want to legitimately and securely deploy cloud services from top providers? Then use SURFcumulus!",
+      "webpage": "https://www.surf.nl/en/services/procurement-delivery/surfcumulus",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/SURFcumulusinfo/pages/195857876/Home+SURFcumulus",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFspot",
+    "url": "https://www.surf.nl/en/services/procurement-delivery/surfspot",
+    "prefill": {
+     "service": {
+      "name": "SURFspot: the ict webshop for inexpensive hardware and software",
+      "description": "SURFspot is the ict webstore with special education discounts on software and hardware for students and staff of educational institutions, UMCs, libraries and museums. We offer a choice of over 450 items from renowned suppliers such as Adobe, IBM, Norton, McAfee and Microsoft. Discounts run up to 90% compared to recommended retail prices.",
+      "webpage": "https://www.surf.nl/en/services/procurement-delivery/surfspot",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "info@surfspot.nl",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "group": "Publishing",
+  "items": [
+   {
+    "name": "Auteursrechten.nl",
+    "url": "https://www.surf.nl/en/services/publishing/auteursrechtennl",
+    "prefill": {
+     "service": {
+      "name": "Copyright.co.uk",
+      "description": "Auteursrechten.nl offers you 1 central place to go for reliable information on copyright issues and related laws and regulations. You will find legal information, practical resources and tools.",
+      "webpage": "https://www.surf.nl/en/services/publishing/auteursrechtennl",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://auteursrechten.nl/bronvermelding/handleiding-de-apa-richtlijnen-uitgelegd/",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Content eXchange Platform Pilot",
+    "url": "https://www.surf.nl/en/services/publishing/content-exchange-platform",
+    "prefill": {
+     "service": {
+      "name": "Content eXchange Platform | Pilot",
+      "description": "The Content eXchange Platform (CXP) enables you to build new portals. This allows you to make content easily accessible, access information from various source systems via a single, simple connection.",
+      "webpage": "https://www.surf.nl/en/services/publishing/content-exchange-platform",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "CopyrightCheck",
+    "url": "https://www.surf.nl/en/services/publishing/copyrightcheck",
+    "prefill": {
+     "service": {
+      "name": "CopyrightCheck",
+      "description": "CopyrightCheck analyses learning materials provided to students in the digital learning environment (LMS). These are automatically classified as copyrighted, open access or proprietary. This provides insight into the use of digital learning materials.",
+      "webpage": "https://www.surf.nl/en/services/publishing/copyrightcheck",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "edusources",
+    "url": "https://www.surf.nl/en/services/publishing/edusources",
+    "prefill": {
+     "service": {
+      "name": "edusources",
+      "description": "Finding, sharing and creating open educational materials: edusources is the go-to platform for teachers. Here you’ll find the knowledge and expertise you need to get started with open educational materials within your institution.",
+      "webpage": "https://www.surf.nl/en/services/publishing/edusources",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "info@edusources.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/74225319/edusources",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "HBO Kennisbank",
+    "url": "https://www.surf.nl/en/services/publishing/hbo-kennisbank",
+    "prefill": {
+     "service": {
+      "name": "HBO Knowledge Bank",
+      "description": "In the HBO Knowledge Bank, you will find more than 60,000 publications by professors, lecturer-researchers and students of universities of applied sciences. Reuse them to improve your own research or teaching. Of course, you can also upload your own work to inspire others.",
+      "webpage": "https://www.surf.nl/en/services/publishing/hbo-kennisbank",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "MORIS Pilot",
+    "url": "https://www.surf.nl/en/services/publishing/moris-pilot",
+    "prefill": {
+     "service": {
+      "name": "MORIS pilot",
+      "description": "MORIS (Modular Open Research Information System) is a flexible, modular and open system for managing and sharing research information at universities of applied sciences.",
+      "webpage": "https://www.surf.nl/en/services/publishing/moris-pilot",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Persistent Identifiers",
+    "url": "https://www.surf.nl/en/services/publishing/persistent-identifiers",
+    "prefill": {
+     "service": {
+      "name": "Persistent Identifiers",
+      "description": "Persistent Identifiers (PIDs) ensure that your objects, such as research data, can always be found and remain so. PIDs can be compared to an ISBN number for books. Even if the location or underlying infrastructure changes, the reference remains intact.",
+      "webpage": "https://www.surf.nl/en/services/publishing/persistent-identifiers",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/102827214/Persistent+Identifiers+PIDs",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Publinova",
+    "url": "https://www.surf.nl/en/services/publishing/publinova",
+    "prefill": {
+     "service": {
+      "name": "Publinova",
+      "description": "Publinova is the national platform that makes practice-based research findable and visible to all, and where researchers and professors can share their expertise with colleagues from other universities of applied sciences and professionals from the field.",
+      "webpage": "https://www.surf.nl/en/services/publishing/publinova",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Research Activity Identifier (RAiD)",
+    "url": "https://www.surf.nl/en/services/publishing/raid",
+    "prefill": {
+     "service": {
+      "name": "Research Activity Identifier (RAiD) | Pilot",
+      "description": "RAiD, the persistent identifier for research projects, helps you keep your information about resources, funding and contributors updated and connected.",
+      "webpage": "https://www.surf.nl/en/services/publishing/raid",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "ShareControl",
+    "url": "https://www.surf.nl/en/services/publishing/sharecontrol",
+    "prefill": {
+     "service": {
+      "name": "ShareControl - Control of data and plagiarism | SURF.nl",
+      "description": "ShareControl allows you to share data with plagiarism scan providers, without losing control of the data.",
+      "webpage": "https://www.surf.nl/en/services/publishing/sharecontrol",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURF Data Repository",
+    "url": "https://www.surf.nl/en/services/publishing/surf-data-repository",
+    "prefill": {
+     "service": {
+      "name": "Data Repository makes large datasets findable and accessible",
+      "description": "Have you completed your research and want to make the data available to others? SURF Data Repository offers long-term storage of large datasets.",
+      "webpage": "https://www.surf.nl/en/services/publishing/surf-data-repository",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Data+Repository",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFsharekit",
+    "url": "https://www.surf.nl/en/services/publishing/surfsharekit",
+    "prefill": {
+     "service": {
+      "name": "SURFsharekit",
+      "description": "Upload your research publications, theses and educational resources sustainably and share them open access or with a specific group via SURFsharekit.",
+      "webpage": "https://www.surf.nl/en/services/publishing/surfsharekit",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "info@surfsharekit.nl",
+      "userManual": "https://www.wikiwijs.nl/",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "group": "Security",
+  "items": [
+   {
+    "name": "Cybersave Yourself",
+    "url": "https://www.surf.nl/en/services/security/cybersave-yourself",
+    "prefill": {
+     "service": {
+      "name": "Making students and staff aware of security and privacy issues?",
+      "description": "Then use Cybersave Yourself. This service includes an online toolkit and ready-to-use e-modules you can get started with in no time.",
+      "webpage": "https://www.surf.nl/en/services/security/cybersave-yourself",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "eduVPN",
+    "url": "https://www.surf.nl/en/services/security/eduvpn",
+    "prefill": {
+     "service": {
+      "name": "eduVPN: secure internet access everywhere",
+      "description": "eduVPN is a highly secure and an open source-based VPN solution. It allows students, teachers and researchers to securely browse the internet from anywhere and you can give them secure access to your institution's protected systems.",
+      "webpage": "https://www.surf.nl/en/services/security/eduvpn",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "OZON and NOZON",
+    "url": "https://www.surf.nl/en/services/security/ozon-and-nozon",
+    "prefill": {
+     "service": {
+      "name": "OZON and NOZON",
+      "description": "OZON is the sector-wide cyber crisis exercise for education and research that takes place every two years. During OZON, you practice how to respond in the event of a cyber crisis and find out whether, as an institution, you are already well prepared for a cyber crisis.In 2024, you can participate in NOZON, the light variant of OZON: a table-top exercise at IT or strategic level.",
+      "webpage": "https://www.surf.nl/en/services/security/ozon-and-nozon",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://www.surf.nl/files/2023-11/handleiding-nozon.pdf",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFaudit",
+    "url": "https://www.surf.nl/en/services/security/surfaudit",
+    "prefill": {
+     "service": {
+      "name": "SURFaudit: insight and overview of your information security and privacy",
+      "description": "SURFaudit allows you to test what level of information security and privacy protection your institution is at and compare it with the entire education and research sector.",
+      "webpage": "https://www.surf.nl/en/services/security/surfaudit",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/195885453/SURFaudit",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFcert",
+    "url": "https://www.surf.nl/en/services/security/surfcert",
+    "prefill": {
+     "service": {
+      "name": "SURFcert",
+      "description": "SURFcert gives you 24/7 support from our experts in case of security incidents. SURFcert also offers you various security solutions to optimise security at your institution yourself. Have you noticed a security incident in your institution's network? Then contact us directly via cert@surfcert.nl or +31 6 22 92 35 64 (24x7).",
+      "webpage": "https://www.surf.nl/en/services/security/surfcert",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFcertificates",
+    "url": "https://www.surf.nl/en/services/security/surfcertificates",
+    "prefill": {
+     "service": {
+      "name": "SURFcertificates",
+      "description": "Via SURFcertificates, you can apply for various types of certificates at relatively low cost. Certificates are important for your institution's IT security: they encrypt information between clients and web servers and can sign documents or software.",
+      "webpage": "https://www.surf.nl/en/services/security/surfcertificates",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://www.surf.nl/en/case-study/extending-everything-manually-will-soon-just-be-impossible-to-do",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFsoc",
+    "url": "https://www.surf.nl/en/services/security/surfsoc",
+    "prefill": {
+     "service": {
+      "name": "SURFsoc",
+      "description": "24/7 monitoring of your institution's ict infrastructure",
+      "webpage": "https://www.surf.nl/en/services/security/surfsoc",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://wiki.surfnet.nl/pages/viewpage.action?spaceKey=SURFsoc&title=SURFsoc",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "group": "Storage & data management",
+  "items": [
+   {
+    "name": "Backup & Restore Pilot",
+    "url": "https://www.surf.nl/en/services/storage-data-management/backup-restore",
+    "prefill": {
+     "service": {
+      "name": "Backup & Restore | Pilot",
+      "description": "SURF’s Backup & Restore pilot service allows you to create secure and reliable backups of documents and data. Critical data is transmitted securely and stored at SURF. The backup enables data to be restored to the most recent version or an earlier one.",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/backup-restore",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "userManual": "https://www.ibm.com/docs/en/storage-protect/latest",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Data Archive",
+    "url": "https://www.surf.nl/en/services/storage-data-management/data-archive",
+    "prefill": {
+     "service": {
+      "name": "Data Archive",
+      "description": "Want to store your data safely and for a long time? The Data Archive is the perfect place for that, even if it involves petabytes. From the archive, you also have quick access to our computing services.",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/data-archive",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "dCache",
+    "url": "https://www.surf.nl/en/services/storage-data-management/dcache",
+    "prefill": {
+     "service": {
+      "name": "dCache",
+      "description": "dCache is an online storage platform ideally suited for large data sets from projects that use high-throughput data processing. Such as data from sensors, DNA sequences, telescopes and satellites.",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/dcache",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Nextcloud pilot Pilot",
+    "url": "https://www.surf.nl/en/services/storage-data-management/nextcloud-pilot-by-surf",
+    "prefill": {
+     "service": {
+      "name": "Nextcloud pilot",
+      "description": "The Nextcloud pilot by SURF is a pilot project involving SURF members, aimed at gaining practical experience with a collaboration environment based on Nextcloud Hub. Nextcloud is an open-source collaboration platform. In this way, we are exploring alternatives to big tech applications as a sector.",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/nextcloud-pilot-by-surf",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/248316414/SURF+Works  ",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Object Store",
+    "url": "https://www.surf.nl/en/services/storage-data-management/object-store",
+    "prefill": {
+     "service": {
+      "name": "Object Store",
+      "description": "Object Store is an online storage service for storing large amounts of research data. This service is ideal for storing different types of data. Your storage space can grow indefinitely, while keeping your data quickly and easily accessible.",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/object-store",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Object+Store",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "RDM Storage Scale-out",
+    "url": "https://www.surf.nl/en/services/storage-data-management/rdm-storage-scale-out",
+    "prefill": {
+     "service": {
+      "name": "RDM Storage Scale-out",
+      "description": "Do you need extra storage capacity for research data? With the Storage scale-out module for iRODS, you make simple and flexible use of the Data Archive at SURF. For example, for storing large datasets or data that are not actively used.",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/rdm-storage-scale-out",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Research Drive",
+    "url": "https://www.surf.nl/en/services/storage-data-management/research-drive",
+    "prefill": {
+     "service": {
+      "name": "Research Drive",
+      "description": "Does your research team need a lot of storage capacity for research data? Are you working with other institutions, industry or international partners? Research Drive allows you to store and share your research data in an online environment.",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/research-drive",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/117178951/RD+User+manual",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFdrive",
+    "url": "https://www.surf.nl/en/services/storage-data-management/surfdrive",
+    "prefill": {
+     "service": {
+      "name": "SURFdrive",
+      "description": "Store and share your files securely in the cloud. With SURFdrive, store, synchronise and share your files easily and securely in SURF's community cloud. SURFdrive is the personal cloud storage service for Dutch education and research.",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/surfdrive",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/205193802/SD+Getting+the+Nextcloud+desktop+app",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "SURFfilesender",
+    "url": "https://www.surf.nl/en/services/storage-data-management/surffilesender",
+    "prefill": {
+     "service": {
+      "name": "SURFfilesender",
+      "description": "Send files securely and encrypted. With SURFfilesender, you send large files, such as research data, with confidence. The files are stored in the Netherlands. Encryption offers extra security.",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/surffilesender",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "userManual": "https://servicedesk.surf.nl/wiki/x/2QHcCw#English",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   },
+   {
+    "name": "Yoda Hosting",
+    "url": "https://www.surf.nl/en/services/storage-data-management/yoda-hosting",
+    "prefill": {
+     "service": {
+      "name": "Yoda Hosting",
+      "description": "With Yoda, you can securely store, add metadata to, analyse, publish and archive data. You can also collaborate easily, even outside your institution. By having Yoda hosted at SURF, you do not need to know as much about the technology behind it, and you can use our data storage solutions.",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/yoda-hosting",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "languageAvailabilities": [
+       "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Yoda+Hosting",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv"
+     },
+     "catalogue": {
+      "provider": "SURF"
+     }
+    }
+   }
+  ]
+ }
+]

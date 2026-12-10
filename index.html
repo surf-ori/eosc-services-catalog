@@ -32,6 +32,9 @@
   .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-1) var(--space-4); margin-bottom: var(--space-3); }
   #a-practices details { margin-bottom: var(--space-2); } #a-practices .checks { grid-template-columns: 1fr; }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }
+  #f-start .group { margin: var(--space-1) 0 0; } #f-start .group input { margin: 0; }
+  #add-form[data-check] [data-todo] { background: var(--bg-accent-soft); outline: 2px solid var(--fg-accent); outline-offset: 3px; border-radius: var(--radius-sm); }
+  #add-form[data-check] details:has([data-todo]) > summary { color: var(--fg-accent-strong); }
   #json-out { max-height: 24rem; font-size: var(--fs-caption); }
   .layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-6); align-items: start; }
   @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
@@ -103,6 +106,15 @@
   <h1>Add your tool</h1>
   <p>Describe your service or tool. The form builds the record the catalogue and the EOSC EU Node use (EEN Guidelines V7.2). Send it as a GitHub issue: a check turns it into a pull request, and a maintainer reviews it before it appears. Your draft is kept in this browser.</p>
   <form id="add-form" novalidate>
+    <fieldset id="f-start">
+      <legend>Start from a web page</legend>
+      <p class="hint">Pick a SURF service, or give the address of your tool's page. What the page says is filled in below; the fields still to do are highlighted.</p>
+      <div class="two">
+        <div><label for="a-pick">SURF service</label><select id="a-pick"><option value="">Choose a SURF service</option></select></div>
+        <div><label for="a-url">Or a web page</label><fieldset class="group"><input id="a-url" type="url" placeholder="https://"><button type="button" id="a-scrape">Fill in</button></fieldset></div>
+      </div>
+      <p id="a-todo" class="hint" role="status" aria-live="polite"></p>
+    </fieldset>
     <fieldset>
       <legend>The service</legend>
       <div class="two">
@@ -120,13 +132,13 @@
         <div data-field><label for="a-tags">Tags</label><input id="a-tags" name="service.tags" placeholder="comma separated"></div>
       </div>
     </fieldset>
-    <fieldset data-group="service.categories" data-required><legend>EOSC category</legend><p class="hint">Choose at least one. The stages below are suggested from it.</p></fieldset>
+    <fieldset data-group="service.categories" data-required data-name="EOSC category"><legend>EOSC category</legend><p class="hint">Choose at least one. The stages below are suggested from it.</p></fieldset>
     <fieldset id="f-stages"><legend>Research lifecycle stages</legend><p class="hint">Suggested from the EOSC category; change them if they don't fit.</p><div class="checks" id="a-stages"></div></fieldset>
     <fieldset id="f-practices"><legend>Open science practices</legend><p class="hint">Which practices at these stages does your tool help with? Optional.</p><div id="a-practices"></div></fieldset>
     <fieldset>
       <legend>Who and how</legend>
-      <div data-group="service.scientificDomains" data-required><p class="label">Scientific domains</p></div>
-      <details><summary>Target users</summary><div data-group="service.targetUsers" data-required></div></details>
+      <div data-group="service.scientificDomains" data-required data-name="Scientific domains"><p class="label">Scientific domains</p></div>
+      <details><summary>Target users</summary><div data-group="service.targetUsers" data-required data-name="Target users"></div></details>
       <div class="two">
         <div data-field><label for="a-lang">Languages</label><input id="a-lang" name="service.languageAvailabilities" value="EN" required placeholder="EN, NL"></div>
         <div data-field><label for="a-trl">Technology readiness</label><select id="a-trl" name="service.trl" required><option value="">Choose</option></select></div>
@@ -165,12 +177,17 @@
   // The services come from the catalogue API; ?api=<base> points elsewhere (e.g. http://127.0.0.1:8000/api).
   // While the API is not online yet (develop mode), the static copy next to this page is the fallback.
   var API = new URLSearchParams(location.search).get("api") || "https://services.eosc.nl/api";
+  API = API.replace(/\/$/, "");
+  // JSON from a URL; an error carries the API's own message (detail) when there is one, and none when the API is unreachable
+  function get(u, ms) {
+    var ctl = new AbortController(), t = ms && setTimeout(function () { ctl.abort(); }, ms);
+    return fetch(u, { signal: ctl.signal }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw Object.assign(new Error(r.status), { detail: d.detail }); return d; });
+    }).finally(function () { clearTimeout(t); });
+  }
   function loadServices() {
-    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 4000);
-    var get = function (u) { return fetch(u, u === "catalogue.json" ? {} : { signal: ctl.signal }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
-    return get(API.replace(/\/$/, "") + "/catalogue").then(function (d) { $("source").textContent = "Services from the catalogue API (" + API + ")."; return d; })
-      .catch(function () { $("source").textContent = "Develop mode: the catalogue API is not reachable, so the services come from the static copy on this site."; return get("catalogue.json"); })
-      .finally(function () { clearTimeout(t); });
+    return get(API + "/catalogue", 4000).then(function (d) { $("source").textContent = "Services from the catalogue API (" + API + ")."; return d; })
+      .catch(function () { $("source").textContent = "Develop mode: the catalogue API is not reachable, so the services come from the static copy on this site."; return get("catalogue.json"); });
   }
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var url = function (u) { return /^https?:\/\//.test(u || "") ? u : ""; };
@@ -311,7 +328,8 @@
     return { id: id, service: b.service, catalogue: b.catalogue };
   }
   function fill(b) {
-    form.reset(); b = b || {}; var s = b.service || {}, c = b.catalogue || {};
+    var start = [$("a-pick").value, $("a-url").value];
+    form.reset(); $("a-pick").value = start[0]; $("a-url").value = start[1]; b = b || {}; var s = b.service || {}, c = b.catalogue || {};
     Array.from(form.elements).forEach(function (el) {
       var part = el.name.split("."), src = part[0] === "service" ? s : part[0] === "catalogue" ? c : null; if (!src) return;
       var v = src[part[1]], wrap = VOCAB[el.name] && VOCAB[el.name][2];
@@ -324,8 +342,21 @@
     renderStages(checked("catalogue.landscape"));
     update();
   }
+  // the required fields and groups that are still empty, highlighted once a page was read or a send failed
+  function todo() {
+    var missing = [];
+    form.querySelectorAll("[data-field]").forEach(function (f) {
+      var c = f.querySelector("[required]"), empty = !!c && !c.value.trim();
+      f.toggleAttribute("data-todo", empty); if (empty) missing.push(f.querySelector("label").textContent);
+    });
+    form.querySelectorAll("[data-required]").forEach(function (g) {
+      var empty = !g.querySelector("input:checked");
+      g.toggleAttribute("data-todo", empty); if (empty) missing.push(g.dataset.name);
+    });
+    $("a-todo").textContent = !form.dataset.check ? "" : missing.length ? "Still to fill in (highlighted): " + missing.join(", ") + "." : "All required fields are filled in. Check them, then send.";
+  }
   function update() {
-    var b = toBundle();
+    var b = toBundle(); todo();
     $("json-out").textContent = JSON.stringify(b, null, 2);
     try { localStorage.setItem(DRAFT, JSON.stringify(b)); } catch (e) { /* private mode */ }
     return b;
@@ -352,7 +383,7 @@
     update();
   });
   form.addEventListener("submit", function (e) {
-    e.preventDefault(); if (!valid()) return;
+    e.preventDefault(); form.dataset.check = "1"; todo(); if (!valid()) return;
     var b = update(), json = JSON.stringify(b, null, 2), base = REPO + "/issues/new?template=add-service.yml&title=" + encodeURIComponent("Add service: " + b.service.name);
     var link = base + "&service=" + encodeURIComponent(json);
     if (link.length > 7500) { // too long for a link: the JSON goes on the clipboard and as a file
@@ -362,6 +393,34 @@
     } else say("The issue opens in a new tab. Check it and press Create.");
     window.open(link, "_blank", "noopener");
   });
+  // read a page: through the API, or in develop mode from the stored copy of SURF's own pages (surf-services.json)
+  var surfPages = {};
+  function readPage(u) {
+    if (!/^https?:\/\//.test(u)) { say(""); $("a-todo").textContent = "Give an address that starts with http:// or https://."; return; }
+    $("a-todo").textContent = "Reading " + u + " …";
+    var apply = function (d, how) {
+      // a new page replaces what the previous page said; the classification stays
+      var b = toBundle(), s = d.service || {}, page = "name abbreviation tagline description webpage logo tags helpdeskEmail securityContactEmail userManual termsOfUse privacyPolicy accessPolicy".split(" ");
+      page.forEach(function (k) { delete b.service[k]; });
+      Object.keys(s).forEach(function (k) { b.service[k] = s[k]; });
+      if ((d.catalogue || {}).provider) b.catalogue.provider = d.catalogue.provider;
+      fill(b); form.dataset.check = "1"; todo();
+      $("a-todo").textContent = Object.keys(s).length + " fields filled in " + how + ". " + $("a-todo").textContent;
+    };
+    get(API + "/scrape?url=" + encodeURIComponent(u), 20000).then(function (d) { apply(d, "from the page"); }).catch(function (e) {
+      if (e.detail) { $("a-todo").textContent = e.detail; return; }
+      if (surfPages[u]) apply(surfPages[u], "from the stored copy of SURF's page (develop mode: the API is not online yet)");
+      else { var b = toBundle(); b.service.webpage = u; fill(b); form.dataset.check = "1"; todo(); $("a-todo").textContent = "Develop mode: the API that reads pages is not online yet, so only the SURF services in the list can be filled in. " + $("a-todo").textContent; }
+    });
+  }
+  $("a-pick").addEventListener("change", function () { if (this.value) { $("a-url").value = this.value; readPage(this.value); } });
+  $("a-scrape").addEventListener("click", function () { readPage($("a-url").value.trim()); });
+  $("a-url").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); readPage(this.value.trim()); } });
+  get("surf-services.json").then(function (tree) {
+    $("a-pick").insertAdjacentHTML("beforeend", tree.map(function (g) {
+      return '<optgroup label="' + esc(g.group) + '">' + g.items.map(function (i) { surfPages[i.url] = i.prefill; return '<option value="' + esc(i.url) + '">' + esc(i.name) + "</option>"; }).join("") + "</optgroup>";
+    }).join(""));
+  }).catch(function () { $("a-pick").closest("div").hidden = true; });
   $("a-download").addEventListener("click", download);
   $("a-import").addEventListener("click", function () { $("a-file").click(); });
   $("a-file").addEventListener("change", function () {
@@ -369,7 +428,7 @@
     f.text().then(JSON.parse).then(function (b) { fill(b); say("Imported " + f.name + "."); }).catch(function () { say(f.name + " is not a service record (JSON)."); });
     this.value = "";
   });
-  $("a-clear").addEventListener("click", function () { try { localStorage.removeItem(DRAFT); } catch (e) {} fill({ service: { languageAvailabilities: ["EN"] } }); say(""); });
+  $("a-clear").addEventListener("click", function () { try { localStorage.removeItem(DRAFT); } catch (e) {} delete form.dataset.check; $("a-pick").value = $("a-url").value = ""; fill({ service: { languageAvailabilities: ["EN"] } }); say(""); });
 
   // ---------- views ----------
   function route() {
