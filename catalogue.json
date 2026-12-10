@@ -1,0 +1,312 @@
+[
+  {
+    "id": "surf-node:servicebundle:nl-research-portal",
+    "service": {
+      "id": "surf-node:servicebundle:nl-research-portal",
+      "abbreviation": "NLRP",
+      "name": "Netherlands Research Portal",
+      "webpage": "https://netherlands.openaire.eu/",
+      "description": "A comprehensive collection of Dutch open research information, covering publications, research data sets, and research software items from Dutch repositories and CRIS systems, linked to research grants and research-performing organisations across the Netherlands.",
+      "tagline": "Discover Dutch open research outputs",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-publishing_discovery"
+        }
+      ],
+      "targetUsers": [
+        "target_user-research_communities",
+        "target_user-research_groups",
+        "target_user-research_projects",
+        "target_user-researchers",
+        "target_user-policy_makers",
+        "target_user-innovators",
+        "target_user-other",
+        "target_user-funders",
+        "target_user-businesses"
+      ],
+      "tags": [
+        "catalogue",
+        "metadata",
+        "netherlands",
+        "openaire",
+        "research"
+      ],
+      "languageAvailabilities": [
+        "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "securityContactEmail": "info@surf.nl",
+      "trl": "trl-8",
+      "userManual": "https://netherlands.openaire.eu/content",
+      "termsOfUse": "https://www.openaire.eu/terms-of-use",
+      "privacyPolicy": "https://www.openaire.eu/privacy-policy",
+      "accessPolicy": "https://netherlands.openaire.eu/",
+      "orderType": "order_type-open_access",
+      "accessModes": [
+        "access_mode-free"
+      ]
+    },
+    "catalogue": {
+      "eoscExchange": true,
+      "serviceModel": "SaaS",
+      "provider": "SURF",
+      "landscape": [
+        "publish",
+        "share"
+      ],
+      "perspective": "researcher-facing"
+    }
+  },
+  {
+    "id": "surf-node:servicebundle:research-drive",
+    "service": {
+      "id": "surf-node:servicebundle:research-drive",
+      "abbreviation": "RD",
+      "name": "Research Drive",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/research-drive",
+      "description": "Does your research team need a lot of storage capacity for research data? Are you working with other institutions, industry or international partners? Research Drive allows you to store and share your research data in an online environment.",
+      "tagline": "Secure and flexible collaboration",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-engineering_and_technology"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-storage_services"
+        },
+        {
+          "category": "service_classification-research_support_collaboration"
+        }
+      ],
+      "targetUsers": [
+        "target_user-research_communities",
+        "target_user-research_groups",
+        "target_user-research_projects",
+        "target_user-researchers"
+      ],
+      "tags": [
+        "drive",
+        "research",
+        "storage-data-management",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "securityContactEmail": "info@surf.nl",
+      "trl": "trl-8",
+      "userManual": "https://www.surf.nl/en/services/storage-data-management/research-drive",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/research-drive.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://servicedesk.surf.nl",
+      "orderType": "order_type-order_required",
+      "accessModes": [
+        "access_mode-other"
+      ]
+    },
+    "catalogue": {
+      "eoscExchange": true,
+      "serviceModel": "SaaS",
+      "provider": "SURF",
+      "landscape": [
+        "store",
+        "preserve",
+        "plan",
+        "share"
+      ],
+      "perspective": "researcher-facing"
+    }
+  },
+  {
+    "id": "surf-node:servicebundle:snellius",
+    "service": {
+      "id": "surf-node:servicebundle:snellius",
+      "name": "Snellius",
+      "webpage": "https://www.surf.nl/en/services/compute/snellius-the-national-supercomputer",
+      "description": "Snellius is the Dutch national supercomputer. It is ideally suited for large-scale experiments, such as simulations and modelling, with many fast AMD CPUs, GPGPUs and high-memory nodes linked by a fast internal network.",
+      "tagline": "The Dutch national supercomputer",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-compute_services"
+        }
+      ],
+      "targetUsers": [
+        "target_user-researchers",
+        "target_user-research_groups",
+        "target_user-research_projects"
+      ],
+      "accessModes": [
+        "access_mode-paid",
+        "access_mode-peer_reviewed"
+      ],
+      "tags": [
+        "hpc",
+        "supercomputer",
+        "compute",
+        "gpu",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "securityContactEmail": "cert@surfcert.nl",
+      "trl": "trl-9",
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Snellius",
+      "accessPolicy": "https://www.surf.nl/en/access-to-compute-services",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/nationale-supercomputer.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "orderType": "order_type-order_required"
+    },
+    "catalogue": {
+      "eoscExchange": false,
+      "serviceModel": "IaaS",
+      "provider": "SURF",
+      "landscape": [
+        "process",
+        "analyse"
+      ],
+      "perspective": "enabling"
+    }
+  },
+  {
+    "id": "surf-node:servicebundle:surf-research-cloud",
+    "service": {
+      "id": "surf-node:servicebundle:surf-research-cloud",
+      "abbreviation": "SRC",
+      "name": "SURF Research Cloud",
+      "webpage": "https://eosc.nl/",
+      "description": "SURF Research Cloud is a portal where you easily build a virtual research environment. You can use preconfigured workspaces and datasets or add them yourself. Institutions, research communities and suppliers can contribute to Research Cloud's functionality and catalogue by integrating their computing and data services.",
+      "tagline": "Create reproducible research environments",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-science_gateways"
+        },
+        {
+          "category": "service_classification-compute_services"
+        }
+      ],
+      "targetUsers": [
+        "target_user-providers",
+        "target_user-research_communities",
+        "target_user-research_groups",
+        "target_user-research_infrastructure_managers",
+        "target_user-research_organisations",
+        "target_user-research_projects",
+        "target_user-researchers",
+        "target_user-students"
+      ],
+      "tags": [
+        "cloud",
+        "compute",
+        "research",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "securityContactEmail": "cert@surfcert.nl",
+      "trl": "trl-9",
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/9798172/SURF+Research+Cloud",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/surf-research-cloud.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://www.surf.nl/en/access-to-compute-services",
+      "orderType": "order_type-order_required",
+      "accessModes": [
+        "access_mode-free"
+      ]
+    },
+    "catalogue": {
+      "eoscExchange": true,
+      "serviceModel": "PaaS",
+      "provider": "SURF",
+      "landscape": [
+        "analyse",
+        "process"
+      ],
+      "perspective": "researcher-facing"
+    }
+  },
+  {
+    "id": "surf-node:servicebundle:surffilesender",
+    "service": {
+      "id": "surf-node:servicebundle:surffilesender",
+      "abbreviation": "S",
+      "name": "SURFfilesender",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/surffilesender",
+      "description": "Send files securely and encrypted. With SURFfilesender, you send large files, such as research data, with confidence. The files are stored in the Netherlands. Encryption offers extra security.",
+      "tagline": "Send and receive files easily",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-engineering_and_technology"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-networking_services"
+        }
+      ],
+      "targetUsers": [
+        "target_user-research_communities",
+        "target_user-research_groups",
+        "target_user-research_projects",
+        "target_user-researchers"
+      ],
+      "tags": [
+        "storage-data-management",
+        "surf",
+        "surffilesender"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "info@surf.nl",
+      "securityContactEmail": "info@surf.nl",
+      "trl": "trl-8",
+      "userManual": "https://www.surf.nl/en/services/storage-data-management/surffilesender",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/surffilesender.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://filesender.surf.nl/",
+      "orderType": "order_type-open_access",
+      "accessModes": [
+        "access_mode-free"
+      ]
+    },
+    "catalogue": {
+      "eoscExchange": true,
+      "serviceModel": "SaaS",
+      "provider": "SURF",
+      "landscape": [
+        "share",
+        "access"
+      ],
+      "perspective": "enabling"
+    }
+  }
+]
