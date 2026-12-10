@@ -42,7 +42,12 @@
   .chips button[aria-pressed="true"] { background: var(--bg-accent); color: var(--fg-on-accent); }
   .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-4); }
-  .cards article { cursor: pointer; display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
+  .cards article { cursor: pointer; display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding-top: 0; overflow: hidden; }
+  /* the picture bleeds to the card's edges (Oat's .card padding is --oat-space-6) */
+  .card-img { display: block; width: calc(100% + 2 * var(--oat-space-6)); max-width: none; margin: 0 calc(-1 * var(--oat-space-6)) var(--space-2); aspect-ratio: 16 / 9; object-fit: cover; background: var(--bg-2); }
+  .card-img.ph { display: grid; place-items: center; background: var(--bg-accent-soft); color: var(--fg-accent-strong); font-weight: var(--weight-bold); font-size: var(--fs-h2); letter-spacing: var(--tracking-wide); }
+  .card-img.whole { object-fit: contain; padding: var(--space-4); background: var(--bg-1); }
+  dialog .card-img { width: 100%; margin: 0 0 var(--space-4); border-radius: var(--radius-md); }
   .cards article:hover, .cards article:focus-visible { outline: 2px solid var(--fg-accent); }
   .cards h3 { margin: 0; font-size: var(--fs-h6); } .cards p { margin: 0; color: var(--fg-2); }
   .tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: auto; }
@@ -128,6 +133,7 @@
         <div data-field><label for="a-launch">Start the tool at</label><input id="a-launch" name="catalogue.launchUrl" type="url" placeholder="https://"></div>
         <div data-field><label for="a-provider">Provider</label><input id="a-provider" name="catalogue.provider" required placeholder="e.g. SURF, a university"></div>
         <div data-field><label for="a-model">Service model</label><select id="a-model" name="catalogue.serviceModel" required><option value="">Choose</option><option>SaaS</option><option>PaaS</option><option>IaaS</option></select></div>
+        <div data-field><label for="a-image">Picture for the card</label><input id="a-image" name="catalogue.image" type="url" placeholder="https:// (the page's own picture is used)"></div>
         <div data-field><label for="a-logo">Logo</label><input id="a-logo" name="service.logo" type="url" placeholder="https://"></div>
         <div data-field><label for="a-tags">Tags</label><input id="a-tags" name="service.tags" placeholder="comma separated"></div>
       </div>
@@ -218,12 +224,25 @@
       (state.practice ? " · practice: " + practices[state.practice].label : "");
     $("cards").innerHTML = hits.map(function (b) {
       var s = b.service, c = b.catalogue;
-      return '<article class="card" tabindex="0" data-id="' + esc(slug(b)) + '"><h3>' + esc(s.name) + "</h3><p>" + esc(s.tagline || "") + '</p><div class="tags">' +
+      return '<article class="card" tabindex="0" data-id="' + esc(slug(b)) + '">' + picture(b) + "<h3>" + esc(s.name) + "</h3><p>" + esc(s.tagline || "") + '</p><div class="tags">' +
         c.landscape.map(function (x) { return '<span class="tag stage">' + esc(stageLabel(x)) + "</span>"; }).join("") +
         '<span class="tag">' + esc(c.serviceModel) + '</span><span class="tag">' + esc(c.provider) + "</span>" + (c.eoscExchange ? '<span class="tag">EOSC</span>' : "") + "</div></article>";
     }).join("") || '<p class="muted">No services match. Try another stage or practice, or clear the search. Missing a tool? <a href="#add">Add your tool</a>.</p>';
     if (model) { drawWheel(); practiceButtons(); }
   }
+  // the card picture (catalogue.image, from og:image), or the service's initials when there is none or it fails to load
+  var initials = function (name) { return esc(String(name).replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 3).toUpperCase()); };
+  function picture(b) {
+    var u = url(b.catalogue.image);
+    return u ? '<img class="card-img" src="' + esc(u) + '" alt="" loading="lazy" data-initials="' + initials(b.service.name) + '">' : '<div class="card-img ph" aria-hidden="true">' + initials(b.service.name) + "</div>";
+  }
+  // a logo or symbol (not a wide photo) is shown whole instead of cropped
+  document.addEventListener("load", function (e) {
+    var i = e.target; if (i.classList && i.classList.contains("card-img") && i.naturalWidth / i.naturalHeight < 1.4) i.classList.add("whole");
+  }, true);
+  document.addEventListener("error", function (e) {
+    var i = e.target; if (i.classList && i.classList.contains("card-img")) i.outerHTML = '<div class="card-img ph" aria-hidden="true">' + i.dataset.initials + "</div>";
+  }, true);
   function practiceButtons() {
     var stages = chosenStages(), box = $("practices");
     if (!stages) { box.innerHTML = '<p class="hint">Choose a phase or a stage to see its open science practices.</p>'; return; }
@@ -264,7 +283,7 @@
       ["Languages", (s.languageAvailabilities || []).join(", ")], ["EOSC Exchange", c.eoscExchange ? "Yes, shared with EOSC" : "Not (yet) shared with EOSC"]
     ];
     $("d-title").textContent = s.name;
-    $("d-body").innerHTML = "<p>" + esc(s.description) + "</p><dl>" +
+    $("d-body").innerHTML = picture(b) + "<p>" + esc(s.description) + "</p><dl>" +
       rows.filter(function (r) { return r[1]; }).map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl><p>" +
       [link("Website", s.webpage), link("User manual", s.userManual), link("Terms of use", s.termsOfUse), link("Access policy", s.accessPolicy),
        s.helpdeskEmail ? '<a href="mailto:' + esc(s.helpdeskEmail) + '">Helpdesk</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
@@ -403,9 +422,11 @@
       var b = toBundle(), s = d.service || {}, page = "name abbreviation tagline description webpage logo tags helpdeskEmail securityContactEmail userManual termsOfUse privacyPolicy accessPolicy".split(" ");
       page.forEach(function (k) { delete b.service[k]; });
       Object.keys(s).forEach(function (k) { b.service[k] = s[k]; });
-      if ((d.catalogue || {}).provider) b.catalogue.provider = d.catalogue.provider;
+      var c = d.catalogue || {};
+      if (c.provider) b.catalogue.provider = c.provider;
+      if (c.image) b.catalogue.image = c.image; else delete b.catalogue.image;
       fill(b); form.dataset.check = "1"; todo();
-      $("a-todo").textContent = Object.keys(s).length + " fields filled in " + how + ". " + $("a-todo").textContent;
+      $("a-todo").textContent = (Object.keys(s).length + (c.image ? 1 : 0)) + " fields filled in " + how + ". " + $("a-todo").textContent;
     };
     get(API + "/scrape?url=" + encodeURIComponent(u), 20000).then(function (d) { apply(d, "from the page"); }).catch(function (e) {
       if (e.detail) { $("a-todo").textContent = e.detail; return; }

@@ -1,6 +1,6 @@
 """Read a service's web page into a partial service bundle, to prefill the "Add your tool" form.
 
-Only what a page says about itself: Open Graph and meta tags, the page language, mailto links and
+Only what a page says about itself: Open Graph and meta tags (og:image is the card picture), the page language, mailto links and
 links to a manual, terms of use and a privacy policy. Used by `GET /api/scrape` and by
 `tools/surf_services.py`, which stores the result for the SURF services as the develop-mode fallback.
 """
@@ -79,7 +79,8 @@ def scrape(html: str, url: str) -> dict:
         if hit:
             s[field] = urljoin(url, hit)
     site = re.sub(r"\.(nl|org|com|eu|net)$", "", m.get("og:site_name", ""), flags=re.I)
-    return {"service": {k: v for k, v in s.items() if v}, "catalogue": {"provider": site} if site else {}}
+    cat = {"provider": site, "image": urljoin(url, m["og:image"]) if m.get("og:image") else ""}
+    return {"service": {k: v for k, v in s.items() if v}, "catalogue": {k: v for k, v in cat.items() if v}}
 
 
 def _public(url: str) -> str:

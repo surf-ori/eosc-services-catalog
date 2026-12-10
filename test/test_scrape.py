@@ -8,14 +8,14 @@ from api.app.main import app
 
 PAGE = """<html lang="en"><head><title>Research Drive | SURF</title>
 <meta property="og:title" content="Research Drive"><meta name="description" content="Store and share data.">
-<meta property="og:site_name" content="SURF.nl"><link rel="icon" href="/favicon.svg"></head><body>
+<meta property="og:site_name" content="SURF.nl"><meta property="og:image" content="/pic.jpg"><link rel="icon" href="/favicon.svg"></head><body>
 <a href="mailto:servicedesk@surf.nl">Servicedesk</a><a href="https://wiki.example.org/rd">RD User manual</a>
 <a href="/en/privacy-statement-surf-bv">Privacy</a><a href="/terms">Terms and conditions</a></body></html>"""
 
 
 def test_page_becomes_a_partial_bundle():
     b = scrape.scrape(PAGE, "https://www.surf.nl/en/rd")
-    assert b["catalogue"] == {"provider": "SURF"}
+    assert b["catalogue"] == {"provider": "SURF", "image": "https://www.surf.nl/pic.jpg"}
     assert b["service"] == {
         "name": "Research Drive", "description": "Store and share data.", "webpage": "https://www.surf.nl/en/rd",
         "logo": "https://www.surf.nl/favicon.svg", "languageAvailabilities": ["EN"], "helpdeskEmail": "servicedesk@surf.nl",
