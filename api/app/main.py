@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Literal, Optional
 
 from fastapi import FastAPI, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from api.eosc_model import PagingServiceBundle, ServiceBundle
@@ -14,6 +15,7 @@ from api.eosc_model import PagingServiceBundle, ServiceBundle
 ROOT = Path(__file__).resolve().parents[2]
 SERVICES_DIR = ROOT / "services"
 NODE_FILE = ROOT / ".well-known" / "eosc-federation" / "node"
+CATALOGUE_FILE = ROOT / "catalogue.json"
 
 
 def load_bundles(directory: Path = SERVICES_DIR) -> list[ServiceBundle]:
@@ -33,6 +35,17 @@ app = FastAPI(
     redoc_url=None,
     openapi_url="/api/openapi.json",
 )
+
+
+# A public, read-only API: any page (the catalogue UI on GitHub Pages or eosc.nl, an embed) may read it.
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
+
+
+@app.get("/api/catalogue", tags=["catalogue"], summary="All services with the catalogue block, for the catalogue UI")
+def get_catalogue() -> FileResponse:
+    """Every service (also those outside the EOSC Exchange) with `catalogue`: stages, perspective, practices
+    (`tools/bundle.py`). Not part of the EEN interface; the EEN reads `/api/services`."""
+    return FileResponse(CATALOGUE_FILE, media_type="application/json")
 
 
 @app.get("/api/services", response_model=PagingServiceBundle, response_model_exclude_none=True, tags=["services"])
