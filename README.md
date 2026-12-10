@@ -12,12 +12,14 @@ Each service is a file in [`services/`](services/), named after the last part of
 | `serviceModel` | `IaaS`, `PaaS` or `SaaS`. |
 | `provider` | Who runs it, e.g. `SURF`. |
 | `landscape`, `perspective` | Optional. MaLDReTH stages and GORC perspective, to override the crosswalk (below). |
+| `practices` | Optional. Open science practices the service helps with, as ids of the SPII 2A taxonomy (`p103` = archiving & sharing data). Without it, the catalogue links a practice to the services at its stage. |
+| `launchUrl` | Optional. Where the tool starts. |
 
 `categories` use the EEN vocabulary SERVICE_CLASSIFICATION (`service_classification-…`).
 
 ## API
 
-`GET /api/services`, as in Appendix A: `keyword`, `from`, `quantity`, `order` (`asc`/`desc`), `sort` (`name`, `description`, `id`); the answer is `{total, from, to, results}`. The bundles are checked against the EEN's own pydantic model ([`api/eosc_model.py`](api/eosc_model.py), vendored from the specification, Apache 2.0) when the API starts. Docs at `/api/docs`.
+`GET /api/services`, as in Appendix A: `keyword`, `from`, `quantity`, `order` (`asc`/`desc`), `sort` (`name`, `description`, `id`); the answer is `{total, from, to, results}`. The bundles are checked against the EEN's own pydantic model ([`api/eosc_model.py`](api/eosc_model.py), vendored from the specification, Apache 2.0) when the API starts. Docs at `/api/docs`. `GET /api/catalogue` gives all services, also those outside the EOSC Exchange, with their `catalogue` block for the catalogue UI; it is not part of the EEN interface.
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
@@ -39,7 +41,11 @@ The EEN registration URL is then `https://<host>/api` (planned: `https://service
 
 ## Catalogue UI
 
-[`index.html`](index.html), live at https://surf-ori.github.io/eosc-services-catalog/: one page without a build step. It reads `catalogue.json` (run `tools/bundle.py` again after changing a service), the SURF Design System and the SPII lifecycle wheel (`spii-wheel.js`, which loads the SPII 2A taxonomy itself). Choose a phase or a stage on the wheel, search, and filter on service model, perspective and provider; a card opens the details. `#<service>` (for example `#research-drive`) opens a service directly, and `?embed` hides the header for embedding. Check it locally with `python3 -m http.server`.
+[`index.html`](index.html), live at https://surf-ori.github.io/eosc-services-catalog/: one page without a build step. It loads the services from the API (`GET /api/catalogue`: every service with its `catalogue` block, CORS open; `?api=<base>` picks another API, e.g. `?api=http://127.0.0.1:8000/api`). While the API is not online (develop mode) it falls back to the static `catalogue.json` next to the page (run `tools/bundle.py` again after changing a service). It also reads the SURF Design System and the SPII lifecycle wheel (`spii-wheel.js`, which loads the SPII 2A taxonomy itself). Choose a phase or a stage on the wheel, then one of its open science practices ([Bosman et al., 2026](https://doi.org/10.53962/m4v0-4jt6), placed on the lifecycle by the SPII 2A taxonomy), search, and filter on service model, perspective and provider; a card opens the details. `#<service>` (for example `#research-drive`) opens a service directly, and `?embed` hides the header for embedding. Check it locally with `python3 -m http.server`.
+
+## Add your tool
+
+`#add` on the catalogue page is a form that builds a service file: EOSC category first, with stages suggested from the crosswalk and the open science practices of those stages to tick. It keeps a draft in the browser and can import and export the JSON. "Send as GitHub issue" opens the issue form [`add-service.yml`](.github/ISSUE_TEMPLATE/add-service.yml) with the JSON filled in. The workflow [`add-service.yml`](.github/workflows/add-service.yml) runs [`tools/add_service.py`](tools/add_service.py) on such an issue (label `new-service`): it checks the JSON against the EEN model, writes `services/<slug>.json`, rebuilds `catalogue.json` and opens a pull request for a maintainer to review. If the JSON is wrong it comments on the issue. The repository needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 
 ## Other folders
 

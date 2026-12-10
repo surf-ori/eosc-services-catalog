@@ -13,11 +13,26 @@
 <style>
   :root { --land-m: var(--tone-orange-fg); --land-cycle: var(--tone-blue-fg); --land-spii: var(--tone-purple-fg); --w-on-band: var(--fg-on-accent); --spii-gorc-blue: var(--status-info); --spii-phase: var(--bg-3); }
   .wrap { max-width: 1200px; margin: 0 auto; padding: var(--space-5); }
-  .top { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-5); }
-  h2 { font-size: var(--fs-h4); }
-  .top img { height: 40px; } .top h1 { font-size: var(--fs-h4); margin: 0; flex: 1; }
+  h1 { font-size: var(--fs-h3); margin: 0 0 var(--space-3); } h2 { font-size: var(--fs-h4); }
+  .topnav { flex-wrap: wrap; gap: var(--space-2) var(--space-5); padding: var(--space-3) var(--space-5); }
+  .topnav .brand { display: flex; align-items: center; gap: var(--space-3); color: var(--fg-1); font-weight: var(--weight-bold); text-decoration: none; }
+  .topnav .brand img { height: 32px; } .topnav .brand small { font-weight: var(--weight-regular); color: var(--fg-2); }
+  .topnav .links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); flex: 1; }
+  .topnav .links a { text-decoration: none; color: var(--fg-1); font-weight: var(--weight-semibold); padding: var(--space-1) 0; border-bottom: 3px solid transparent; }
+  .topnav .links a:hover { color: var(--fg-accent-strong); } .topnav .links a[aria-current="page"] { color: var(--fg-accent); border-bottom-color: var(--fg-accent); }
+  @media (max-width: 600px) { .topnav .brand { flex: 1; } .topnav .links { order: 3; flex-basis: 100%; gap: var(--space-1) var(--space-4); } }
   .logo-dark, [data-theme="dark"] .logo-light { display: none; } [data-theme="dark"] .logo-dark { display: block; }
-  .embed .top, .embed .intro { display: none; }
+  .embed .topnav, .embed .intro { display: none; }
+  .label { font-weight: var(--weight-semibold); margin: 0 0 var(--space-2); } .hint { color: var(--fg-2); font-size: var(--fs-caption); }
+  .practices { margin-bottom: var(--space-4); } .practices .chips { max-height: 11rem; overflow-y: auto; margin: 0 0 var(--space-1); padding: var(--space-2); border: 1px solid var(--border-1); border-radius: var(--radius-md); }
+  .practices .chips button { white-space: normal; text-align: start; }
+  /* Add your tool */
+  #add-form { max-width: 52rem; } #add-form fieldset { margin-bottom: var(--space-5); } #add-form [data-field] { margin-bottom: var(--space-3); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 var(--space-4); }
+  .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-1) var(--space-4); margin-bottom: var(--space-3); }
+  #a-practices details { margin-bottom: var(--space-2); } #a-practices .checks { grid-template-columns: 1fr; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }
+  #json-out { max-height: 24rem; font-size: var(--fs-caption); }
   .layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-6); align-items: start; }
   @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
   .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); }
@@ -47,13 +62,21 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
+<nav data-topnav class="topnav" aria-label="Main">
+  <a class="brand" href="./">
     <img class="logo-light" src="https://surf-ori.github.io/surf-design-system/assets/logo/surf-logo.svg" alt="SURF">
     <img class="logo-dark" src="https://surf-ori.github.io/surf-design-system/assets/logo/SURF_diap.svg" alt="SURF">
-    <h1>EOSC Node service catalogue</h1>
-    <surf-theme-toggle compact></surf-theme-toggle>
-  </header>
+    <span>EOSC Node <small>service catalogue</small></span>
+  </a>
+  <div class="links">
+    <a href="#" data-view="catalogue">Catalogue</a>
+    <a href="#add" data-view="add">Add your tool</a>
+    <a href="https://github.com/surf-ori/eosc-services-catalog#api">API</a>
+    <a href="https://github.com/surf-ori/eosc-services-catalog">GitHub</a>
+  </div>
+  <surf-theme-toggle compact></surf-theme-toggle>
+</nav>
+<main class="wrap" id="view-catalogue">
   <p class="intro">Services for researchers in the Netherlands, ordered along the research lifecycle. Services marked <strong>EOSC</strong> are shared with the European Open Science Cloud through the <a href="https://github.com/surf-ori/eosc-services-catalog#api">catalogue API</a>.</p>
   <div class="layout">
     <section aria-labelledby="q1">
@@ -63,6 +86,7 @@
     </section>
     <section aria-labelledby="q2">
       <h2 id="q2">What do you want to do?</h2>
+      <div class="practices" id="practices"></div>
       <div class="filters">
         <input type="search" id="q" placeholder="Search, e.g. storage, compute" aria-label="Search">
         <select id="f-model" aria-label="Service model"><option value="">All service models</option><option>SaaS</option><option>PaaS</option><option>IaaS</option></select>
@@ -71,25 +95,101 @@
       </div>
       <p id="count" class="muted" aria-live="polite"></p>
       <div class="cards" id="cards"></div>
+      <p class="hint" id="source"></p>
     </section>
   </div>
-</div>
+</main>
+<main class="wrap" id="view-add" hidden>
+  <h1>Add your tool</h1>
+  <p>Describe your service or tool. The form builds the record the catalogue and the EOSC EU Node use (EEN Guidelines V7.2). Send it as a GitHub issue: a check turns it into a pull request, and a maintainer reviews it before it appears. Your draft is kept in this browser.</p>
+  <form id="add-form" novalidate>
+    <fieldset>
+      <legend>The service</legend>
+      <div class="two">
+        <div data-field><label for="a-name">Name</label><input id="a-name" name="service.name" required></div>
+        <div data-field><label for="a-abbr">Abbreviation</label><input id="a-abbr" name="service.abbreviation"></div>
+      </div>
+      <div data-field><label for="a-tagline">Tagline</label><input id="a-tagline" name="service.tagline" placeholder="One line, e.g. Secure and flexible collaboration"></div>
+      <div data-field><label for="a-desc">Description</label><textarea id="a-desc" name="service.description" required></textarea></div>
+      <div class="two">
+        <div data-field><label for="a-web">Web page</label><input id="a-web" name="service.webpage" type="url" required placeholder="https://"></div>
+        <div data-field><label for="a-launch">Start the tool at</label><input id="a-launch" name="catalogue.launchUrl" type="url" placeholder="https://"></div>
+        <div data-field><label for="a-provider">Provider</label><input id="a-provider" name="catalogue.provider" required placeholder="e.g. SURF, a university"></div>
+        <div data-field><label for="a-model">Service model</label><select id="a-model" name="catalogue.serviceModel" required><option value="">Choose</option><option>SaaS</option><option>PaaS</option><option>IaaS</option></select></div>
+        <div data-field><label for="a-logo">Logo</label><input id="a-logo" name="service.logo" type="url" placeholder="https://"></div>
+        <div data-field><label for="a-tags">Tags</label><input id="a-tags" name="service.tags" placeholder="comma separated"></div>
+      </div>
+    </fieldset>
+    <fieldset data-group="service.categories" data-required><legend>EOSC category</legend><p class="hint">Choose at least one. The stages below are suggested from it.</p></fieldset>
+    <fieldset id="f-stages"><legend>Research lifecycle stages</legend><p class="hint">Suggested from the EOSC category; change them if they don't fit.</p><div class="checks" id="a-stages"></div></fieldset>
+    <fieldset id="f-practices"><legend>Open science practices</legend><p class="hint">Which practices at these stages does your tool help with? Optional.</p><div id="a-practices"></div></fieldset>
+    <fieldset>
+      <legend>Who and how</legend>
+      <div data-group="service.scientificDomains" data-required><p class="label">Scientific domains</p></div>
+      <details><summary>Target users</summary><div data-group="service.targetUsers" data-required></div></details>
+      <div class="two">
+        <div data-field><label for="a-lang">Languages</label><input id="a-lang" name="service.languageAvailabilities" value="EN" required placeholder="EN, NL"></div>
+        <div data-field><label for="a-trl">Technology readiness</label><select id="a-trl" name="service.trl" required><option value="">Choose</option></select></div>
+        <div data-field><label for="a-order">Access</label><select id="a-order" name="service.orderType" required><option value="">Choose</option></select></div>
+      </div>
+      <div data-group="service.accessModes"><p class="label">Access modes</p></div>
+    </fieldset>
+    <fieldset>
+      <legend>Support and policies</legend>
+      <div class="two">
+        <div data-field><label for="a-help">Helpdesk email</label><input id="a-help" name="service.helpdeskEmail" type="email"></div>
+        <div data-field><label for="a-sec">Security contact email</label><input id="a-sec" name="service.securityContactEmail" type="email"></div>
+        <div data-field><label for="a-manual">User manual</label><input id="a-manual" name="service.userManual" type="url" placeholder="https://"></div>
+        <div data-field><label for="a-terms">Terms of use</label><input id="a-terms" name="service.termsOfUse" type="url" placeholder="https://"></div>
+        <div data-field><label for="a-privacy">Privacy policy</label><input id="a-privacy" name="service.privacyPolicy" type="url" placeholder="https://"></div>
+        <div data-field><label for="a-accpol">Access policy</label><input id="a-accpol" name="service.accessPolicy" type="url" placeholder="https://"></div>
+      </div>
+      <label><input type="checkbox" name="catalogue.eoscExchange"> Propose it for the EOSC Exchange (shared with the European Open Science Cloud)</label>
+    </fieldset>
+    <div class="actions">
+      <button type="submit">Send as GitHub issue</button>
+      <button type="button" class="outline" id="a-download">Download JSON</button>
+      <button type="button" class="outline" id="a-import">Import JSON</button>
+      <button type="button" class="ghost" id="a-clear">Clear the form</button>
+      <input type="file" id="a-file" accept="application/json,.json" hidden>
+    </div>
+    <p id="a-msg" role="status" aria-live="polite"></p>
+    <details><summary>The record as JSON</summary><pre id="json-out"></pre></details>
+  </form>
+</main>
 <dialog id="detail" closedby="any"><form method="dialog"><header><h2 id="d-title"></h2></header><div id="d-body"></div><footer><button value="close">Close</button></footer></form></dialog>
 <script>
 (function () {
   "use strict";
+  var REPO = "https://github.com/surf-ori/eosc-services-catalog", DRAFT = "eosc-catalogue.add.v1";
+  // The services come from the catalogue API; ?api=<base> points elsewhere (e.g. http://127.0.0.1:8000/api).
+  // While the API is not online yet (develop mode), the static copy next to this page is the fallback.
+  var API = new URLSearchParams(location.search).get("api") || "https://services.eosc.nl/api";
+  function loadServices() {
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 4000);
+    var get = function (u) { return fetch(u, u === "catalogue.json" ? {} : { signal: ctl.signal }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+    return get(API.replace(/\/$/, "") + "/catalogue").then(function (d) { $("source").textContent = "Services from the catalogue API (" + API + ")."; return d; })
+      .catch(function () { $("source").textContent = "Develop mode: the catalogue API is not reachable, so the services come from the static copy on this site."; return get("catalogue.json"); })
+      .finally(function () { clearTimeout(t); });
+  }
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var url = function (u) { return /^https?:\/\//.test(u || "") ? u : ""; };
   var term = function (v) { return String(v || "").split("-").slice(1).join("-").replace(/_/g, " "); };
   var $ = function (id) { return document.getElementById(id); };
-  var state = { stage: "", phase: "" }, services = [], model = null;
+  var state = { stage: "", phase: "", practice: "" }, services = [], model = null, practices = {};
   var slug = function (b) { return b.id.split(":").pop(); };
   var stageLabel = function (id) { return model && model.byId[id] ? model.byId[id].label : id; };
+  var chosenStages = function () { return state.stage ? [state.stage] : state.phase ? model.phases.filter(function (p) { return p.id === state.phase; })[0].items : null; };
+  // open science practices per stage, from the SPII 2A taxonomy (Bosman et al., 2026)
+  var stagePractices = function (stages) { return Object.keys(practices).filter(function (id) { return stages.indexOf(practices[id].stage) >= 0; }); };
+  // a service helps with a practice when it says so; without a list of its own, when it covers the practice's stage
+  var supports = function (c, pid) { return (c.practices || []).length ? c.practices.indexOf(pid) >= 0 : c.landscape.indexOf(practices[pid].stage) >= 0; };
 
+  // ---------- catalogue ----------
   function matches(b) {
-    var c = b.catalogue, s = b.service, q = $("q").value.trim().toLowerCase();
-    var stages = state.stage ? [state.stage] : state.phase ? model.phases.filter(function (p) { return p.id === state.phase; })[0].items : null;
+    var c = b.catalogue, s = b.service, q = $("q").value.trim().toLowerCase(), stages = model ? chosenStages() : null;
     return (!stages || c.landscape.some(function (x) { return stages.indexOf(x) >= 0; })) &&
+      (!state.practice || supports(c, state.practice)) &&
       (!$("f-model").value || c.serviceModel === $("f-model").value) &&
       (!$("f-persp").value || c.perspective === $("f-persp").value) &&
       (!$("f-provider").value || c.provider === $("f-provider").value) &&
@@ -97,14 +197,25 @@
   }
   function render() {
     var hits = services.filter(matches);
-    $("count").textContent = hits.length + " of " + services.length + " services" + (state.stage ? " for " + stageLabel(state.stage) : "");
+    $("count").textContent = hits.length + " of " + services.length + " services" + (state.stage ? " for " + stageLabel(state.stage) : "") +
+      (state.practice ? " · practice: " + practices[state.practice].label : "");
     $("cards").innerHTML = hits.map(function (b) {
       var s = b.service, c = b.catalogue;
       return '<article class="card" tabindex="0" data-id="' + esc(slug(b)) + '"><h3>' + esc(s.name) + "</h3><p>" + esc(s.tagline || "") + '</p><div class="tags">' +
         c.landscape.map(function (x) { return '<span class="tag stage">' + esc(stageLabel(x)) + "</span>"; }).join("") +
         '<span class="tag">' + esc(c.serviceModel) + '</span><span class="tag">' + esc(c.provider) + "</span>" + (c.eoscExchange ? '<span class="tag">EOSC</span>' : "") + "</div></article>";
-    }).join("") || '<p class="muted">No services match. Try another stage or clear the search.</p>';
-    if (model) drawWheel();
+    }).join("") || '<p class="muted">No services match. Try another stage or practice, or clear the search. Missing a tool? <a href="#add">Add your tool</a>.</p>';
+    if (model) { drawWheel(); practiceButtons(); }
+  }
+  function practiceButtons() {
+    var stages = chosenStages(), box = $("practices");
+    if (!stages) { box.innerHTML = '<p class="hint">Choose a phase or a stage to see its open science practices.</p>'; return; }
+    var ids = stagePractices(stages);
+    box.innerHTML = '<p class="label">Open science practices' + (state.stage ? " at " + esc(stageLabel(state.stage)) : "") + " (" + ids.length + ")</p>" +
+      (ids.length ? '<div class="chips">' + ids.map(function (id) {
+        return '<button type="button" class="outline small" data-practice="' + id + '" aria-pressed="' + (state.practice === id) + '">' + esc(practices[id].label) + "</button>";
+      }).join("") + "</div>" : '<p class="hint">No practices are placed at this stage yet.</p>') +
+      '<p class="hint">From <a href="https://doi.org/10.53962/m4v0-4jt6" target="_blank" rel="noopener">Bosman et al. (2026)</a>, placed on the lifecycle by the SPII research landscape.</p>';
   }
   function drawWheel() {
     var counts = {};
@@ -117,7 +228,8 @@
       g.classList.toggle("is-empty", !counts[g.dataset.id]);
     });
   }
-  function pick(stage) { state.stage = state.stage === stage ? "" : stage; state.phase = ""; phaseButtons(); render(); }
+  function keepPractice() { var st = chosenStages(); if (state.practice && (!st || st.indexOf(practices[state.practice].stage) < 0)) state.practice = ""; }
+  function pick(stage) { state.stage = state.stage === stage ? "" : stage; state.phase = ""; keepPractice(); phaseButtons(); render(); }
   function phaseButtons() {
     if (!model) return;
     $("phases").innerHTML = [{ id: "", label: "Anywhere" }].concat(model.phases).map(function (p) {
@@ -128,7 +240,8 @@
     var b = services.filter(function (x) { return slug(x) === id; })[0]; if (!b) return;
     var s = b.service, c = b.catalogue, link = function (label, u) { return url(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(label) + "</a>" : ""; };
     var rows = [
-      ["Stages", c.landscape.map(stageLabel).join(", ")], ["Perspective", c.perspective], ["Service model", c.serviceModel], ["Provider", c.provider],
+      ["Stages", c.landscape.map(stageLabel).join(", ")], ["Open science practices", (c.practices || []).map(function (p) { return practices[p] ? practices[p].label : p; }).join("; ")],
+      ["Perspective", c.perspective], ["Service model", c.serviceModel], ["Provider", c.provider],
       ["Categories", s.categories.map(function (x) { return term(x.category); }).join(", ")], ["Scientific domains", (s.scientificDomains || []).map(function (x) { return term(x.scientificDomain); }).join(", ")],
       ["For", (s.targetUsers || []).map(term).join(", ")], ["Access", (s.accessModes || []).map(term).join(", ") + (s.orderType ? " · " + term(s.orderType) : "")],
       ["Languages", (s.languageAvailabilities || []).join(", ")], ["EOSC Exchange", c.eoscExchange ? "Yes, shared with EOSC" : "Not (yet) shared with EOSC"]
@@ -143,23 +256,158 @@
     if (!$("detail").open) $("detail").showModal();
   }
 
+  // ---------- add your tool ----------
+  var VOCAB = {
+    "service.categories": ["service_classification-", "publishing_discovery research_assessment_monitoring data_management_curation data_processing_analysis compute_services storage_services networking_services science_gateways instrumentation_physical_resources research_support_collaboration training_skills_development infrastructure_operations_services persistent_identifiers other", "category"],
+    "service.scientificDomains": ["scientific_domain-", "generic agricultural_sciences engineering_and_technology humanities medical_and_health_sciences natural_sciences social_sciences other", "scientificDomain"],
+    "service.targetUsers": ["target_user-", "researchers research_groups research_projects research_communities research_organisations research_managers research_infrastructure_managers research_networks students publishers funders policy_makers innovators businesses providers resource_managers resource_provider_managers eu_node_users other"],
+    "service.accessModes": ["access_mode-", "free free_conditionally paid peer_reviewed other"],
+    "service.trl": ["trl-", "1 2 3 4 5 6 7 8 9"],
+    "service.orderType": ["order_type-", "fully_open_access open_access order_required other"]
+  };
+  var LISTS = { "service.languageAvailabilities": 1, "service.tags": 1 };
+  var form = $("add-form"), touched = false, catLabels = {}, walk = {};
+  var nice = function (v) { var t = catLabels[v] || term(v); return t.charAt(0).toUpperCase() + t.slice(1); };
+  function checks(name, values, checked) {
+    return values.map(function (v) { return '<label><input type="checkbox" name="' + name + '" value="' + esc(v) + '"' + (checked && checked.indexOf(v) >= 0 ? " checked" : "") + "> " + esc(name === "catalogue.landscape" ? stageLabel(v) : name === "catalogue.practices" ? practices[v].label : nice(v)) + "</label>"; }).join("");
+  }
+  function buildForm() {
+    Object.keys(VOCAB).forEach(function (path) {
+      var values = VOCAB[path][1].split(" ").map(function (v) { return VOCAB[path][0] + v; }), sel = form.querySelector('select[name="' + path + '"]');
+      if (sel) sel.insertAdjacentHTML("beforeend", values.map(function (v) { return '<option value="' + v + '">' + esc(path === "service.trl" ? "TRL " + term(v) : nice(v)) + "</option>"; }).join(""));
+      else form.querySelector('[data-group="' + path + '"]').insertAdjacentHTML("beforeend", '<div class="checks">' + checks(path, values) + "</div>");
+    });
+  }
+  var checked = function (name) { return Array.from(form.querySelectorAll('input[name="' + name + '"]:checked')).map(function (i) { return i.value; }); };
+  var suggested = function () { return Array.from(new Set(checked("service.categories").reduce(function (a, c) { return a.concat(walk[c] || []); }, []))); };
+  function renderStages(stages) {
+    if (!model) { $("f-stages").hidden = $("f-practices").hidden = true; return; }
+    var keep = checked("catalogue.practices"), sug = suggested();
+    if (!touched) stages = sug;
+    $("a-stages").innerHTML = checks("catalogue.landscape", model.slices.map(function (s) { return s.id; }), stages);
+    $("a-stages").querySelectorAll("input").forEach(function (i) { if (sug.indexOf(i.value) >= 0) i.parentNode.insertAdjacentHTML("beforeend", ' <span class="hint">suggested</span>'); });
+    $("a-practices").innerHTML = stages.map(function (st) {
+      var ids = stagePractices([st]); if (!ids.length) return "";
+      var n = ids.filter(function (id) { return keep.indexOf(id) >= 0; }).length;
+      return "<details" + (n ? " open" : "") + "><summary>" + esc(stageLabel(st)) + " (" + ids.length + ")</summary><div class=\"checks\">" + checks("catalogue.practices", ids, keep) + "</div></details>";
+    }).join("") || '<p class="hint">Choose a stage first.</p>';
+  }
+  function toBundle() {
+    var b = { service: {}, catalogue: {} };
+    Array.from(form.elements).forEach(function (el) {
+      var p = el.name, part = p.split("."), t = b[part[0]], k = part[1], wrap = VOCAB[p] && VOCAB[p][2];
+      if (!t) return;
+      if (el.type === "checkbox") {
+        if (el.value === "on") t[k] = el.checked;
+        else if (el.checked) (t[k] = t[k] || []).push(wrap ? (function (o) { o[wrap] = el.value; return o; })({}) : el.value);
+        return;
+      }
+      var v = el.value.trim(); if (v) t[k] = LISTS[p] ? v.split(/\s*[,;]\s*/).filter(Boolean) : v;
+    });
+    var st = b.catalogue.landscape || [];
+    if (!touched || st.slice().sort().join() === suggested().sort().join()) delete b.catalogue.landscape; // the crosswalk gives these already
+    var id = "surf-node:servicebundle:" + (b.service.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    b.service = Object.assign({ id: id }, b.service);
+    return { id: id, service: b.service, catalogue: b.catalogue };
+  }
+  function fill(b) {
+    form.reset(); b = b || {}; var s = b.service || {}, c = b.catalogue || {};
+    Array.from(form.elements).forEach(function (el) {
+      var part = el.name.split("."), src = part[0] === "service" ? s : part[0] === "catalogue" ? c : null; if (!src) return;
+      var v = src[part[1]], wrap = VOCAB[el.name] && VOCAB[el.name][2];
+      if (el.type === "checkbox") el.checked = el.value === "on" ? !!v : (v || []).some(function (x) { return (wrap ? x[wrap] : x) === el.value; });
+      else if (v != null) el.value = Array.isArray(v) ? v.join(", ") : v;
+    });
+    touched = !!c.landscape;
+    renderStages(c.landscape || []);
+    (c.practices || []).forEach(function (p) { var i = form.querySelector('input[name="catalogue.practices"][value="' + p + '"]'); if (i) i.checked = true; });
+    renderStages(checked("catalogue.landscape"));
+    update();
+  }
+  function update() {
+    var b = toBundle();
+    $("json-out").textContent = JSON.stringify(b, null, 2);
+    try { localStorage.setItem(DRAFT, JSON.stringify(b)); } catch (e) { /* private mode */ }
+    return b;
+  }
+  function valid() {
+    form.querySelectorAll("[data-required]").forEach(function (g) {
+      var first = g.querySelector("input"); first.setCustomValidity(g.querySelector("input:checked") ? "" : "Choose at least one.");
+    });
+    var bad = form.querySelector(":invalid");
+    if (bad) { var d = bad.closest("details"); if (d) d.open = true; bad.reportValidity(); }
+    return !bad;
+  }
+  var say = function (t) { $("a-msg").textContent = t; };
+  function download() {
+    var b = update(), a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(b, null, 2)], { type: "application/json" }));
+    a.download = (slug(b) || "service") + ".json"; a.click(); URL.revokeObjectURL(a.href);
+  }
+
+  form.addEventListener("input", function (e) {
+    if (e.target.name === "catalogue.landscape") { touched = true; renderStages(checked("catalogue.landscape")); }
+    else if (e.target.name === "service.categories") renderStages(checked("catalogue.landscape"));
+    if (e.target.type === "checkbox") e.target.setCustomValidity("");
+    update();
+  });
+  form.addEventListener("submit", function (e) {
+    e.preventDefault(); if (!valid()) return;
+    var b = update(), json = JSON.stringify(b, null, 2), base = REPO + "/issues/new?template=add-service.yml&title=" + encodeURIComponent("Add service: " + b.service.name);
+    var link = base + "&service=" + encodeURIComponent(json);
+    if (link.length > 7500) { // too long for a link: the JSON goes on the clipboard and as a file
+      link = base; download();
+      if (navigator.clipboard) navigator.clipboard.writeText(json).catch(function () {});
+      say("The record is long, so it is not in the link. It is on your clipboard and downloaded: paste it under 'Service (JSON)' in the issue.");
+    } else say("The issue opens in a new tab. Check it and press Create.");
+    window.open(link, "_blank", "noopener");
+  });
+  $("a-download").addEventListener("click", download);
+  $("a-import").addEventListener("click", function () { $("a-file").click(); });
+  $("a-file").addEventListener("change", function () {
+    var f = this.files[0]; if (!f) return;
+    f.text().then(JSON.parse).then(function (b) { fill(b); say("Imported " + f.name + "."); }).catch(function () { say(f.name + " is not a service record (JSON)."); });
+    this.value = "";
+  });
+  $("a-clear").addEventListener("click", function () { try { localStorage.removeItem(DRAFT); } catch (e) {} fill({ service: { languageAvailabilities: ["EN"] } }); say(""); });
+
+  // ---------- views ----------
+  function route() {
+    var add = location.hash === "#add";
+    $("view-catalogue").hidden = add; $("view-add").hidden = !add;
+    document.querySelectorAll(".topnav [data-view]").forEach(function (a) { if ((a.dataset.view === "add") === add) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (!add && location.hash.length > 1) open(decodeURIComponent(location.hash.slice(1)));
+  }
+
   $("cards").addEventListener("click", function (e) { var a = e.target.closest("article[data-id]"); if (a) open(a.dataset.id); });
   $("cards").addEventListener("keydown", function (e) { var a = e.target.closest("article[data-id]"); if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(a.dataset.id); } });
   $("wheel").addEventListener("click", function (e) { var g = e.target.closest(".w-slice"); if (g) pick(g.dataset.id); });
   $("wheel").addEventListener("keydown", function (e) { var g = e.target.closest(".w-slice"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(g.dataset.id); } });
-  $("phases").addEventListener("click", function (e) { var b = e.target.closest("button[data-phase]"); if (b) { state.phase = b.dataset.phase; state.stage = ""; phaseButtons(); render(); } });
+  $("phases").addEventListener("click", function (e) { var b = e.target.closest("button[data-phase]"); if (b) { state.phase = b.dataset.phase; state.stage = ""; keepPractice(); phaseButtons(); render(); } });
+  $("practices").addEventListener("click", function (e) { var b = e.target.closest("button[data-practice]"); if (b) { state.practice = state.practice === b.dataset.practice ? "" : b.dataset.practice; render(); } });
   ["q", "f-model", "f-persp", "f-provider"].forEach(function (id) { $(id).addEventListener("input", render); });
   $("detail").addEventListener("close", function () { history.replaceState(null, "", location.pathname + location.search); });
+  window.addEventListener("hashchange", route);
 
+  buildForm();
   Promise.all([
-    fetch("catalogue.json").then(function (r) { return r.json(); }),
+    loadServices(),
     SPIIWheel.load().catch(function () { return null; })
   ]).then(function (res) {
     services = res[0].sort(function (a, b) { return a.service.name.localeCompare(b.service.name); }); model = res[1];
-    if (!model) { $("wheel").outerHTML = '<p class="muted">The research lifecycle could not be loaded. You can still search the services.</p>'; $("phases").hidden = true; }
+    if (!model) { $("wheel").outerHTML = '<p class="muted">The research lifecycle could not be loaded. You can still search the services.</p>'; $("phases").hidden = $("practices").hidden = true; }
+    else {
+      model.slices.forEach(function (s) { (s.classes.filter(function (c) { return c.vocab === "open-science-practices"; })[0] || { items: [] }).items.forEach(function (p) { practices[p.id] = { label: p.label, stage: s.id }; }); });
+      ((model.crosswalks["eosc-service-classification"] || {}).items || []).forEach(function (it) {
+        var v = "service_classification-" + it.label.replace(" & ", "_").replace(/ /g, "_").toLowerCase();
+        catLabels[v] = it.label; walk[v] = it.strong;
+      });
+      form.querySelectorAll('[data-group="service.categories"] label').forEach(function (l) { var i = l.querySelector("input"); l.lastChild.textContent = " " + nice(i.value); });
+    }
     Array.from(new Set(services.map(function (b) { return b.catalogue.provider; }))).sort().forEach(function (p) { $("f-provider").insertAdjacentHTML("beforeend", "<option>" + esc(p) + "</option>"); });
-    phaseButtons(); render();
-    if (location.hash) open(decodeURIComponent(location.hash.slice(1)));
+    var draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT)); } catch (e) {}
+    fill(draft || { service: { languageAvailabilities: ["EN"] } });
+    phaseButtons(); render(); route();
   });
 })();
 </script>

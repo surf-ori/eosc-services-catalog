@@ -1,0 +1,45 @@
+# An "Add your tool" issue (label new-service) becomes a pull request with services/<slug>.json.
+# The issue text is untrusted: it only reaches the script through an environment variable.
+# Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+name: Add service from issue
+on:
+  issues:
+    types: [opened, edited, labeled]
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  pull-request:
+    if: contains(github.event.issue.labels.*.name, 'new-service') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r api/requirements.txt
+      - id: add
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: python tools/add_service.py >> "$GITHUB_OUTPUT" 2> error.txt
+      - run: python tools/bundle.py > catalogue.json
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: add-service/issue-${{ github.event.issue.number }}
+          add-paths: |
+            services/${{ steps.add.outputs.slug }}.json
+            catalogue.json
+          commit-message: "Add service ${{ steps.add.outputs.slug }} (#${{ github.event.issue.number }})"
+          title: "Add service: ${{ steps.add.outputs.name }}"
+          body: |
+            From #${{ github.event.issue.number }}. Check the texts, the stages and practices, and whether `eoscExchange` may be true before merging.
+
+            Closes #${{ github.event.issue.number }}
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          { cat error.txt 2>/dev/null; echo; echo "Fix the JSON by editing this issue; the check runs again."; } > comment.md
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file comment.md

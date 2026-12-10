@@ -1,0 +1,25 @@
+name: Add your tool
+description: Propose a service or tool for the SURF EOSC Node catalogue. Fill in the form at https://surf-ori.github.io/eosc-services-catalog/#add first.
+title: "Add service: "
+labels: ["new-service"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The form in the catalogue builds the JSON below. A workflow checks it and opens a pull request; a maintainer reviews it before the service appears.
+  - type: textarea
+    id: service
+    attributes:
+      label: Service (JSON)
+      description: The JSON from the form ("Send as GitHub issue" fills this in, or paste it).
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Your name and organisation
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?

@@ -28,3 +28,10 @@ def test_dcat_lists_only_the_exchange_services():
     rd = next(x for x in body["dcat:resource"] if x["dcterms:identifier"].endswith(":research-drive"))
     assert "een-cat:storage_services" in rd["dcterms:type"]
     assert rd["eosc:technologyReadinessLevel"] == "een-trl:8"
+
+
+def test_catalogue_for_the_ui_has_every_service_and_allows_other_origins():
+    r = client.get("/api/catalogue", headers={"Origin": "https://surf-ori.github.io"})
+    assert r.headers["access-control-allow-origin"] == "*"
+    assert len(r.json()) == len(list((NODE_FILE.parents[2] / "services").glob("*.json")))
+    assert all("landscape" in b["catalogue"] for b in r.json())
