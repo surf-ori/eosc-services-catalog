@@ -6,12 +6,14 @@ import json
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import FastAPI, Query
-from fastapi.responses import RedirectResponse
+from fastapi import FastAPI, Query, Request
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from api.eosc_model import PagingServiceBundle, ServiceBundle
 
-SERVICES_DIR = Path(__file__).resolve().parents[2] / "services"
+ROOT = Path(__file__).resolve().parents[2]
+SERVICES_DIR = ROOT / "services"
+NODE_FILE = ROOT / ".well-known" / "eosc-federation" / "node"
 
 
 def load_bundles(directory: Path = SERVICES_DIR) -> list[ServiceBundle]:
@@ -49,6 +51,56 @@ def get_services(
     hits = sorted(hits, key=lambda b: getattr(b.service, sort).casefold(), reverse=order == "desc")
     page = hits[from_:from_ + quantity]
     return {"total": len(hits), "from": from_, "to": from_ + len(page), "results": page}
+
+
+# Experimental DCAT view, following the EEN-to-DCAT crosswalk of the EOSC catalogue hackathon
+# (gitlab.com/aria-php/eosc-node, EENDCATCrosswalk.js), so the hackathon tools can read it.
+EEN = "https://open-science-cloud.ec.europa.eu/vocab/een/"
+DCAT_CONTEXT = {
+    "dcat": "http://www.w3.org/ns/dcat#", "dcterms": "http://purl.org/dc/terms/",
+    "foaf": "http://xmlns.com/foaf/0.1/", "schema": "https://schema.org/",
+    "eosc": "https://open-science-cloud.ec.europa.eu/ns/eosc#",
+    **{f"een-{k}": EEN + v for k, v in {"cat": "category/", "domain": "scientific-domain/", "user": "target-user/",
+                                         "trl": "trl/", "order": "order-type/"}.items()},
+    **{k: {"@type": "@id"} for k in ["dcat:landingPage", "dcat:theme", "dcterms:type", "dcterms:audience",
+                                     "dcterms:language", "eosc:technologyReadinessLevel", "eosc:orderType",
+                                     "foaf:homepage", "dcat:endpointURL", "dcterms:conformsTo"]},
+}
+
+
+def concept(prefix: str, term) -> str:
+    """`service_classification-storage_services` → `een-cat:storage_services`."""
+    return f"{prefix}:{getattr(term, 'value', term).split('-', 1)[-1]}"
+
+
+@app.get("/api/dcat", tags=["services"], summary="The catalogue as DCAT JSON-LD (experimental)")
+def get_dcat(request: Request) -> JSONResponse:
+    base = str(request.base_url)
+    resources = [{
+        "@id": f"{base}api/services/{s.id}", "@type": ["dcat:Resource", "schema:Service"],
+        "dcterms:identifier": s.id, "dcterms:title": s.name, "dcterms:description": s.description,
+        "dcat:landingPage": s.webpage,
+        "dcat:theme": [concept("een-domain", d.scientificDomain) for d in s.scientificDomains or []],
+        "dcterms:type": [concept("een-cat", c.category) for c in s.categories or []],
+        "dcterms:audience": [concept("een-user", u) for u in s.targetUsers or []],
+        "dcterms:language": [f"http://id.loc.gov/vocabulary/iso639-1/{getattr(l, 'value', l).lower()}" for l in s.languageAvailabilities or []],
+        "eosc:technologyReadinessLevel": concept("een-trl", s.trl),
+        "eosc:orderType": concept("een-order", s.orderType),
+    } for s in (b.service for b in BUNDLES)]
+    return JSONResponse({
+        "@context": DCAT_CONTEXT, "@id": f"{base}api/dcat", "@type": "dcat:Catalog",
+        "dcterms:title": "SURF EOSC Node service catalogue", "foaf:homepage": "https://eosc.nl",
+        "dcat:service": {"@type": "dcat:DataService", "dcterms:title": "SURF EOSC Node service catalogue API",
+                         "dcat:endpointURL": f"{base}api/services",
+                         "dcterms:conformsTo": "https://doi.org/10.5281/zenodo.17513487"},
+        "dcat:resource": resources,
+    }, media_type="application/ld+json")
+
+
+@app.get("/.well-known/eosc-federation/node", include_in_schema=False)
+def node() -> FileResponse:
+    """The EOSC Node Endpoint (EOSC Beyond D8.2, section 2.2.2), the same file GitHub Pages serves."""
+    return FileResponse(NODE_FILE, media_type="application/json")
 
 
 @app.get("/healthz", include_in_schema=False)
