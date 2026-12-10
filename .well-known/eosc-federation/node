@@ -1,0 +1,28 @@
+{
+  "node_endpoint": "https://eosc.nl/.well-known/eosc-federation/node",
+  "node_details": {
+    "name": "SURF EOSC Node",
+    "url": "https://eosc.nl",
+    "logo": "https://surf-ori.github.io/eosc-services-catalog/logo/EOSCNode_SURF.jpg",
+    "description": "The Dutch EOSC Node, run by SURF. It shares the services of SURF, and later of other Dutch institutions, with the EOSC Federation.",
+    "country": "NL",
+    "legal_entity": "SURF",
+    "legal_entity_url": "https://www.surf.nl"
+  },
+  "capabilities": [
+    {
+      "capability_type": "Service Catalogue",
+      "endpoint": "https://services.eosc.nl/api",
+      "version": "7.2",
+      "api_spec": "https://services.eosc.nl/api/openapi.json",
+      "protocol": "REST"
+    },
+    {
+      "capability_type": "Service Catalogue",
+      "endpoint": "https://services.eosc.nl/api/dcat",
+      "version": "experimental",
+      "api_spec": null,
+      "protocol": "DCAT JSON-LD"
+    }
+  ]
+}

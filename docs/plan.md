@@ -8,9 +8,8 @@ Werkwijze: klein en schoon (zie [Ponytail](https://github.com/DietrichGebert/pon
 
 | Te doen | Bezig | Klaar |
 |---|---|---|
-| 2 · `.well-known` en DCAT | 1 · Datamodel en V7.2 | |
-| 3 · Voorbereiding 18 december | | |
-| 4 · Catalogus-UI | | |
+| 3 · Voorbereiding 18 december | 1 · Datamodel en V7.2 | |
+| 4 · Catalogus-UI | 2 · `.well-known` en DCAT | |
 | 5 · Dienst aanmelden | | |
 | 6 · Koppeling met SPII 1B en 3B | | |
 | 7 · Legacy opruimen | | |

@@ -28,6 +28,11 @@ pytest
 
 The EEN registration URL is then `https://<host>/api` (planned: `https://services.eosc.nl/api`).
 
+## Node discovery and DCAT
+
+- [`.well-known/eosc-federation/node`](.well-known/eosc-federation/node): the EOSC Node Endpoint in the format of [EOSC Beyond D8.2, section 2.2.2](https://doi.org/10.5281/zenodo.17357992) (`node_endpoint`, `capabilities` with `capability_type`, `endpoint`, `version`), plus the Node Registry fields under `node_details` and the `api_spec`/`protocol` fields of the 2026 catalogue hackathon. The API serves the same file; it has to be published at `https://eosc.nl/.well-known/eosc-federation/node`.
+- `GET /api/dcat` (experimental): the EOSC Exchange services as a `dcat:Catalog` in JSON-LD, following the hackathon's EEN-to-DCAT crosswalk ([aria-php/eosc-node](https://gitlab.com/aria-php/eosc-node)). The `een-*` vocabulary URIs come from that crosswalk and are not official yet.
+
 ## Crosswalk to the research landscape
 
 `python tools/bundle.py > site/services.json` bundles all services (also those outside the EOSC Exchange) for the catalogue UI. It adds `catalogue.landscape` (MaLDReTH stages, the short ids SPII 1B uses) and `catalogue.perspective` (`researcher-facing` or `enabling`) from the [SPII 2A taxonomy](https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/): each EOSC service class has `skos:broadMatch` links to stages; a service is researcher-facing when one of its classes that is not marked enabling lands on a researcher-facing stage. Pass a local copy of the taxonomy as the first argument to work offline.
