@@ -15,6 +15,7 @@ Each service is a file in [`services/`](services/), named after the last part of
 | `practices` | Optional. Open science practices the service helps with, as ids of the SPII 2A taxonomy (`p103` = archiving & sharing data). Without it, the catalogue links a practice to the services at its stage. |
 | `launchUrl` | Optional. Where the tool starts. |
 | `image` | Optional. The picture on the service's card (http(s)); the form takes the page's `og:image`. Without one the card shows the service's initials. |
+| `filledInBy`, `filledInOn` | Who described the service and when (`YYYY-MM-DD`), as "Assessed by" and "Date" in the SPII 1B principles alignment tool. Published with the service. |
 
 `categories` use the EEN vocabulary SERVICE_CLASSIFICATION (`service_classification-…`).
 
@@ -49,6 +50,8 @@ The EEN registration URL is then `https://<host>/api` (planned: `https://service
 `#add` on the catalogue page is a form that builds a service file. It can start from a web page: pick a SURF service from the list (grouped as on surf.nl) or give an address, and `GET /api/scrape?url=` ([`api/scrape.py`](api/scrape.py): Open Graph and meta tags, page language, role mail addresses, links to a manual, terms and privacy policy; only public http(s) addresses) fills in what the page says. The required fields still empty are highlighted. While the API is not online (develop mode), the SURF services come from [`surf-services.json`](surf-services.json), the list with each page already read (`python tools/surf_services.py > surf-services.json`, run again when surf.nl changes); other addresses then only fill in the web page. After that: EOSC category first, with stages suggested from the crosswalk and the open science practices of those stages to tick. It keeps a draft in the browser and can import and export the JSON. "Send as GitHub issue" opens the issue form [`add-service.yml`](.github/ISSUE_TEMPLATE/add-service.yml) with the JSON filled in. The workflow [`add-service.yml`](.github/workflows/add-service.yml) runs [`tools/add_service.py`](tools/add_service.py) on such an issue (label `new-service`): it checks the JSON against the EEN model, writes `services/<slug>.json`, rebuilds `catalogue.json` and opens a pull request for a maintainer to review. If the JSON is wrong it comments on the issue. The repository needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 
 ## Other folders
+
+- `vocabularies/`: the EEN controlled vocabularies (SERVICE_CLASSIFICATION, SCIENTIFIC_DOMAIN, TARGET_USER, ACCESS_MODE, TRL, ORDER_TYPE) as linked from EEN Guidelines V7.2, copied on 10 December 2026 from [EOSC-Lot-1/een-resource-catalogue-docs](https://github.com/EOSC-Lot-1/een-resource-catalogue-docs/tree/eosc/vocabularies) (ORDER_TYPE from [madgeek-arc/resource-catalogue-docs](https://github.com/madgeek-arc/resource-catalogue-docs/tree/master/vocabularies)). The form takes its labels and the (i) explanations from them.
 
 - `scraper/`, `api/data/v3/surf-services-all-v3.json`, `ckanext-scheming/`: the earlier v3 scraper, its output and the CKAN profile. Not yet updated to V7.2 (card 7 of the plan).
 - `specs/`: earlier versions of the EEN specification and its vocabularies.
