@@ -1,0 +1,59 @@
+{
+  "id": "surf-node:servicebundle:nl-research-portal",
+  "service": {
+    "id": "surf-node:servicebundle:nl-research-portal",
+    "abbreviation": "NLRP",
+    "name": "Netherlands Research Portal",
+    "webpage": "https://netherlands.openaire.eu/",
+    "description": "A comprehensive collection of Dutch open research information, covering publications, research data sets, and research software items from Dutch repositories and CRIS systems, linked to research grants and research-performing organisations across the Netherlands.",
+    "tagline": "Discover Dutch open research outputs",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-publishing_discovery"
+      }
+    ],
+    "targetUsers": [
+      "target_user-research_communities",
+      "target_user-research_groups",
+      "target_user-research_projects",
+      "target_user-researchers",
+      "target_user-policy_makers",
+      "target_user-innovators",
+      "target_user-other",
+      "target_user-funders",
+      "target_user-businesses"
+    ],
+    "tags": [
+      "catalogue",
+      "metadata",
+      "netherlands",
+      "openaire",
+      "research"
+    ],
+    "languageAvailabilities": [
+      "EN"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "securityContactEmail": "info@surf.nl",
+    "trl": "trl-8",
+    "userManual": "https://netherlands.openaire.eu/content",
+    "termsOfUse": "https://www.openaire.eu/terms-of-use",
+    "privacyPolicy": "https://www.openaire.eu/privacy",
+    "accessPolicy": "https://netherlands.openaire.eu/",
+    "orderType": "order_type-open_access",
+    "accessModes": [
+      "access_mode-free"
+    ]
+  },
+  "catalogue": {
+    "eoscExchange": true,
+    "serviceModel": "SaaS",
+    "provider": "SURF"
+  }
+}

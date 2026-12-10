@@ -1,120 +1,43 @@
-# EOSC Service Catalogue Demonstrator API
+# SURF EOSC Node service catalogue
 
-## TL;DR
-- FastAPI demo that serves EOSC-compliant service bundles from versioned JSON fixtures (v1 and v3).
-- Latest Swagger UI available at `/api/v3/docs` (root URL redirects there automatically); legacy docs remain at `/api/v1/docs`.
-- Includes SURF catalogue sample data, scraper, CKAN scheming profile, and pytest suite with schema validation.
+The service catalogue of the SURF EOSC Node ([eosc.nl](https://eosc.nl)): one JSON file per service, an API that the EOSC EU Node (EEN) harvests, and (coming) an open catalogue for researchers. The plan and its cards are in [`docs/plan.md`](docs/plan.md).
 
-## Purpose
-Provide a minimal, self-contained example of the API described in Appendix A of *EEN Federating Capabilities for EOSC Service Catalogues*. The project helps EOSC Nodes prototype a compliant service catalogue endpoint without standing up a full backend.
+## Services
 
-## Features
-- FastAPI implementation with side-by-side `/api/v1` and `/api/v3` endpoints, plus latest shortcuts under `/api/services`.
-- OpenAPI document enriched with both v1 and v3 EOSC service-bundle JSON schemas.
-- Version-aware fixture loader that validates data in `api/data/v*/` against `api/schema/eosc_service_catalogue.schema_*.json`.
-- SURF catalogue dataset generator, automated scraper, and CKAN scheming dataset profile for manual data entry.
-- Pytest smoke tests that validate API responses against the active schema.
+Each service is a file in [`services/`](services/), named after the last part of its id (`surf-node:servicebundle:snellius` → `snellius.json`). It holds the EEN service bundle of [Guidelines V7.2, Appendix B](https://github.com/EOSC-Lot-1/eosc-service-catalogues-specs/tree/v2.0.0) (`id`, `service`), plus a block `catalogue` for this catalogue only:
 
-## Installation
+| Field | Meaning |
+|---|---|
+| `eoscExchange` | `true`: shown in the API, so shared with the EOSC Federation. Only services in the EOSC Exchange. |
+| `serviceModel` | `IaaS`, `PaaS` or `SaaS`. |
+| `provider` | Who runs it, e.g. `SURF`. |
+| `landscape`, `perspective` | Optional. MaLDReTH stages and GORC perspective, to override the crosswalk (below). |
+
+`categories` use the EEN vocabulary SERVICE_CLASSIFICATION (`service_classification-…`).
+
+## API
+
+`GET /api/services`, as in Appendix A: `keyword`, `from`, `quantity`, `order` (`asc`/`desc`), `sort` (`name`, `description`, `id`); the answer is `{total, from, to, results}`. The bundles are checked against the EEN's own pydantic model ([`api/eosc_model.py`](api/eosc_model.py), vendored from the specification, Apache 2.0) when the API starts. Docs at `/api/docs`.
+
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r api/requirements.txt
-```
-
-## Configuration
-- Data fixtures live in `api/data/v1/` and `api/data/v3/`. Update or add JSON bundles there and extend the `SUPPORTED_VERSIONS` mappings in `api/app/data.py` if you introduce additional versions.
-- Optional scraper dependencies are listed in `scraper/requirements.txt`.
-- Adjust `_ALLOWED_SORT_FIELDS` or extend the FastAPI routes in `api/app/main.py` to support additional behaviour.
-
-## Usage
-### API
-Run the development server:
-```bash
-uvicorn api.app.main:app --reload
-```
-Browse to `http://127.0.0.1:8000/` to reach the Swagger UI. Key endpoints and sample calls (v3 shown; replace with `v1` for the legacy profile):
-- `GET /healthz` – health check
-  ```bash
-  curl http://127.0.0.1:8000/healthz
-  ```
-- `GET /api/v3/services` – query catalogue entries
-  ```bash
-  curl 'http://127.0.0.1:8000/api/v3/services?keyword=cloud&quantity=5'
-  ```
-  ```python
-  import requests
-
-  resp = requests.get(
-      'http://127.0.0.1:8000/api/v3/services',
-      params={'keyword': 'cloud', 'quantity': 5},
-      timeout=10,
-  )
-  resp.raise_for_status()
-  print(resp.json()['items'][0]['service']['name'])
-  ```
-- `GET /api/v3/services/{prefix}/{suffix}` – fetch a specific bundle
-  ```bash
-  curl http://127.0.0.1:8000/api/v3/services/surf/surf-research-cloud
-  ```
-- `GET /api/v3/schema` – retrieve the EOSC schema
-  ```bash
-  curl http://127.0.0.1:8000/api/v3/schema | jq '.title'
-  ```
-- `GET /api/v3/openapi.json` – download the OpenAPI document
-  ```bash
-  curl http://127.0.0.1:8000/api/v3/openapi.json
-  ```
-Legacy clients can continue to use the `/api/v1/...` endpoints; the project also exposes convenient shortcuts (`/api/services`, `/api/schema`) that always resolve to the latest version (`v3`).
-
-For a production-style run:
-```bash
-uvicorn api.app.main:app --host 0.0.0.0 --port 8000
-```
-
-### Scraper
-Harvest the SURF catalogue or regenerate the v3 dataset fixture:
-```bash
-pip install -r scraper/requirements.txt
-python scraper/surf_services_scraper-v3.py --output api/app/data/v3/surf-services-all-v3.json
-```
-Optional flags:
-- `--limit N` – only scrape the first N services
-- `--delay S` – pause S seconds between requests
-
-### Tests
-Run the smoke tests (requires the virtual environment with JSON schema dependencies):
-```bash
-source .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r api/requirements.txt pytest httpx
+uvicorn api.app.main:app --reload    # http://127.0.0.1:8000/api/services
 pytest
 ```
-The suite under `test/` verifies endpoint responses and schema compliance.
 
-### CKAN extension
-The `ckanext-scheming/` directory includes `eosc-service-catalogue-schema-v3.yaml`, a CKAN scheming dataset profile that mirrors the EOSC v3 service bundle. Follow the instructions in `ckanext-scheming/README.md` to install `ckanext-scheming`, register the schema, and capture service metadata directly through the CKAN admin UI.
+The EEN registration URL is then `https://<host>/api` (planned: `https://services.eosc.nl/api`).
 
-## Troubleshooting
-- **`ModuleNotFoundError: jsonschema`** – ensure `pip install -r api/requirements.txt` has been executed inside your environment.
-- **Schema validation failures** – check the offending bundle index in the error message; update the JSON fixture so it conforms to the relevant version under `api/schema/`.
-- **Swagger missing schema details** – confirm `/api/v3/schema` (or `/api/v1/schema`) is reachable and the loader validation succeeded at startup.
+## Crosswalk to the research landscape
 
-## Contributing
-Contributions are welcome. Fork the repository, create a feature branch, and submit a pull request. Please include updates to fixtures and tests when you extend the API.
+`python tools/bundle.py > site/services.json` bundles all services (also those outside the EOSC Exchange) for the catalogue UI. It adds `catalogue.landscape` (MaLDReTH stages, the short ids SPII 1B uses) and `catalogue.perspective` (`researcher-facing` or `enabling`) from the [SPII 2A taxonomy](https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/): each EOSC service class has `skos:broadMatch` links to stages; a service is researcher-facing when one of its classes that is not marked enabling lands on a researcher-facing stage. Pass a local copy of the taxonomy as the first argument to work offline.
 
-## License
-Distributed under the MIT License. See [`LICENSE`](LICENSE).
+## Other folders
 
-## Citation
-If you reuse this demonstrator, cite it using [`CITATION.cff`](CITATION.cff).
+- `scraper/`, `api/data/v3/surf-services-all-v3.json`, `ckanext-scheming/`: the earlier v3 scraper, its output and the CKAN profile. Not yet updated to V7.2 (card 7 of the plan).
+- `specs/`: earlier versions of the EEN specification and its vocabularies.
+- `logo/`: the SURF EOSC Node logo.
 
-## Support
-Open an issue in this repository with detailed reproduction steps and logs. For general EOSC questions, contact the SURF Service Desk (`info@surf.nl`).
+## Licence
 
-## Documentation
-- Project overview: `README.md`
-- Implementation reference: `api/app/main.py`, `api/app/data.py`
-- Data fixtures and schema: `api/data/`
-- SURF scraping utility: `scraper/`
-- Test suite: `test/`
-- CKAN scheming profile: `ckanext-scheming/`
-- EOSC guideline source: [*EEN Federating Capabilities for EOSC Service Catalogues*](EEN Federating Capabilities for EOSC Service Catalogues_v1_10August2025.docx.md)
+MIT, see [`LICENSE`](LICENSE). `api/eosc_model.py`: Apache 2.0 (EOSC-Lot-1).

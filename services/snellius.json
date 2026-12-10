@@ -1,0 +1,24 @@
+{
+  "id": "surf-node:servicebundle:snellius",
+  "service": {
+    "id": "surf-node:servicebundle:snellius",
+    "name": "Snellius",
+    "webpage": "https://www.surf.nl/en/services/compute/snellius-the-national-supercomputer",
+    "description": "Snellius is the Dutch national supercomputer. It is ideally suited for large-scale experiments, such as simulations and modelling, with many fast AMD CPUs, GPGPUs and high-memory nodes linked by a fast internal network.",
+    "tagline": "The Dutch national supercomputer",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [{"scientificDomain": "scientific_domain-generic"}],
+    "categories": [{"category": "service_classification-compute_services"}],
+    "targetUsers": ["target_user-researchers", "target_user-research_groups", "target_user-research_projects"],
+    "accessModes": ["access_mode-paid", "access_mode-peer_reviewed"],
+    "tags": ["hpc", "supercomputer", "compute", "gpu", "surf"],
+    "languageAvailabilities": ["EN", "NL"],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "securityContactEmail": "cert@surfcert.nl",
+    "trl": "trl-9",
+    "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Snellius",
+    "accessPolicy": "https://www.surf.nl/en/access-to-compute-services",
+    "orderType": "order_type-order_required"
+  },
+  "catalogue": {"eoscExchange": false, "serviceModel": "IaaS", "provider": "SURF"}
+}

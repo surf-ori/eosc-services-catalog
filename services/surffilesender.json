@@ -1,0 +1,53 @@
+{
+  "id": "surf-node:servicebundle:surffilesender",
+  "service": {
+    "id": "surf-node:servicebundle:surffilesender",
+    "abbreviation": "S",
+    "name": "SURFfilesender",
+    "webpage": "https://www.surf.nl/en/services/storage-data-management/surffilesender",
+    "description": "Send files securely and encrypted. With SURFfilesender, you send large files, such as research data, with confidence. The files are stored in the Netherlands. Encryption offers extra security.",
+    "tagline": "Send and receive files easily",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-engineering_and_technology"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-networking_services"
+      }
+    ],
+    "targetUsers": [
+      "target_user-research_communities",
+      "target_user-research_groups",
+      "target_user-research_projects",
+      "target_user-researchers"
+    ],
+    "tags": [
+      "storage-data-management",
+      "surf",
+      "surffilesender"
+    ],
+    "languageAvailabilities": [
+      "EN",
+      "NL"
+    ],
+    "helpdeskEmail": "info@surf.nl",
+    "securityContactEmail": "info@surf.nl",
+    "trl": "trl-8",
+    "userManual": "https://www.surf.nl/en/services/storage-data-management/surffilesender",
+    "termsOfUse": "https://www.surf.nl/en/terms-and-conditions",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement",
+    "accessPolicy": "https://filesender.surf.nl/",
+    "orderType": "order_type-open_access",
+    "accessModes": [
+      "access_mode-free"
+    ]
+  },
+  "catalogue": {
+    "eoscExchange": true,
+    "serviceModel": "SaaS",
+    "provider": "SURF"
+  }
+}

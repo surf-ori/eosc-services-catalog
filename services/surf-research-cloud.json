@@ -1,0 +1,60 @@
+{
+  "id": "surf-node:servicebundle:surf-research-cloud",
+  "service": {
+    "id": "surf-node:servicebundle:surf-research-cloud",
+    "abbreviation": "SRC",
+    "name": "SURF Research Cloud",
+    "webpage": "https://eosc.nl/",
+    "description": "SURF Research Cloud is a portal where you easily build a virtual research environment. You can use preconfigured workspaces and datasets or add them yourself. Institutions, research communities and suppliers can contribute to Research Cloud's functionality and catalogue by integrating their computing and data services.",
+    "tagline": "Create reproducible research environments",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-science_gateways"
+      },
+      {
+        "category": "service_classification-compute_services"
+      }
+    ],
+    "targetUsers": [
+      "target_user-providers",
+      "target_user-research_communities",
+      "target_user-research_groups",
+      "target_user-research_infrastructure_managers",
+      "target_user-research_organisations",
+      "target_user-research_projects",
+      "target_user-researchers",
+      "target_user-students"
+    ],
+    "tags": [
+      "cloud",
+      "compute",
+      "research",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "securityContactEmail": "cert@surfcert.nl",
+    "trl": "trl-9",
+    "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/9798172/SURF+Research+Cloud",
+    "termsOfUse": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/17825957/SRC+Acceptable+Use+Policy",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement",
+    "accessPolicy": "https://www.surf.nl/en/access-to-compute-services",
+    "orderType": "order_type-order_required",
+    "accessModes": [
+      "access_mode-free"
+    ]
+  },
+  "catalogue": {
+    "eoscExchange": true,
+    "serviceModel": "PaaS",
+    "provider": "SURF"
+  }
+}
