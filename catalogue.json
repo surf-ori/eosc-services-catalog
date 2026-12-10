@@ -56,6 +56,7 @@
       "eoscExchange": true,
       "serviceModel": "SaaS",
       "provider": "SURF",
+      "image": "https://netherlands.openaire.eu/assets/common-assets/common/Symbol.png",
       "landscape": [
         "publish",
         "share"
@@ -118,6 +119,7 @@
       "eoscExchange": true,
       "serviceModel": "SaaS",
       "provider": "SURF",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2019-03/Surf_TU_Eindhoven_CYCL_18.jpg?h=20d2985a&itok=OY5UD8uD",
       "landscape": [
         "store",
         "preserve",
@@ -179,6 +181,7 @@
       "eoscExchange": false,
       "serviceModel": "IaaS",
       "provider": "SURF",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2021-10/snellius-voor-web.jpg?h=c2fcb637&itok=0qL3skvA",
       "landscape": [
         "process",
         "analyse"
@@ -244,6 +247,7 @@
       "eoscExchange": true,
       "serviceModel": "PaaS",
       "provider": "SURF",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2019-02/Surf_Wageningen_IT_afdeling_2.jpg?h=edcd9058&itok=jzi2PqRX",
       "landscape": [
         "analyse",
         "process"
@@ -302,6 +306,7 @@
       "eoscExchange": true,
       "serviceModel": "SaaS",
       "provider": "SURF",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2025-12/surffilesender-logo-voor-mail-met-achtergrond-wit.png?h=036f3151&itok=ZtrgKO_i",
       "landscape": [
         "share",
         "access"

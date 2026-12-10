@@ -40,6 +40,7 @@ def check(bundle: dict) -> tuple[str, dict]:
         (isinstance(cat.get("provider"), str) and cat["provider"].strip(), "catalogue.provider is missing."),
         (isinstance(cat.get("eoscExchange", False), bool), "catalogue.eoscExchange must be true or false."),
         (re.match(r"https?://", cat.get("launchUrl", "https://")), "catalogue.launchUrl must start with http(s)://."),
+        (re.match(r"https?://", cat.get("image", "https://")), "catalogue.image must start with http(s)://."),
         (all(isinstance(x, str) for x in cat.get("landscape", [])), "catalogue.landscape must be a list of stage ids."),
         (all(re.fullmatch(r"p\d{3}", str(x)) for x in cat.get("practices", [])), "catalogue.practices must be ids such as p103."),
     ] if not ok]

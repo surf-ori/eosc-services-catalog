@@ -52,6 +52,7 @@
   "catalogue": {
     "eoscExchange": true,
     "serviceModel": "SaaS",
-    "provider": "SURF"
+    "provider": "SURF",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2019-03/Surf_TU_Eindhoven_CYCL_18.jpg?h=20d2985a&itok=OY5UD8uD"
   }
 }

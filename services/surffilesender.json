@@ -48,6 +48,7 @@
   "catalogue": {
     "eoscExchange": true,
     "serviceModel": "SaaS",
-    "provider": "SURF"
+    "provider": "SURF",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2025-12/surffilesender-logo-voor-mail-met-achtergrond-wit.png?h=036f3151&itok=ZtrgKO_i"
   }
 }

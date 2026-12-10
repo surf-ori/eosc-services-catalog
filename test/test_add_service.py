@@ -30,7 +30,7 @@ def test_issue_becomes_a_bundle_with_ids_from_the_name():
     assert b["catalogue"]["practices"] == ["p103"]
 
 
-@pytest.mark.parametrize("catalogue", [{"serviceModel": "XaaS"}, {"practices": ["sharing"]}, {"launchUrl": "javascript:x"}])
+@pytest.mark.parametrize("catalogue", [{"serviceModel": "XaaS"}, {"practices": ["sharing"]}, {"launchUrl": "javascript:x"}, {"image": "data:image/png,x"}])
 def test_bad_catalogue_block_is_refused(catalogue):
     with pytest.raises(ValueError):
         add_service.check(example(**catalogue))

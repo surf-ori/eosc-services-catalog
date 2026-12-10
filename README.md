@@ -14,6 +14,7 @@ Each service is a file in [`services/`](services/), named after the last part of
 | `landscape`, `perspective` | Optional. MaLDReTH stages and GORC perspective, to override the crosswalk (below). |
 | `practices` | Optional. Open science practices the service helps with, as ids of the SPII 2A taxonomy (`p103` = archiving & sharing data). Without it, the catalogue links a practice to the services at its stage. |
 | `launchUrl` | Optional. Where the tool starts. |
+| `image` | Optional. The picture on the service's card (http(s)); the form takes the page's `og:image`. Without one the card shows the service's initials. |
 
 `categories` use the EEN vocabulary SERVICE_CLASSIFICATION (`service_classification-…`).
 

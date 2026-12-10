@@ -55,6 +55,7 @@
   "catalogue": {
     "eoscExchange": true,
     "serviceModel": "PaaS",
-    "provider": "SURF"
+    "provider": "SURF",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2019-02/Surf_Wageningen_IT_afdeling_2.jpg?h=edcd9058&itok=jzi2PqRX"
   }
 }

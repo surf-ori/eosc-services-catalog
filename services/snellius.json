@@ -22,5 +22,6 @@
     "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
     "orderType": "order_type-order_required"
   },
-  "catalogue": {"eoscExchange": false, "serviceModel": "IaaS", "provider": "SURF"}
+  "catalogue": {"eoscExchange": false, "serviceModel": "IaaS", "provider": "SURF",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2021-10/snellius-voor-web.jpg?h=c2fcb637&itok=0qL3skvA"}
 }
