@@ -1,0 +1,574 @@
+[
+ {
+  "name": "SURF",
+  "sector": "Other",
+  "ror": "https://ror.org/009vhk114"
+ },
+ {
+  "name": "Erasmus Universiteit Rotterdam",
+  "sector": "University",
+  "ror": "https://ror.org/057w15z03"
+ },
+ {
+  "name": "Open Universiteit",
+  "sector": "University",
+  "ror": "https://ror.org/018dfmf50"
+ },
+ {
+  "name": "Radboud Universiteit Nijmegen",
+  "sector": "University",
+  "ror": "https://ror.org/016xsfp80"
+ },
+ {
+  "name": "Rijksuniversiteit Groningen",
+  "sector": "University",
+  "ror": "https://ror.org/012p63287"
+ },
+ {
+  "name": "Technische Universiteit Delft",
+  "sector": "University",
+  "ror": "https://ror.org/02e2c7k09"
+ },
+ {
+  "name": "Technische Universiteit Eindhoven",
+  "sector": "University",
+  "ror": "https://ror.org/02c2kyt77"
+ },
+ {
+  "name": "Tilburg University",
+  "sector": "University",
+  "ror": "https://ror.org/04b8v1s79"
+ },
+ {
+  "name": "Universiteit Leiden",
+  "sector": "University",
+  "ror": "https://ror.org/027bh9e22"
+ },
+ {
+  "name": "Universiteit Maastricht",
+  "sector": "University",
+  "ror": "https://ror.org/02jz4aj89"
+ },
+ {
+  "name": "Universiteit Utrecht",
+  "sector": "University",
+  "ror": "https://ror.org/04pp8hn57"
+ },
+ {
+  "name": "Universiteit van Amsterdam",
+  "sector": "University",
+  "ror": "https://ror.org/04dkp9463"
+ },
+ {
+  "name": "University of Twente",
+  "sector": "University",
+  "ror": "https://ror.org/006hf6230"
+ },
+ {
+  "name": "Vrije Universiteit Amsterdam",
+  "sector": "University",
+  "ror": "https://ror.org/008xxew50"
+ },
+ {
+  "name": "Wageningen University",
+  "sector": "University",
+  "ror": "https://ror.org/04qw24q55"
+ },
+ {
+  "name": "Aeres Hogeschool",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/03jnx2c74"
+ },
+ {
+  "name": "Amsterdamse Hogeschool voor de Kunsten",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/04dde1554"
+ },
+ {
+  "name": "ArtEZ Hogeschool voor de kunsten",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/05az93f25"
+ },
+ {
+  "name": "Avans Hogeschool",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/015d5s513"
+ },
+ {
+  "name": "Breda University of Applied Sciences",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/04mfj5474"
+ },
+ {
+  "name": "Codarts Rotterdam",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/04vtvrr13"
+ },
+ {
+  "name": "Christelijke Hogeschool Ede",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/04tj5wz42"
+ },
+ {
+  "name": "De Haagse Hogeschool",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/021zvq422"
+ },
+ {
+  "name": "Design Academy Eindhoven",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/039vq9023"
+ },
+ {
+  "name": "Driestar hogeschool",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/05jext738"
+ },
+ {
+  "name": "Fontys Hogescholen",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/01jwcme05"
+ },
+ {
+  "name": "Gerrit Rietveld Academie",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/053jpjd80"
+ },
+ {
+  "name": "HAS Hogeschool",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/05p706d77"
+ },
+ {
+  "name": "HZ University of Applied Sciences",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/047cqa323"
+ },
+ {
+  "name": "Hanzehogeschool Groningen",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/00xqtxw43"
+ },
+ {
+  "name": "Hogeschool de Kempel",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/056k6yz11"
+ },
+ {
+  "name": "Hogeschool der Kunsten Den Haag",
+  "sector": "University of applied sciences"
+ },
+ {
+  "name": "Hogeschool Inholland",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/03cfsyg37"
+ },
+ {
+  "name": "Hogeschool iPabo",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/0230zs006"
+ },
+ {
+  "name": "Hogeschool KPZ",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/05nrjb178"
+ },
+ {
+  "name": "Hogeschool Leiden",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/0093src13"
+ },
+ {
+  "name": "Hogeschool Rotterdam",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/0481e1q24"
+ },
+ {
+  "name": "Hogeschool Utrecht",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/028z9kw20"
+ },
+ {
+  "name": "Hogeschool van Amsterdam",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/00y2z2s03"
+ },
+ {
+  "name": "Hogeschool van Arnhem en Nijmegen",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/0500gea42"
+ },
+ {
+  "name": "Hogeschool Viaa",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/02ar29j81"
+ },
+ {
+  "name": "Hogeschool voor de Kunsten Utrecht",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/018bzp792"
+ },
+ {
+  "name": "Hotelschool The Hague",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/018t8yw14"
+ },
+ {
+  "name": "Iselinge Hogeschool",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/047kqmy39"
+ },
+ {
+  "name": "Marnix Academie",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/03xws5b35"
+ },
+ {
+  "name": "NHL Stenden Hogeschool",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/02xgxme97"
+ },
+ {
+  "name": "Saxion",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/005t9n460"
+ },
+ {
+  "name": "Thomas More Hogeschool",
+  "sector": "University of applied sciences"
+ },
+ {
+  "name": "Van Hall Larenstein University of Applied Sciences",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/02mdbnd10"
+ },
+ {
+  "name": "Windesheim",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/04zmc0e16"
+ },
+ {
+  "name": "Zuyd Hogeschool",
+  "sector": "University of applied sciences",
+  "ror": "https://ror.org/02m6k0m40"
+ },
+ {
+  "name": "Aeres Groep (Groenhorst College)",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Albeda College",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Christelijke Onderwijs Groep Vallei & Gelderland-Midden",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "CIBAP vakschool voor vormgeving",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Curio",
+  "sector": "Vocational education (mbo)",
+  "ror": "https://ror.org/00e39jm60"
+ },
+ {
+  "name": "Da Vinci College",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "DCTerra",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "De Rooi Pannen",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Deltion College",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Firda",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Gilde Opleidingen",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Graafschap College",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Grafisch Lyceum Rotterdam",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Grafisch Lyceum Utrecht",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Hout- en Meubilerings College",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Koning Willem I College",
+  "sector": "Vocational education (mbo)",
+  "ror": "https://ror.org/01rps2j56"
+ },
+ {
+  "name": "Landstede MBO",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Leidse instrumentmakers School",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Lentiz Onderwijsgroep",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "MBO Amersfoort",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "MBO Utrecht",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "MboRijnland",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Mediacollege Amsterdam",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Nimeto Utrecht",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Noorderpoort",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "RBO scholen",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "ROC Alfa-college",
+  "sector": "Vocational education (mbo)",
+  "ror": "https://ror.org/030ms0k96"
+ },
+ {
+  "name": "ROC Aventus",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "ROC Midden Nederland",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "ROC Mondriaan",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "ROC Nijmegen",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "ROC Nova College",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "ROC Rivor",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "ROC van Amsterdam-Flevoland",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "ROC van Twente",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Rijn IJssel",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Scalda",
+  "sector": "Vocational education (mbo)",
+  "ror": "https://ror.org/01dcz6f16"
+ },
+ {
+  "name": "SintLucas",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "SOMA College",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "STC-Group",
+  "sector": "Vocational education (mbo)",
+  "ror": "https://ror.org/02r6y1x03"
+ },
+ {
+  "name": "Stichting Vakinstelling SVO",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Summa College",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Talland College",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Ter AA",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Vista College",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Vonk",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Yonder",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Yuverta",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Zadkine",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Zone.College",
+  "sector": "Vocational education (mbo)"
+ },
+ {
+  "name": "Academisch Ziekenhuis Maastricht",
+  "sector": "University medical centre",
+  "ror": "https://ror.org/02d9ce178"
+ },
+ {
+  "name": "Amsterdam UMC",
+  "sector": "University medical centre",
+  "ror": "https://ror.org/05grdyy37"
+ },
+ {
+  "name": "Erasmus Universitair Medisch Centrum",
+  "sector": "University medical centre",
+  "ror": "https://ror.org/018906e22"
+ },
+ {
+  "name": "Leids Universitair Medisch Centrum",
+  "sector": "University medical centre",
+  "ror": "https://ror.org/05xvt9f17"
+ },
+ {
+  "name": "Radboudumc",
+  "sector": "University medical centre",
+  "ror": "https://ror.org/05wg1m734"
+ },
+ {
+  "name": "Universitair Medisch Centrum Groningen",
+  "sector": "University medical centre",
+  "ror": "https://ror.org/03cv38k47"
+ },
+ {
+  "name": "Universitair Medisch Centrum Utrecht",
+  "sector": "University medical centre",
+  "ror": "https://ror.org/0575yy874"
+ },
+ {
+  "name": "Integraal Kankercentrum Nederland",
+  "sector": "Research institute",
+  "ror": "https://ror.org/03g5hcd33"
+ },
+ {
+  "name": "KNMI",
+  "sector": "Research institute",
+  "ror": "https://ror.org/05dfgh554"
+ },
+ {
+  "name": "Koninklijke Nederlandse Akademie van Wetenschappen",
+  "sector": "Research institute",
+  "ror": "https://ror.org/043c0p156"
+ },
+ {
+  "name": "Naturalis Biodiversity Center",
+  "sector": "Research institute",
+  "ror": "https://ror.org/0566bfb96"
+ },
+ {
+  "name": "Nederlands Forensisch Instituut",
+  "sector": "Research institute",
+  "ror": "https://ror.org/04s2z4291"
+ },
+ {
+  "name": "Nederlandse Organisatie voor Wetenschappelijk Onderzoek",
+  "sector": "Research institute",
+  "ror": "https://ror.org/04jsz6e67"
+ },
+ {
+  "name": "Plan Bureau voor de Leefomgeving (PBL) ",
+  "sector": "Research institute",
+  "ror": "https://ror.org/052x1hs80"
+ },
+ {
+  "name": "Rijksdienst voor het Cultureel Erfgoed",
+  "sector": "Research institute",
+  "ror": "https://ror.org/01rxwr703"
+ },
+ {
+  "name": "RIVM",
+  "sector": "Research institute",
+  "ror": "https://ror.org/01cesdt21"
+ },
+ {
+  "name": "ZonMw",
+  "sector": "Research institute",
+  "ror": "https://ror.org/01yaj9a77"
+ },
+ {
+  "name": "Koninklijke Bibliotheek",
+  "sector": "Other",
+  "ror": "https://ror.org/02w4jbg70"
+ },
+ {
+  "name": "Nationaal Archief",
+  "sector": "Other",
+  "ror": "https://ror.org/0546dmt59"
+ },
+ {
+  "name": "Politieacademie",
+  "sector": "Other",
+  "ror": "https://ror.org/01htwz965"
+ },
+ {
+  "name": "SIVON",
+  "sector": "Other"
+ },
+ {
+  "name": "TNO",
+  "sector": "Other",
+  "ror": "https://ror.org/01bnjb948"
+ },
+ {
+  "name": "Universiteit voor Humanistiek",
+  "sector": "Other",
+  "ror": "https://ror.org/04w5ec154"
+ }
+]

@@ -44,6 +44,7 @@ def check(bundle: dict) -> tuple[str, dict]:
         (isinstance(cat.get("eoscExchange", False), bool), "catalogue.eoscExchange must be true or false."),
         (re.match(r"https?://", cat.get("launchUrl", "https://")), "catalogue.launchUrl must start with http(s)://."),
         (re.match(r"https?://", cat.get("image", "https://")), "catalogue.image must start with http(s)://."),
+        (re.fullmatch(r"https://ror\.org/0[a-z0-9]{8}", cat.get("providerRor", "https://ror.org/000000000")), "catalogue.providerRor must be a ROR id (https://ror.org/…)."),
         (re.fullmatch(r"\d{4}-\d{2}-\d{2}", cat.get("filledInOn", "2026-01-01")), "catalogue.filledInOn must be a date (YYYY-MM-DD)."),
         (all(isinstance(x, str) for x in cat.get("landscape", [])), "catalogue.landscape must be a list of stage ids."),
         (all(re.fullmatch(r"p\d{3}", str(x)) for x in cat.get("practices", [])), "catalogue.practices must be ids such as p103."),
