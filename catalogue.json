@@ -53,6 +53,10 @@
       ]
     },
     "catalogue": {
+      "practices": [
+        "p085",
+        "p113"
+      ],
       "eoscExchange": true,
       "serviceModel": "SaaS",
       "provider": "SURF",
@@ -116,6 +120,10 @@
       ]
     },
     "catalogue": {
+      "practices": [
+        "p116",
+        "p135"
+      ],
       "eoscExchange": true,
       "serviceModel": "SaaS",
       "provider": "SURF",
@@ -178,6 +186,9 @@
       "orderType": "order_type-order_required"
     },
     "catalogue": {
+      "practices": [
+        "p056"
+      ],
       "eoscExchange": false,
       "serviceModel": "IaaS",
       "provider": "SURF",
@@ -244,6 +255,12 @@
       ]
     },
     "catalogue": {
+      "practices": [
+        "p055",
+        "p056",
+        "p077",
+        "p082"
+      ],
       "eoscExchange": true,
       "serviceModel": "PaaS",
       "provider": "SURF",
@@ -303,6 +320,9 @@
       ]
     },
     "catalogue": {
+      "practices": [
+        "p116"
+      ],
       "eoscExchange": true,
       "serviceModel": "SaaS",
       "provider": "SURF",
