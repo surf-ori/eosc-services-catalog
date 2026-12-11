@@ -1,0 +1,59 @@
+{
+  "id": "surf-node:servicebundle:object-store",
+  "service": {
+    "id": "surf-node:servicebundle:object-store",
+    "name": "Object Store",
+    "webpage": "https://www.surf.nl/en/services/storage-data-management/object-store",
+    "description": "Object Store is an online storage service for storing large amounts of research data. This service is ideal for storing different types of data. Your storage space can grow indefinitely, while keeping your data quickly and easily accessible.",
+    "tagline": "Scalable, sustainable and available",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-storage_services"
+      }
+    ],
+    "targetUsers": [
+      "target_user-researchers",
+      "target_user-research_groups",
+      "target_user-research_projects",
+      "target_user-research_communities"
+    ],
+    "accessModes": [
+      "access_mode-other"
+    ],
+    "tags": [
+      "object storage",
+      "s3",
+      "swift",
+      "research data",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN",
+      "NL"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "trl": "trl-9",
+    "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Object+Store",
+    "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/object-store.html",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+    "accessPolicy": "https://servicedesk.surf.nl",
+    "orderType": "order_type-order_required"
+  },
+  "catalogue": {
+    "practices": [
+      "p006",
+      "p103"
+    ],
+    "eoscExchange": false,
+    "serviceModel": "IaaS",
+    "provider": "SURF",
+    "providerRor": "https://ror.org/009vhk114",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2019-03/SURF02666.jpg?h=1de78be6&itok=arN5OwXb"
+  }
+}
