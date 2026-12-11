@@ -63,6 +63,69 @@
     }
   },
   {
+    "id": "surf-node:servicebundle:dcache",
+    "service": {
+      "id": "surf-node:servicebundle:dcache",
+      "name": "dCache",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/dcache",
+      "description": "dCache is an online storage platform ideally suited for large data sets from projects that use high-throughput data processing. Such as data from sensors, DNA sequences, telescopes and satellites.",
+      "tagline": "Scalable and fast",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-storage_services"
+        }
+      ],
+      "targetUsers": [
+        "target_user-researchers",
+        "target_user-research_groups",
+        "target_user-research_projects",
+        "target_user-research_communities"
+      ],
+      "accessModes": [
+        "access_mode-paid"
+      ],
+      "tags": [
+        "dcache",
+        "disk",
+        "tape",
+        "high-throughput",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "trl": "trl-9",
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/dCache",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://servicedesk.surf.nl",
+      "orderType": "order_type-order_required"
+    },
+    "catalogue": {
+      "practices": [
+        "p006",
+        "p103"
+      ],
+      "eoscExchange": false,
+      "serviceModel": "IaaS",
+      "provider": "SURF",
+      "providerRor": "https://ror.org/009vhk114",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2019-03/SURF02621.jpg?h=b48f99b1&itok=BDe-FJKt",
+      "landscape": [
+        "store",
+        "preserve"
+      ],
+      "perspective": "enabling"
+    }
+  },
+  {
     "id": "surf-node:servicebundle:moris",
     "service": {
       "id": "surf-node:servicebundle:moris",
@@ -199,6 +262,70 @@
     }
   },
   {
+    "id": "surf-node:servicebundle:object-store",
+    "service": {
+      "id": "surf-node:servicebundle:object-store",
+      "name": "Object Store",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/object-store",
+      "description": "Object Store is an online storage service for storing large amounts of research data. This service is ideal for storing different types of data. Your storage space can grow indefinitely, while keeping your data quickly and easily accessible.",
+      "tagline": "Scalable, sustainable and available",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-storage_services"
+        }
+      ],
+      "targetUsers": [
+        "target_user-researchers",
+        "target_user-research_groups",
+        "target_user-research_projects",
+        "target_user-research_communities"
+      ],
+      "accessModes": [
+        "access_mode-other"
+      ],
+      "tags": [
+        "object storage",
+        "s3",
+        "swift",
+        "research data",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "trl": "trl-9",
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Object+Store",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/object-store.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://servicedesk.surf.nl",
+      "orderType": "order_type-order_required"
+    },
+    "catalogue": {
+      "practices": [
+        "p006",
+        "p103"
+      ],
+      "eoscExchange": false,
+      "serviceModel": "IaaS",
+      "provider": "SURF",
+      "providerRor": "https://ror.org/009vhk114",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2019-03/SURF02666.jpg?h=1de78be6&itok=arN5OwXb",
+      "landscape": [
+        "store",
+        "preserve"
+      ],
+      "perspective": "enabling"
+    }
+  },
+  {
     "id": "surf-node:servicebundle:persistent-identifiers",
     "service": {
       "id": "surf-node:servicebundle:persistent-identifiers",
@@ -322,6 +449,67 @@
       "landscape": [
         "publish",
         "access"
+      ],
+      "perspective": "enabling"
+    }
+  },
+  {
+    "id": "surf-node:servicebundle:rdm-storage-scale-out",
+    "service": {
+      "id": "surf-node:servicebundle:rdm-storage-scale-out",
+      "name": "RDM Storage Scale-out",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/rdm-storage-scale-out",
+      "description": "Do you need extra storage capacity for research data? With the Storage scale-out module for iRODS, you make simple and flexible use of the Data Archive at SURF. For example, for storing large datasets or data that are not actively used.",
+      "tagline": "Expand your storage as needed",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-storage_services"
+        }
+      ],
+      "targetUsers": [
+        "target_user-research_organisations",
+        "target_user-research_infrastructure_managers"
+      ],
+      "accessModes": [
+        "access_mode-other"
+      ],
+      "tags": [
+        "irods",
+        "tape",
+        "data archive",
+        "research data management",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "trl": "trl-9",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/rdm-storage-scale-out.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://servicedesk.surf.nl",
+      "orderType": "order_type-order_required"
+    },
+    "catalogue": {
+      "practices": [
+        "p006",
+        "p103"
+      ],
+      "eoscExchange": false,
+      "serviceModel": "IaaS",
+      "provider": "SURF",
+      "providerRor": "https://ror.org/009vhk114",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2019-07/pict1028.jpg?h=4e026002&itok=f6RsU9zK",
+      "landscape": [
+        "store",
+        "preserve"
       ],
       "perspective": "enabling"
     }

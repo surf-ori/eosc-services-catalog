@@ -1,0 +1,56 @@
+{
+  "id": "surf-node:servicebundle:rdm-storage-scale-out",
+  "service": {
+    "id": "surf-node:servicebundle:rdm-storage-scale-out",
+    "name": "RDM Storage Scale-out",
+    "webpage": "https://www.surf.nl/en/services/storage-data-management/rdm-storage-scale-out",
+    "description": "Do you need extra storage capacity for research data? With the Storage scale-out module for iRODS, you make simple and flexible use of the Data Archive at SURF. For example, for storing large datasets or data that are not actively used.",
+    "tagline": "Expand your storage as needed",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-storage_services"
+      }
+    ],
+    "targetUsers": [
+      "target_user-research_organisations",
+      "target_user-research_infrastructure_managers"
+    ],
+    "accessModes": [
+      "access_mode-other"
+    ],
+    "tags": [
+      "irods",
+      "tape",
+      "data archive",
+      "research data management",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN",
+      "NL"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "trl": "trl-9",
+    "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/rdm-storage-scale-out.html",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+    "accessPolicy": "https://servicedesk.surf.nl",
+    "orderType": "order_type-order_required"
+  },
+  "catalogue": {
+    "practices": [
+      "p006",
+      "p103"
+    ],
+    "eoscExchange": false,
+    "serviceModel": "IaaS",
+    "provider": "SURF",
+    "providerRor": "https://ror.org/009vhk114",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2019-07/pict1028.jpg?h=4e026002&itok=f6RsU9zK"
+  }
+}

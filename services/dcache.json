@@ -1,0 +1,58 @@
+{
+  "id": "surf-node:servicebundle:dcache",
+  "service": {
+    "id": "surf-node:servicebundle:dcache",
+    "name": "dCache",
+    "webpage": "https://www.surf.nl/en/services/storage-data-management/dcache",
+    "description": "dCache is an online storage platform ideally suited for large data sets from projects that use high-throughput data processing. Such as data from sensors, DNA sequences, telescopes and satellites.",
+    "tagline": "Scalable and fast",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-storage_services"
+      }
+    ],
+    "targetUsers": [
+      "target_user-researchers",
+      "target_user-research_groups",
+      "target_user-research_projects",
+      "target_user-research_communities"
+    ],
+    "accessModes": [
+      "access_mode-paid"
+    ],
+    "tags": [
+      "dcache",
+      "disk",
+      "tape",
+      "high-throughput",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN",
+      "NL"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "trl": "trl-9",
+    "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/dCache",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+    "accessPolicy": "https://servicedesk.surf.nl",
+    "orderType": "order_type-order_required"
+  },
+  "catalogue": {
+    "practices": [
+      "p006",
+      "p103"
+    ],
+    "eoscExchange": false,
+    "serviceModel": "IaaS",
+    "provider": "SURF",
+    "providerRor": "https://ror.org/009vhk114",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2019-03/SURF02621.jpg?h=b48f99b1&itok=BDe-FJKt"
+  }
+}
