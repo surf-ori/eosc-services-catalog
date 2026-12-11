@@ -38,6 +38,7 @@
   .info-i { display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; padding: 0; margin-left: var(--space-1); vertical-align: .1em; border-radius: 50%; border: 1.4px solid currentColor; background: transparent; color: var(--fg-accent-strong); font: italic 700 .72rem Georgia, serif; cursor: pointer; line-height: 1; }
   .info-i:hover, .info-i:focus-visible { background: var(--bg-accent-soft); }
   .info-pop { position: fixed; inset: auto; margin: 0; width: min(26rem, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto; padding: var(--space-3) var(--space-4); border: 1px solid var(--border-1); border-radius: var(--radius-md); background: var(--bg-1); color: var(--fg-1); box-shadow: var(--shadow-lg); font-size: var(--fs-body-sm); line-height: var(--lh-normal); }
+  .info-pop .hint { margin: var(--space-2) 0 0; }
   .info-pop b { display: block; margin-bottom: var(--space-1); } .info-pop dl { margin: var(--space-2) 0 0; } .info-pop dt { font-weight: var(--weight-semibold); } .info-pop dd { margin: 0 0 var(--space-2); }
   #json-out { max-height: 24rem; font-size: var(--fs-caption); }
   .layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-6); align-items: start; }
@@ -57,6 +58,7 @@
   .tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: auto; }
   .tag { font-size: var(--fs-caption); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--bg-2); color: var(--fg-2); border: 1px solid var(--border-1); }
   .tag.stage { background: var(--bg-accent-soft); color: var(--fg-accent-strong); }
+  .tag.local { border-style: dashed; color: var(--fg-accent-strong); } .note { background: var(--bg-accent-soft); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); }
   /* the wheel (rules from spii.css of the SPII design system) */
   .spii-wheel { display: block; width: 100%; height: auto; font-family: var(--font-body, sans-serif); color: var(--foreground); }
   .spii-wheel .w-band { fill-opacity: .9; } .spii-wheel .w-slice[data-kind="cycle"] .w-band { fill-opacity: .72; }
@@ -113,7 +115,8 @@
 </main>
 <main class="wrap" id="view-add" hidden>
   <h1>Add your tool</h1>
-  <p>Describe your service or tool. The form builds the record the catalogue and the EOSC EU Node use (EEN Guidelines V7.2). Send it as a GitHub issue: a check turns it into a pull request, and a maintainer reviews it before it appears. Your draft is kept in this browser.</p>
+  <p>Describe your service or tool. The form builds the record the catalogue and the EOSC EU Node use (EEN Guidelines V7.2). Save it in this browser to see it in the catalogue yourself, then send it as a GitHub issue: a check turns it into a pull request, and a maintainer reviews it before everyone sees it.</p>
+  <p id="a-editing" class="note" role="status" hidden></p>
   <form id="add-form" novalidate>
     <fieldset id="f-start">
       <legend>Start from a web page</legend>
@@ -173,7 +176,8 @@
       <label><input type="checkbox" name="catalogue.eoscExchange"> Propose it for the EOSC Exchange (shared with the European Open Science Cloud)</label><span data-info="eoscExchange"></span>
     </fieldset>
     <div class="actions">
-      <button type="submit">Send as GitHub issue</button>
+      <button type="button" id="a-save">Save in this browser</button>
+      <button type="submit" class="outline">Send as GitHub issue</button>
       <button type="button" class="outline" id="a-download">Download JSON</button>
       <button type="button" class="outline" id="a-import">Import JSON</button>
       <button type="button" class="ghost" id="a-clear">Clear the form</button>
@@ -188,7 +192,7 @@
 <script>
 (function () {
   "use strict";
-  var REPO = "https://github.com/surf-ori/eosc-services-catalog", DRAFT = "eosc-catalogue.add.v1";
+  var REPO = "https://github.com/surf-ori/eosc-services-catalog", DRAFT = "eosc-catalogue.add.v1", MINE = "eosc-catalogue.mine.v1";
   // The services come from the catalogue API; ?api=<base> points elsewhere (e.g. http://127.0.0.1:8000/api).
   // While the API is not online yet (develop mode), the static copy next to this page is the fallback.
   var API = new URLSearchParams(location.search).get("api") || "https://services.eosc.nl/api";
@@ -208,7 +212,19 @@
   var url = function (u) { return /^https?:\/\//.test(u || "") ? u : ""; };
   var term = function (v) { return String(v || "").split("-").slice(1).join("-").replace(/_/g, " "); };
   var $ = function (id) { return document.getElementById(id); };
-  var state = { stage: "", phase: "", practice: "" }, services = [], model = null, practices = {};
+  var state = { stage: "", phase: "", practice: "" }, services = [], fromApi = [], model = null, practices = {};
+  // services saved in this browser only (Save), shown with the API's; one with an API service's id is an edit of it
+  var mine = function () { try { return JSON.parse(localStorage.getItem(MINE)) || []; } catch (e) { return []; } };
+  var keepMine = function (list) { try { localStorage.setItem(MINE, JSON.stringify(list)); } catch (e) { /* private mode */ } };
+  var LOCAL = { edited: "Edited in this browser", "new": "Only in this browser" };
+  function merge() {
+    var own = mine(), ids = own.map(function (b) { return b.id; });
+    services = fromApi.filter(function (b) { return ids.indexOf(b.id) < 0; }).concat(own.map(function (b) {
+      b.service.categories = b.service.categories || [];
+      b.catalogue.landscape = b.catalogue.landscape || Array.from(new Set(b.service.categories.reduce(function (a, c) { return a.concat(walk[c.category] || []); }, [])));
+      b._local = fromApi.some(function (x) { return x.id === b.id; }) ? "edited" : "new"; return b;
+    })).sort(function (a, b) { return a.service.name.localeCompare(b.service.name); });
+  }
   var slug = function (b) { return b.id.split(":").pop(); };
   var stageLabel = function (id) { return model && model.byId[id] ? model.byId[id].label : id; };
   var chosenStages = function () { return state.stage ? [state.stage] : state.phase ? model.phases.filter(function (p) { return p.id === state.phase; })[0].items : null; };
@@ -228,14 +244,14 @@
       (!q || [s.name, s.tagline, s.description].concat(s.tags || [], s.categories.map(function (x) { return term(x.category); })).join(" ").toLowerCase().indexOf(q) >= 0);
   }
   function render() {
-    var hits = services.filter(matches);
+    var hits = services.filter(matches), own = services.filter(function (b) { return b._local; }).length;
     $("count").textContent = hits.length + " of " + services.length + " services" + (state.stage ? " for " + stageLabel(state.stage) : "") +
-      (state.practice ? " · practice: " + practices[state.practice].label : "");
+      (state.practice ? " · practice: " + practices[state.practice].label : "") + (own ? " · " + own + " saved in this browser only" : "");
     $("cards").innerHTML = hits.map(function (b) {
       var s = b.service, c = b.catalogue;
       return '<article class="card" tabindex="0" data-id="' + esc(slug(b)) + '">' + picture(b) + "<h3>" + esc(s.name) + "</h3><p>" + esc(s.tagline || "") + '</p><div class="tags">' +
         c.landscape.map(function (x) { return '<span class="tag stage">' + esc(stageLabel(x)) + "</span>"; }).join("") +
-        '<span class="tag">' + esc(c.serviceModel) + '</span><span class="tag">' + esc(c.provider) + "</span>" + (c.eoscExchange ? '<span class="tag">EOSC</span>' : "") + "</div></article>";
+        '<span class="tag">' + esc(c.serviceModel) + '</span><span class="tag">' + esc(c.provider) + "</span>" + (c.eoscExchange ? '<span class="tag">EOSC</span>' : "") + (b._local ? '<span class="tag local">' + LOCAL[b._local] + "</span>" : "") + "</div></article>";
     }).join("") || '<p class="muted">No services match. Try another stage or practice, or clear the search. Missing a tool? <a href="#add">Add your tool</a>.</p>';
     if (model) { drawWheel(); practiceButtons(); }
   }
@@ -296,7 +312,11 @@
       rows.filter(function (r) { return r[1]; }).map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl><p>" +
       [link("Website", s.webpage), link("User manual", s.userManual), link("Terms of use", s.termsOfUse), link("Access policy", s.accessPolicy),
        s.helpdeskEmail ? '<a href="mailto:' + esc(s.helpdeskEmail) + '">Helpdesk</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
-      (url(c.launchUrl) ? '<p><a class="button" href="' + esc(c.launchUrl) + '" target="_blank" rel="noopener">Open ' + esc(s.name) + "</a></p>" : "");
+      (url(c.launchUrl) ? '<p><a class="button" href="' + esc(c.launchUrl) + '" target="_blank" rel="noopener">Open ' + esc(s.name) + "</a></p>" : "") +
+      (b._local ? '<p class="note">' + LOCAL[b._local] + ": only you see this. Send it as a GitHub issue to propose it for the catalogue.</p>" : "") +
+      '<div class="actions"><button type="button" class="outline small" data-act="edit">Edit</button><button type="button" class="outline small" data-act="copy">Duplicate</button>' +
+      (b._local ? '<button type="button" class="ghost small" data-act="drop">' + (b._local === "edited" ? "Undo my changes" : "Remove from this browser") + "</button>" : "") + "</div>";
+    $("d-body").dataset.id = b.id;
     history.replaceState(null, "", "#" + id);
     if (!$("detail").open) $("detail").showModal();
   }
@@ -313,7 +333,7 @@
     "service.languageAvailabilities": ["", "EN NL DE FR ES IT BG CS DA EL ET FI GA HR HU LT LV MT PL PT RO SK SL SV"]
   };
   var LISTS = { "service.tags": 1 };
-  var form = $("add-form"), touched = false, catLabels = {}, walk = {}, VOC = {};
+  var form = $("add-form"), touched = false, editing = "", catLabels = {}, walk = {}, VOC = {};
   var langName = function (c) { try { return new Intl.DisplayNames(["en"], { type: "language" }).of(c.toLowerCase()); } catch (e) { return c; } };
   var nice = function (v) {
     if (/^[A-Z]{2}$/.test(v)) return langName(v) + " (" + v + ")";
@@ -321,8 +341,9 @@
   };
   // (i): the explanation of an option comes from the EEN vocabulary (vocabularies/*.json)
   var vocBtn = function (v) { return VOC[v] && VOC[v].description ? ' <button type="button" class="info-i" data-voc="' + esc(v) + '" aria-label="About: ' + esc(VOC[v].name) + '" title="More information">i</button>' : ""; };
+  var stageBtn = function (id) { return model && model.byId[id] && model.byId[id].def ? ' <button type="button" class="info-i" data-stage="' + esc(id) + '" aria-label="About: ' + esc(stageLabel(id)) + '" title="More information">i</button>' : ""; };
   function checks(name, values, checked) {
-    return values.map(function (v) { return '<label><input type="checkbox" name="' + name + '" value="' + esc(v) + '"' + (checked && checked.indexOf(v) >= 0 ? " checked" : "") + "> " + esc(name === "catalogue.landscape" ? stageLabel(v) : name === "catalogue.practices" ? practices[v].label : nice(v)) + vocBtn(v) + "</label>"; }).join("");
+    return values.map(function (v) { return '<label><input type="checkbox" name="' + name + '" value="' + esc(v) + '"' + (checked && checked.indexOf(v) >= 0 ? " checked" : "") + "> " + esc(name === "catalogue.landscape" ? stageLabel(v) : name === "catalogue.practices" ? practices[v].label : nice(v)) + (name === "catalogue.landscape" ? stageBtn(v) : vocBtn(v)) + "</label>"; }).join("");
   }
   function buildForm() {
     Object.keys(VOCAB).forEach(function (path) {
@@ -334,49 +355,60 @@
     form.querySelectorAll("[data-info]").forEach(function (el) { el.insertAdjacentHTML("beforeend", ' <button type="button" class="info-i" data-info="' + el.dataset.info + '" aria-label="About: ' + esc(INFO[el.dataset.info][0]) + '" title="More information">i</button>'); });
   }
   // ---------- (i) explanations, as in the SPII 1B principles alignment tool ----------
-  var EEN = 'EEN Guidelines V7.2 (Registration of EOSC Service Catalogues in the EOSC EU Node)';
+  // Each text names its source. Quoted text is verbatim from that source; "In this form" notes are written for this page.
+  var SRC = {
+    een: 'EEN Guidelines V7.2, Appendix B: the field’s description in the service bundle',
+    hb: 'EOSC Federation Handbook V2 (30 January 2026), Annex 2 – Definitions',
+    tax: '<a href="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/" target="_blank" rel="noopener">SPII 2A research landscape taxonomy</a>',
+    own: 'written for this form'
+  };
+  var q = function (t) { return "“" + t + "”"; };
+  var form_ = function (t) { return "<br><br>In this form: " + t; };
+  var VOCNAME = { service_classification: "SERVICE_CLASSIFICATION", scientific_domain: "SCIENTIFIC_DOMAIN", target_user: "TARGET_USER", access_mode: "ACCESS_MODE", trl: "TRL", order_type: "ORDER_TYPE" };
+  var vocSrc = function (id) { return "EEN vocabulary " + VOCNAME[id.split("-")[0]] + " (Guidelines V7.2)"; };
   var vocList = function (prefix) { return "<dl>" + Object.keys(VOC).filter(function (k) { return k.indexOf(prefix) === 0; }).map(function (k) { return "<dt>" + esc(nice(k)) + "</dt><dd>" + esc(VOC[k].description || "") + "</dd>"; }).join("") + "</dl>"; };
   var INFO = {
-    service: ["The service", "What the service is and where to find it. Name, description and web page are required by the EOSC EU Node (" + EEN + ")."],
-    filledInBy: ["Filled in by", "Your name, so a maintainer can come back to you. It is published with the service, like \u201cAssessed by\u201d in the SPII principles alignment tool."],
-    filledInOn: ["Date", "The day the description was made: today, unless you change it. Like \u201cDate\u201d in the SPII principles alignment tool."],
-    name: ["Name", "The full name of the service, as its users know it. Required."],
-    abbreviation: ["Abbreviation", "A short form of the name, for example RD for Research Drive. Optional."],
-    tagline: ["Tagline", "One short line, at most 80 characters, that says what the service does. It is shown on the card."],
-    description: ["Description", "An abstract with a detailed description of the service: what it does, for whom, and what makes it useful. Required."],
-    webpage: ["Web page", "The service's own page with more information. Required."],
-    launchUrl: ["Start the tool at", "Where a user starts working with the tool, if that is not the web page, for example a login page. It becomes the \u201cOpen\u201d button in the catalogue. Optional."],
-    provider: ["Provider", "The organisation that runs the service, for example SURF or a university."],
-    serviceModel: ["Service model", "<dl><dt>SaaS (software as a service)</dt><dd>A ready-to-use application, for example Research Drive or SURFfilesender.</dd><dt>PaaS (platform as a service)</dt><dd>An environment in which you build or run your own work, for example SURF Research Cloud.</dd><dt>IaaS (infrastructure as a service)</dt><dd>Raw compute, storage or network capacity, for example Snellius.</dd></dl>"],
-    image: ["Picture for the card", "The picture at the top of the service's card. When you fill in from a web page, the page's own sharing picture (og:image) is taken. Without one, the card shows the service's initials."],
-    logo: ["Logo", "The address of the service's logo. Optional."],
-    tags: ["Tags", "Free keywords that help people find the service, separated by commas."],
-    categories: ["EOSC category", "The type of service, from the EEN vocabulary SERVICE_CLASSIFICATION (" + EEN + "). Choose every category that fits; use Other only if none does. The (i) at each option gives examples."],
-    landscape: ["Research lifecycle stages", "Where in the research lifecycle (MaLDReTH) the service is used. They are suggested from the EOSC category through the <a href=\"https://surf-ori.github.io/spii-2a-landscape-researcher-journey/\" target=\"_blank\" rel=\"noopener\">SPII research landscape</a>; change them if they don't fit. They place the service on the wheel of the catalogue."],
-    practices: ["Open science practices", "Practices from <a href=\"https://doi.org/10.53962/m4v0-4jt6\" target=\"_blank\" rel=\"noopener\">Bosman et al. (2026)</a> at the chosen stages that the service helps with. Optional: without them, the catalogue links a practice to every service at its stage."],
-    who: ["Who and how", "For whom the service is, in which languages, how mature it is and how users get access. All from the EEN vocabularies."],
-    scientificDomains: ["Scientific domains", "The scientific domains the service is meant for (EEN vocabulary SCIENTIFIC_DOMAIN). Generic means all domains. At least one."],
-    targetUsers: ["Target users", "Who the service is for (EEN vocabulary TARGET_USER). At least one; the (i) at each option explains it."],
-    languages: ["Languages", "The languages in which the service is available (its interface, documentation or support), as ISO 639-1 codes. At least one."],
-    trl: ["Technology readiness", function () { return "How mature the service is, on the EU's technology readiness levels (EEN vocabulary TRL). A service in production is usually TRL 8 or 9." + vocList("trl-"); }],
-    orderType: ["Access", function () { return "How a user gets access (EEN vocabulary ORDER_TYPE)." + vocList("order_type-"); }],
-    accessModes: ["Access modes", function () { return "On what terms users get access (EEN vocabulary ACCESS_MODE). Optional." + vocList("access_mode-"); }],
-    support: ["Support and policies", "Contact addresses and the service's policies. Optional, but they help users and the EOSC EU Node."],
-    helpdeskEmail: ["Helpdesk email", "The address where users get help, for example servicedesk@surf.nl. Use a role address, not a person's own."],
-    securityContactEmail: ["Security contact email", "The address for security issues, for example a CERT."],
-    userManual: ["User manual", "The address of the user manual or documentation."],
-    termsOfUse: ["Terms of use", "The address of the terms of use."],
-    privacyPolicy: ["Privacy policy", "The address of the privacy policy."],
-    accessPolicy: ["Access policy", "The address of the access policy: who may use the service, and how to get access."],
-    eoscExchange: ["EOSC Exchange", "The EOSC Exchange is the part of the EOSC Federation in which services are offered to all EOSC users. Only services in the Exchange are shared with the EOSC EU Node through the catalogue API. A maintainer checks this before the service is accepted."]
+    service: ["The service", "What the service is and where to find it. Name, description and web page are required by the EOSC EU Node.", "own"],
+    filledInBy: ["Filled in by", "Your name, so a maintainer can come back to you. It is published with the service, like “Assessed by” in the SPII principles alignment tool.", "own"],
+    filledInOn: ["Date", "The day the description was made: today, unless you change it. Like “Date” in the SPII principles alignment tool.", "own"],
+    name: ["Name", q("Full name of the service.") + " Required.", "een"],
+    abbreviation: ["Abbreviation", q("Abbreviation of the service’s name.") + " Optional.", "een"],
+    tagline: ["Tagline", q("Short tagline summarizing the service.") + " At most 80 characters. Optional." + form_("it is shown on the card."), "een"],
+    description: ["Description", q("An abstract with a detailed description of the service.") + " Required.", "een"],
+    webpage: ["Web page", q("URL of the service’s webpage.") + " Required.", "een"],
+    launchUrl: ["Start the tool at", "Where a user starts working with the tool, if that is not the web page, for example a login page. It becomes the “Open” button in the catalogue. Optional; not part of the EEN record.", "own"],
+    provider: ["Provider", "The organisation that runs the service, for example SURF or a university. Not part of the EEN service record (there, the provider is the catalogue).", "own"],
+    serviceModel: ["Service model", "The EEN guidelines and the SPII taxonomy do not define these; the usual reference is NIST SP 800-145.<dl><dt>SaaS (software as a service)</dt><dd>A ready-to-use application, for example Research Drive or SURFfilesender.</dd><dt>PaaS (platform as a service)</dt><dd>An environment in which you build or run your own work, for example SURF Research Cloud.</dd><dt>IaaS (infrastructure as a service)</dt><dd>Compute, storage or network capacity, for example Snellius.</dd></dl>", "own"],
+    image: ["Picture for the card", "The picture at the top of the service’s card. When you fill in from a web page, the page’s own sharing picture (og:image) is taken. Without one, the card shows the service’s initials. Not part of the EEN record.", "own"],
+    logo: ["Logo", q("URL of the service’s logo.") + " Optional.", "een"],
+    tags: ["Tags", q("Tags associated with the service.") + " Optional." + form_("separate them with commas."), "een"],
+    categories: ["EOSC category", q("Categories of the service, i.e., type of service.") + " Required; values from the vocabulary SERVICE_CLASSIFICATION, whose examples are under the (i) at each option." + form_("the stages below are suggested from it."), "een"],
+    landscape: ["Research lifecycle stages", "Where in the research lifecycle the service is used: the stages of the MaLDReTH lifecycle plus Assessment. Each stage’s (i) gives its definition. They are suggested from the EOSC category through the taxonomy’s crosswalk; change them if they don’t fit. They place the service on the catalogue’s wheel. Not part of the EEN record.", "tax"],
+    practices: ["Open science practices", q("237 open science practices in eight groups along the research workflow, from the collection by Bosman, Yi, Coombs, Konstantinidis, Smal and Kramer (ResearchEquals, version 0.1.0, 2 April 2026, CC0), which extends the Open Science practices of Kramer & Bosman (figshare, 2017).") + " (<a href=\"https://doi.org/10.53962/m4v0-4jt6\" target=\"_blank\" rel=\"noopener\">source</a>)" + form_("tick the practices at the chosen stages that the service helps with. Optional; without them, the catalogue links a practice to every service at its stage."), "tax"],
+    who: ["Who and how", "For whom the service is, in which languages, how mature it is and how users get access. All from the EEN vocabularies.", "own"],
+    scientificDomains: ["Scientific domains", q("List of scientific domains related to the service.") + " Required; values from the vocabulary SCIENTIFIC_DOMAIN.", "een"],
+    targetUsers: ["Target users", q("List of target users for the service.") + " Required; values from the vocabulary TARGET_USER.", "een"],
+    languages: ["Languages", q("List of language availabilities of the service (ISO 639-1 Code).") + " Required.", "een"],
+    trl: ["Technology readiness", function () { return q("Technology Readiness Level of the service.") + " Required. The levels, from the vocabulary TRL:" + vocList("trl-"); }, "een"],
+    orderType: ["Access", function () { return q("Service access modality.") + " Required. The options, from the vocabulary ORDER_TYPE:" + vocList("order_type-"); }, "een"],
+    accessModes: ["Access modes", function () { return q("Types of access provided by the service.") + " Optional. The options, from the vocabulary ACCESS_MODE:" + vocList("access_mode-"); }, "een"],
+    support: ["Support and policies", "Contact addresses and the service’s policies. Optional, but they help users and the EOSC EU Node.", "own"],
+    helpdeskEmail: ["Helpdesk email", q("Email address for the service’s helpdesk.") + form_("use a role address, not a person’s own."), "een"],
+    securityContactEmail: ["Security contact email", q("Email address for security contact."), "een"],
+    userManual: ["User manual", q("URL of the user manual."), "een"],
+    termsOfUse: ["Terms of use", q("URL of the terms of use."), "een"],
+    privacyPolicy: ["Privacy policy", q("URL of the privacy policy."), "een"],
+    accessPolicy: ["Access policy", q("URL of the access policy."), "een"],
+    eoscExchange: ["EOSC Exchange", q("The EOSC Exchange is the set of services, datasets and other research products collectively provided by EOSC Nodes and made accessible through the EOSC Federation.") + form_("only services in the Exchange are shared with the EOSC EU Node through the catalogue API. A maintainer checks this before the service is accepted."), "hb"]
   };
   document.addEventListener("click", function (e) {
     var b = e.target.closest(".info-i"); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    var pop = $("info-pop"), title, html;
-    if (b.dataset.voc) { title = nice(b.dataset.voc); html = esc(VOC[b.dataset.voc].description); }
-    else { title = INFO[b.dataset.info][0]; html = INFO[b.dataset.info][1]; if (typeof html === "function") html = html(); }
-    pop.innerHTML = "<b>" + esc(title) + "</b><div>" + html + "</div>";
+    var pop = $("info-pop"), title, html, src;
+    if (b.dataset.voc) { title = nice(b.dataset.voc); html = esc(VOC[b.dataset.voc].description); src = vocSrc(b.dataset.voc); }
+    else if (b.dataset.stage) { var c = model.byId[b.dataset.stage]; title = c.label; html = esc(c.def); src = SRC.tax + " (skos:definition, after MaLDReTH)"; }
+    else { var it = INFO[b.dataset.info]; title = it[0]; html = typeof it[1] === "function" ? it[1]() : it[1]; src = SRC[it[2]] + (/form_|In this form/.test(html) && it[2] !== "own" ? "; “In this form”: " + SRC.own : ""); }
+    pop.innerHTML = "<b>" + esc(title) + "</b><div>" + html + '</div><p class="hint">Source: ' + src + "</p>";
     pop.showPopover();
     var r = b.getBoundingClientRect();
     pop.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - pop.offsetHeight - 8)) + "px";
@@ -410,13 +442,14 @@
     });
     var st = b.catalogue.landscape || [];
     if (!touched || st.slice().sort().join() === suggested().sort().join()) delete b.catalogue.landscape; // the crosswalk gives these already
-    var id = "surf-node:servicebundle:" + (b.service.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    var id = editing || "surf-node:servicebundle:" + (b.service.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     b.service = Object.assign({ id: id }, b.service);
     return { id: id, service: b.service, catalogue: b.catalogue };
   }
   function fill(b) {
     var start = [$("a-pick").value, $("a-url").value];
     form.reset(); $("a-pick").value = start[0]; $("a-url").value = start[1]; b = b || {}; var s = b.service || {}, c = b.catalogue || {};
+    editing = services.some(function (x) { return x.id === b.id; }) ? b.id : ""; // an existing service keeps its id, also when renamed
     Array.from(form.elements).forEach(function (el) {
       var part = el.name.split("."), src = part[0] === "service" ? s : part[0] === "catalogue" ? c : null; if (!src) return;
       var v = src[part[1]], wrap = VOCAB[el.name] && VOCAB[el.name][2];
@@ -444,7 +477,9 @@
     $("a-todo").textContent = !form.dataset.check ? "" : missing.length ? "Still to fill in (highlighted): " + missing.join(", ") + "." : "All required fields are filled in. Check them, then send.";
   }
   function update() {
-    var b = toBundle(); todo();
+    var b = toBundle(), was = services.filter(function (x) { return x.id === editing; })[0]; todo();
+    $("a-editing").hidden = !was;
+    if (was) $("a-editing").textContent = "You are changing " + was.service.name + (was._local ? " (" + LOCAL[was._local].toLowerCase() + ")" : " from the catalogue") + ". Save keeps your changes in this browser; send them as a GitHub issue to propose them. Clear the form to start a new service.";
     $("json-out").textContent = JSON.stringify(b, null, 2);
     try { localStorage.setItem(DRAFT, JSON.stringify(b)); } catch (e) { /* private mode */ }
     return b;
@@ -472,7 +507,7 @@
   });
   form.addEventListener("submit", function (e) {
     e.preventDefault(); form.dataset.check = "1"; todo(); if (!valid()) return;
-    var b = update(), json = JSON.stringify(b, null, 2), base = REPO + "/issues/new?template=add-service.yml&title=" + encodeURIComponent("Add service: " + b.service.name);
+    var b = update(), json = JSON.stringify(b, null, 2), base = REPO + "/issues/new?template=add-service.yml&title=" + encodeURIComponent((fromApi.some(function (x) { return x.id === b.id; }) ? "Update" : "Add") + " service: " + b.service.name);
     var link = base + "&service=" + encodeURIComponent(json);
     if (link.length > 7500) { // too long for a link: the JSON goes on the clipboard and as a file
       link = base; download();
@@ -512,6 +547,20 @@
     }).join(""));
   }).catch(function () { $("a-pick").closest("div").hidden = true; });
   $("a-download").addEventListener("click", download);
+  $("a-save").addEventListener("click", function () {
+    var name = $("a-name"); if (!name.value.trim()) { name.reportValidity(); return; }
+    var b = update(); keepMine(mine().filter(function (x) { return x.id !== b.id; }).concat([b])); merge(); render(); fill(b);
+    say("Saved in this browser. It is in the catalogue for you only, marked '" + LOCAL[services.filter(function (x) { return x.id === b.id; })[0]._local] + "'. Send it as a GitHub issue to share it.");
+  });
+  // Edit, Duplicate and Remove in a service's dialog
+  $("d-body").addEventListener("click", function (e) {
+    var act = (e.target.closest("[data-act]") || {}).dataset; if (!act) return;
+    var id = $("d-body").dataset.id, b = JSON.parse(JSON.stringify(services.filter(function (x) { return x.id === id; })[0]));
+    delete b._local; delete b.catalogue.filledInBy; delete b.catalogue.filledInOn;
+    if (act.act === "drop") { keepMine(mine().filter(function (x) { return x.id !== id; })); merge(); render(); $("detail").close(); return; }
+    if (act.act === "copy") { b.id = b.service.id = ""; b.service.name = "Copy of " + b.service.name; }
+    $("detail").close(); delete form.dataset.check; say(""); fill(b); location.hash = "#add"; window.scrollTo(0, 0);
+  });
   $("a-import").addEventListener("click", function () { $("a-file").click(); });
   $("a-file").addEventListener("change", function () {
     var f = this.files[0]; if (!f) return;
@@ -535,7 +584,7 @@
   $("phases").addEventListener("click", function (e) { var b = e.target.closest("button[data-phase]"); if (b) { state.phase = b.dataset.phase; state.stage = ""; keepPractice(); phaseButtons(); render(); } });
   $("practices").addEventListener("click", function (e) { var b = e.target.closest("button[data-practice]"); if (b) { state.practice = state.practice === b.dataset.practice ? "" : b.dataset.practice; render(); } });
   ["q", "f-model", "f-persp", "f-provider"].forEach(function (id) { $(id).addEventListener("input", render); });
-  $("detail").addEventListener("close", function () { history.replaceState(null, "", location.pathname + location.search); });
+  $("detail").addEventListener("close", function () { if (location.hash !== "#add") history.replaceState(null, "", location.pathname + location.search); });
   window.addEventListener("hashchange", route);
 
   var VOCS = "SERVICE_CLASSIFICATION SCIENTIFIC_DOMAIN TARGET_USER ACCESS_MODE TRL ORDER_TYPE".split(" ");
@@ -544,7 +593,7 @@
     SPIIWheel.load().catch(function () { return null; })
   ].concat(VOCS.map(function (v) { return get("vocabularies/" + v + ".json").catch(function () { return []; }); }))).then(function (res) {
     res.slice(2).forEach(function (list) { list.forEach(function (t) { VOC[t.id] = t; }); });
-    services = res[0].sort(function (a, b) { return a.service.name.localeCompare(b.service.name); }); model = res[1];
+    fromApi = res[0]; model = res[1];
     if (!model) { $("wheel").outerHTML = '<p class="muted">The research lifecycle could not be loaded. You can still search the services.</p>'; $("phases").hidden = $("practices").hidden = true; }
     else {
       model.slices.forEach(function (s) { (s.classes.filter(function (c) { return c.vocab === "open-science-practices"; })[0] || { items: [] }).items.forEach(function (p) { practices[p.id] = { label: p.label, stage: s.id }; }); });
@@ -553,6 +602,7 @@
         catLabels[v] = it.label; walk[v] = it.strong;
       });
     }
+    merge();
     Array.from(new Set(services.map(function (b) { return b.catalogue.provider; }))).sort().forEach(function (p) { $("f-provider").insertAdjacentHTML("beforeend", "<option>" + esc(p) + "</option>"); });
     buildForm();
     var draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT)); } catch (e) {}

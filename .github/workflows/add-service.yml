@@ -1,4 +1,4 @@
-# An "Add your tool" issue (label new-service) becomes a pull request with services/<slug>.json.
+# An "Add your tool" issue (label new-service) becomes a pull request that adds or updates services/<slug>.json.
 # The issue text is untrusted: it only reaches the script through an environment variable.
 # Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 name: Add service from issue
@@ -30,8 +30,8 @@ jobs:
           add-paths: |
             services/${{ steps.add.outputs.slug }}.json
             catalogue.json
-          commit-message: "Add service ${{ steps.add.outputs.slug }} (#${{ github.event.issue.number }})"
-          title: "Add service: ${{ steps.add.outputs.name }}"
+          commit-message: "${{ steps.add.outputs.action }} service ${{ steps.add.outputs.slug }} (#${{ github.event.issue.number }})"
+          title: "${{ steps.add.outputs.action }} service: ${{ steps.add.outputs.name }}"
           body: |
             From #${{ github.event.issue.number }}. Check the texts, the stages and practices, and whether `eoscExchange` may be true before merging.
 
