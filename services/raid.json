@@ -1,0 +1,59 @@
+{
+  "id": "surf-node:servicebundle:raid",
+  "service": {
+    "id": "surf-node:servicebundle:raid",
+    "abbreviation": "RAiD",
+    "name": "Research Activity Identifier (RAiD)",
+    "webpage": "https://www.surf.nl/en/services/publishing/raid",
+    "description": "RAiD, the persistent identifier for research projects, helps you keep your information about resources, funding and contributors updated and connected.",
+    "tagline": "All information on research in one place",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-persistent_identifiers"
+      }
+    ],
+    "targetUsers": [
+      "target_user-research_projects",
+      "target_user-research_organisations",
+      "target_user-research_managers",
+      "target_user-funders"
+    ],
+    "accessModes": [
+      "access_mode-other"
+    ],
+    "tags": [
+      "pid",
+      "raid",
+      "research projects",
+      "pilot",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN",
+      "NL"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "trl": "trl-7",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+    "accessPolicy": "https://servicedesk.surf.nl",
+    "orderType": "order_type-order_required"
+  },
+  "catalogue": {
+    "practices": [
+      "p018",
+      "p028",
+      "p130"
+    ],
+    "eoscExchange": false,
+    "serviceModel": "SaaS",
+    "provider": "SURF",
+    "providerRor": "https://ror.org/009vhk114",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2026-08/surf_iisg_juni2023_54.jpg?h=10d202d3&itok=_RBfFUur"
+  }
+}

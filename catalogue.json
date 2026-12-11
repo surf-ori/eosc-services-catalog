@@ -1,5 +1,135 @@
 [
   {
+    "id": "surf-node:servicebundle:data-archive",
+    "service": {
+      "id": "surf-node:servicebundle:data-archive",
+      "name": "Data Archive",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/data-archive",
+      "description": "Want to store your data safely and for a long time? The Data Archive is the perfect place for that, even if it involves petabytes. From the archive, you also have quick access to our computing services.",
+      "tagline": "Long-term data storage",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-storage_services"
+        }
+      ],
+      "targetUsers": [
+        "target_user-researchers",
+        "target_user-research_groups",
+        "target_user-research_projects",
+        "target_user-research_communities"
+      ],
+      "accessModes": [
+        "access_mode-other"
+      ],
+      "tags": [
+        "archive",
+        "tape",
+        "long-term storage",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "trl": "trl-9",
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Data+Archive",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/data-archive.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://servicedesk.surf.nl",
+      "orderType": "order_type-order_required"
+    },
+    "catalogue": {
+      "practices": [
+        "p006",
+        "p103"
+      ],
+      "eoscExchange": false,
+      "serviceModel": "IaaS",
+      "provider": "SURF",
+      "providerRor": "https://ror.org/009vhk114",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2019-03/SURF02621.jpg?h=b48f99b1&itok=BDe-FJKt",
+      "landscape": [
+        "store",
+        "preserve"
+      ],
+      "perspective": "enabling"
+    }
+  },
+  {
+    "id": "surf-node:servicebundle:moris",
+    "service": {
+      "id": "surf-node:servicebundle:moris",
+      "abbreviation": "MORIS",
+      "name": "MORIS (pilot)",
+      "webpage": "https://www.surf.nl/en/services/publishing/moris-pilot",
+      "description": "MORIS (Modular Open Research Information System) is a flexible, modular and open system for managing and sharing research information at universities of applied sciences.",
+      "tagline": "Modular Open Research Information System",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-research_assessment_monitoring"
+        },
+        {
+          "category": "service_classification-publishing_discovery"
+        }
+      ],
+      "targetUsers": [
+        "target_user-research_organisations",
+        "target_user-research_managers",
+        "target_user-researchers"
+      ],
+      "accessModes": [
+        "access_mode-other"
+      ],
+      "tags": [
+        "cris",
+        "research information",
+        "universities of applied sciences",
+        "pilot",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "trl": "trl-7",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://servicedesk.surf.nl",
+      "orderType": "order_type-order_required"
+    },
+    "catalogue": {
+      "practices": [
+        "p027",
+        "p130",
+        "p145"
+      ],
+      "eoscExchange": false,
+      "serviceModel": "SaaS",
+      "provider": "SURF",
+      "providerRor": "https://ror.org/009vhk114",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2026-08/surf_iisg_juni2023_101.jpg?h=10d202d3&itok=ahnJrhL4",
+      "landscape": [
+        "assessment",
+        "publish",
+        "share"
+      ],
+      "perspective": "researcher-facing"
+    }
+  },
+  {
     "id": "surf-node:servicebundle:nl-research-portal",
     "service": {
       "id": "surf-node:servicebundle:nl-research-portal",
@@ -66,6 +196,134 @@
         "share"
       ],
       "perspective": "researcher-facing"
+    }
+  },
+  {
+    "id": "surf-node:servicebundle:persistent-identifiers",
+    "service": {
+      "id": "surf-node:servicebundle:persistent-identifiers",
+      "abbreviation": "PID",
+      "name": "Persistent Identifiers",
+      "webpage": "https://www.surf.nl/en/services/publishing/persistent-identifiers",
+      "description": "Persistent Identifiers (PIDs) ensure that your objects, such as research data, can always be found and remain so. PIDs can be compared to an ISBN number for books. Even if the location or underlying infrastructure changes, the reference remains intact.",
+      "tagline": "Make your data FAIR",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-persistent_identifiers"
+        }
+      ],
+      "targetUsers": [
+        "target_user-research_organisations",
+        "target_user-research_infrastructure_managers",
+        "target_user-research_communities"
+      ],
+      "accessModes": [
+        "access_mode-paid"
+      ],
+      "tags": [
+        "pid",
+        "handle",
+        "fair",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "trl": "trl-9",
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/102827214/Persistent+Identifiers+PIDs",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/persistent-identifiers.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://servicedesk.surf.nl",
+      "orderType": "order_type-order_required"
+    },
+    "catalogue": {
+      "practices": [
+        "p018",
+        "p074",
+        "p120"
+      ],
+      "eoscExchange": false,
+      "serviceModel": "SaaS",
+      "provider": "SURF",
+      "providerRor": "https://ror.org/009vhk114",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2023-11/surf_iisg_juni2023_76.jpg?h=10d202d3&itok=T4_d_c6l",
+      "landscape": [
+        "publish",
+        "access"
+      ],
+      "perspective": "enabling"
+    }
+  },
+  {
+    "id": "surf-node:servicebundle:raid",
+    "service": {
+      "id": "surf-node:servicebundle:raid",
+      "abbreviation": "RAiD",
+      "name": "Research Activity Identifier (RAiD)",
+      "webpage": "https://www.surf.nl/en/services/publishing/raid",
+      "description": "RAiD, the persistent identifier for research projects, helps you keep your information about resources, funding and contributors updated and connected.",
+      "tagline": "All information on research in one place",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-persistent_identifiers"
+        }
+      ],
+      "targetUsers": [
+        "target_user-research_projects",
+        "target_user-research_organisations",
+        "target_user-research_managers",
+        "target_user-funders"
+      ],
+      "accessModes": [
+        "access_mode-other"
+      ],
+      "tags": [
+        "pid",
+        "raid",
+        "research projects",
+        "pilot",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "trl": "trl-7",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://servicedesk.surf.nl",
+      "orderType": "order_type-order_required"
+    },
+    "catalogue": {
+      "practices": [
+        "p018",
+        "p028",
+        "p130"
+      ],
+      "eoscExchange": false,
+      "serviceModel": "SaaS",
+      "provider": "SURF",
+      "providerRor": "https://ror.org/009vhk114",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2026-08/surf_iisg_juni2023_54.jpg?h=10d202d3&itok=_RBfFUur",
+      "landscape": [
+        "publish",
+        "access"
+      ],
+      "perspective": "enabling"
     }
   },
   {
@@ -201,6 +459,77 @@
     }
   },
   {
+    "id": "surf-node:servicebundle:surf-data-repository",
+    "service": {
+      "id": "surf-node:servicebundle:surf-data-repository",
+      "name": "SURF Data Repository",
+      "webpage": "https://www.surf.nl/en/services/publishing/surf-data-repository",
+      "description": "Have you completed your research and want to make the data available to others? SURF Data Repository offers long-term storage of large datasets.",
+      "tagline": "Makes large datasets findable and accessible",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-publishing_discovery"
+        },
+        {
+          "category": "service_classification-storage_services"
+        }
+      ],
+      "targetUsers": [
+        "target_user-researchers",
+        "target_user-research_groups",
+        "target_user-research_projects",
+        "target_user-research_communities"
+      ],
+      "accessModes": [
+        "access_mode-other"
+      ],
+      "tags": [
+        "repository",
+        "research data",
+        "fair",
+        "doi",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "trl": "trl-9",
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Data+Repository",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/surf-data-repository.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://servicedesk.surf.nl",
+      "orderType": "order_type-order_required"
+    },
+    "catalogue": {
+      "practices": [
+        "p058",
+        "p089",
+        "p103",
+        "p120"
+      ],
+      "eoscExchange": false,
+      "serviceModel": "SaaS",
+      "provider": "SURF",
+      "providerRor": "https://ror.org/009vhk114",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2021-08/6776864793_c4e6bd135b_c.jpg?h=97f17f4d&itok=Ynt_w1V1",
+      "landscape": [
+        "publish",
+        "share",
+        "store",
+        "preserve"
+      ],
+      "perspective": "researcher-facing"
+    }
+  },
+  {
     "id": "surf-node:servicebundle:surf-research-cloud",
     "service": {
       "id": "surf-node:servicebundle:surf-research-cloud",
@@ -332,6 +661,147 @@
         "access"
       ],
       "perspective": "enabling"
+    }
+  },
+  {
+    "id": "surf-node:servicebundle:surfsharekit",
+    "service": {
+      "id": "surf-node:servicebundle:surfsharekit",
+      "name": "SURFsharekit",
+      "webpage": "https://www.surf.nl/en/services/publishing/surfsharekit",
+      "description": "Upload your research publications, theses and educational resources sustainably and share them open access or with a specific group via SURFsharekit.",
+      "tagline": "Sharing knowledge easily",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-publishing_discovery"
+        }
+      ],
+      "targetUsers": [
+        "target_user-researchers",
+        "target_user-students",
+        "target_user-research_organisations"
+      ],
+      "accessModes": [
+        "access_mode-other"
+      ],
+      "tags": [
+        "repository",
+        "open access",
+        "publications",
+        "theses",
+        "educational resources",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "info@surfsharekit.nl",
+      "trl": "trl-9",
+      "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/102826627/SURFsharekit",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/surfsharekit.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://servicedesk.surf.nl",
+      "orderType": "order_type-order_required"
+    },
+    "catalogue": {
+      "practices": [
+        "p104",
+        "p106",
+        "p113",
+        "p229"
+      ],
+      "eoscExchange": false,
+      "serviceModel": "SaaS",
+      "provider": "SURF",
+      "providerRor": "https://ror.org/009vhk114",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2022-11/surf-magazine-regie-op-data.jpg?h=9b087389&itok=n8f7jDJE",
+      "launchUrl": "https://surfsharekit.nl/login",
+      "landscape": [
+        "publish",
+        "share"
+      ],
+      "perspective": "researcher-facing"
+    }
+  },
+  {
+    "id": "surf-node:servicebundle:yoda-hosting",
+    "service": {
+      "id": "surf-node:servicebundle:yoda-hosting",
+      "name": "Yoda Hosting",
+      "webpage": "https://www.surf.nl/en/services/storage-data-management/yoda-hosting",
+      "description": "With Yoda, you can securely store, add metadata to, analyse, publish and archive data. You can also collaborate easily, even outside your institution. By having Yoda hosted at SURF, you do not need to know as much about the technology behind it, and you can use our data storage solutions.",
+      "tagline": "Control your data",
+      "logo": "https://www.surf.nl/themes/surf/logo.svg",
+      "scientificDomains": [
+        {
+          "scientificDomain": "scientific_domain-generic"
+        }
+      ],
+      "categories": [
+        {
+          "category": "service_classification-data_management_curation"
+        },
+        {
+          "category": "service_classification-storage_services"
+        },
+        {
+          "category": "service_classification-publishing_discovery"
+        }
+      ],
+      "targetUsers": [
+        "target_user-researchers",
+        "target_user-research_groups",
+        "target_user-research_projects",
+        "target_user-research_organisations"
+      ],
+      "accessModes": [
+        "access_mode-other"
+      ],
+      "tags": [
+        "yoda",
+        "irods",
+        "research data management",
+        "fair",
+        "surf"
+      ],
+      "languageAvailabilities": [
+        "EN",
+        "NL"
+      ],
+      "helpdeskEmail": "servicedesk@surf.nl",
+      "trl": "trl-9",
+      "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Yoda+Hosting",
+      "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/yoda-hosting.html",
+      "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+      "accessPolicy": "https://servicedesk.surf.nl",
+      "orderType": "order_type-order_required"
+    },
+    "catalogue": {
+      "practices": [
+        "p058",
+        "p103",
+        "p116"
+      ],
+      "eoscExchange": false,
+      "serviceModel": "SaaS",
+      "provider": "SURF",
+      "providerRor": "https://ror.org/009vhk114",
+      "image": "https://www.surf.nl/files/styles/social_media/public/2023-09/surf_iisg_juni2023_103.jpg?h=4c1fc98e&itok=mJ77yygB",
+      "landscape": [
+        "plan",
+        "preserve",
+        "store",
+        "publish",
+        "share"
+      ],
+      "perspective": "researcher-facing"
     }
   }
 ]

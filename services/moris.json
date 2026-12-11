@@ -1,0 +1,61 @@
+{
+  "id": "surf-node:servicebundle:moris",
+  "service": {
+    "id": "surf-node:servicebundle:moris",
+    "abbreviation": "MORIS",
+    "name": "MORIS (pilot)",
+    "webpage": "https://www.surf.nl/en/services/publishing/moris-pilot",
+    "description": "MORIS (Modular Open Research Information System) is a flexible, modular and open system for managing and sharing research information at universities of applied sciences.",
+    "tagline": "Modular Open Research Information System",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-research_assessment_monitoring"
+      },
+      {
+        "category": "service_classification-publishing_discovery"
+      }
+    ],
+    "targetUsers": [
+      "target_user-research_organisations",
+      "target_user-research_managers",
+      "target_user-researchers"
+    ],
+    "accessModes": [
+      "access_mode-other"
+    ],
+    "tags": [
+      "cris",
+      "research information",
+      "universities of applied sciences",
+      "pilot",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN",
+      "NL"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "trl": "trl-7",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+    "accessPolicy": "https://servicedesk.surf.nl",
+    "orderType": "order_type-order_required"
+  },
+  "catalogue": {
+    "practices": [
+      "p027",
+      "p130",
+      "p145"
+    ],
+    "eoscExchange": false,
+    "serviceModel": "SaaS",
+    "provider": "SURF",
+    "providerRor": "https://ror.org/009vhk114",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2026-08/surf_iisg_juni2023_101.jpg?h=10d202d3&itok=ahnJrhL4"
+  }
+}

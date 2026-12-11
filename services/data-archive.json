@@ -1,0 +1,58 @@
+{
+  "id": "surf-node:servicebundle:data-archive",
+  "service": {
+    "id": "surf-node:servicebundle:data-archive",
+    "name": "Data Archive",
+    "webpage": "https://www.surf.nl/en/services/storage-data-management/data-archive",
+    "description": "Want to store your data safely and for a long time? The Data Archive is the perfect place for that, even if it involves petabytes. From the archive, you also have quick access to our computing services.",
+    "tagline": "Long-term data storage",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-storage_services"
+      }
+    ],
+    "targetUsers": [
+      "target_user-researchers",
+      "target_user-research_groups",
+      "target_user-research_projects",
+      "target_user-research_communities"
+    ],
+    "accessModes": [
+      "access_mode-other"
+    ],
+    "tags": [
+      "archive",
+      "tape",
+      "long-term storage",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN",
+      "NL"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "trl": "trl-9",
+    "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Data+Archive",
+    "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/data-archive.html",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+    "accessPolicy": "https://servicedesk.surf.nl",
+    "orderType": "order_type-order_required"
+  },
+  "catalogue": {
+    "practices": [
+      "p006",
+      "p103"
+    ],
+    "eoscExchange": false,
+    "serviceModel": "IaaS",
+    "provider": "SURF",
+    "providerRor": "https://ror.org/009vhk114",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2019-03/SURF02621.jpg?h=b48f99b1&itok=BDe-FJKt"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "surf-node:servicebundle:surf-data-repository",
+  "service": {
+    "id": "surf-node:servicebundle:surf-data-repository",
+    "name": "SURF Data Repository",
+    "webpage": "https://www.surf.nl/en/services/publishing/surf-data-repository",
+    "description": "Have you completed your research and want to make the data available to others? SURF Data Repository offers long-term storage of large datasets.",
+    "tagline": "Makes large datasets findable and accessible",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-publishing_discovery"
+      },
+      {
+        "category": "service_classification-storage_services"
+      }
+    ],
+    "targetUsers": [
+      "target_user-researchers",
+      "target_user-research_groups",
+      "target_user-research_projects",
+      "target_user-research_communities"
+    ],
+    "accessModes": [
+      "access_mode-other"
+    ],
+    "tags": [
+      "repository",
+      "research data",
+      "fair",
+      "doi",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN",
+      "NL"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "trl": "trl-9",
+    "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Data+Repository",
+    "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/surf-data-repository.html",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+    "accessPolicy": "https://servicedesk.surf.nl",
+    "orderType": "order_type-order_required"
+  },
+  "catalogue": {
+    "practices": [
+      "p058",
+      "p089",
+      "p103",
+      "p120"
+    ],
+    "eoscExchange": false,
+    "serviceModel": "SaaS",
+    "provider": "SURF",
+    "providerRor": "https://ror.org/009vhk114",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2021-08/6776864793_c4e6bd135b_c.jpg?h=97f17f4d&itok=Ynt_w1V1"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "surf-node:servicebundle:yoda-hosting",
+  "service": {
+    "id": "surf-node:servicebundle:yoda-hosting",
+    "name": "Yoda Hosting",
+    "webpage": "https://www.surf.nl/en/services/storage-data-management/yoda-hosting",
+    "description": "With Yoda, you can securely store, add metadata to, analyse, publish and archive data. You can also collaborate easily, even outside your institution. By having Yoda hosted at SURF, you do not need to know as much about the technology behind it, and you can use our data storage solutions.",
+    "tagline": "Control your data",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-data_management_curation"
+      },
+      {
+        "category": "service_classification-storage_services"
+      },
+      {
+        "category": "service_classification-publishing_discovery"
+      }
+    ],
+    "targetUsers": [
+      "target_user-researchers",
+      "target_user-research_groups",
+      "target_user-research_projects",
+      "target_user-research_organisations"
+    ],
+    "accessModes": [
+      "access_mode-other"
+    ],
+    "tags": [
+      "yoda",
+      "irods",
+      "research data management",
+      "fair",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN",
+      "NL"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "trl": "trl-9",
+    "userManual": "https://servicedesk.surf.nl/wiki/display/WIKI/Yoda+Hosting",
+    "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/yoda-hosting.html",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+    "accessPolicy": "https://servicedesk.surf.nl",
+    "orderType": "order_type-order_required"
+  },
+  "catalogue": {
+    "practices": [
+      "p058",
+      "p103",
+      "p116"
+    ],
+    "eoscExchange": false,
+    "serviceModel": "SaaS",
+    "provider": "SURF",
+    "providerRor": "https://ror.org/009vhk114",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2023-09/surf_iisg_juni2023_103.jpg?h=4c1fc98e&itok=mJ77yygB"
+  }
+}

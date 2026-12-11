@@ -1,0 +1,62 @@
+{
+  "id": "surf-node:servicebundle:surfsharekit",
+  "service": {
+    "id": "surf-node:servicebundle:surfsharekit",
+    "name": "SURFsharekit",
+    "webpage": "https://www.surf.nl/en/services/publishing/surfsharekit",
+    "description": "Upload your research publications, theses and educational resources sustainably and share them open access or with a specific group via SURFsharekit.",
+    "tagline": "Sharing knowledge easily",
+    "logo": "https://www.surf.nl/themes/surf/logo.svg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-publishing_discovery"
+      }
+    ],
+    "targetUsers": [
+      "target_user-researchers",
+      "target_user-students",
+      "target_user-research_organisations"
+    ],
+    "accessModes": [
+      "access_mode-other"
+    ],
+    "tags": [
+      "repository",
+      "open access",
+      "publications",
+      "theses",
+      "educational resources",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN",
+      "NL"
+    ],
+    "helpdeskEmail": "info@surfsharekit.nl",
+    "trl": "trl-9",
+    "userManual": "https://servicedesk.surf.nl/wiki/spaces/WIKI/pages/102826627/SURFsharekit",
+    "termsOfUse": "https://surf.authore.com/Generated/WebPub/65124/contractdocumenten-surf-diensten/surfsharekit.html",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+    "accessPolicy": "https://servicedesk.surf.nl",
+    "orderType": "order_type-order_required"
+  },
+  "catalogue": {
+    "practices": [
+      "p104",
+      "p106",
+      "p113",
+      "p229"
+    ],
+    "eoscExchange": false,
+    "serviceModel": "SaaS",
+    "provider": "SURF",
+    "providerRor": "https://ror.org/009vhk114",
+    "image": "https://www.surf.nl/files/styles/social_media/public/2022-11/surf-magazine-regie-op-data.jpg?h=9b087389&itok=n8f7jDJE",
+    "launchUrl": "https://surfsharekit.nl/login"
+  }
+}
