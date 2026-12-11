@@ -58,6 +58,7 @@
   .tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: auto; }
   .tag { font-size: var(--fs-caption); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--bg-2); color: var(--fg-2); border: 1px solid var(--border-1); }
   .tag.stage { background: var(--bg-accent-soft); color: var(--fg-accent-strong); }
+  .tag.local { border-style: dashed; color: var(--fg-accent-strong); } .note { background: var(--bg-accent-soft); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); }
   /* the wheel (rules from spii.css of the SPII design system) */
   .spii-wheel { display: block; width: 100%; height: auto; font-family: var(--font-body, sans-serif); color: var(--foreground); }
   .spii-wheel .w-band { fill-opacity: .9; } .spii-wheel .w-slice[data-kind="cycle"] .w-band { fill-opacity: .72; }
@@ -114,7 +115,8 @@
 </main>
 <main class="wrap" id="view-add" hidden>
   <h1>Add your tool</h1>
-  <p>Describe your service or tool. The form builds the record the catalogue and the EOSC EU Node use (EEN Guidelines V7.2). Send it as a GitHub issue: a check turns it into a pull request, and a maintainer reviews it before it appears. Your draft is kept in this browser.</p>
+  <p>Describe your service or tool. The form builds the record the catalogue and the EOSC EU Node use (EEN Guidelines V7.2). Save it in this browser to see it in the catalogue yourself, then send it as a GitHub issue: a check turns it into a pull request, and a maintainer reviews it before everyone sees it.</p>
+  <p id="a-editing" class="note" role="status" hidden></p>
   <form id="add-form" novalidate>
     <fieldset id="f-start">
       <legend>Start from a web page</legend>
@@ -174,7 +176,8 @@
       <label><input type="checkbox" name="catalogue.eoscExchange"> Propose it for the EOSC Exchange (shared with the European Open Science Cloud)</label><span data-info="eoscExchange"></span>
     </fieldset>
     <div class="actions">
-      <button type="submit">Send as GitHub issue</button>
+      <button type="button" id="a-save">Save in this browser</button>
+      <button type="submit" class="outline">Send as GitHub issue</button>
       <button type="button" class="outline" id="a-download">Download JSON</button>
       <button type="button" class="outline" id="a-import">Import JSON</button>
       <button type="button" class="ghost" id="a-clear">Clear the form</button>
@@ -189,7 +192,7 @@
 <script>
 (function () {
   "use strict";
-  var REPO = "https://github.com/surf-ori/eosc-services-catalog", DRAFT = "eosc-catalogue.add.v1";
+  var REPO = "https://github.com/surf-ori/eosc-services-catalog", DRAFT = "eosc-catalogue.add.v1", MINE = "eosc-catalogue.mine.v1";
   // The services come from the catalogue API; ?api=<base> points elsewhere (e.g. http://127.0.0.1:8000/api).
   // While the API is not online yet (develop mode), the static copy next to this page is the fallback.
   var API = new URLSearchParams(location.search).get("api") || "https://services.eosc.nl/api";
@@ -209,7 +212,19 @@
   var url = function (u) { return /^https?:\/\//.test(u || "") ? u : ""; };
   var term = function (v) { return String(v || "").split("-").slice(1).join("-").replace(/_/g, " "); };
   var $ = function (id) { return document.getElementById(id); };
-  var state = { stage: "", phase: "", practice: "" }, services = [], model = null, practices = {};
+  var state = { stage: "", phase: "", practice: "" }, services = [], fromApi = [], model = null, practices = {};
+  // services saved in this browser only (Save), shown with the API's; one with an API service's id is an edit of it
+  var mine = function () { try { return JSON.parse(localStorage.getItem(MINE)) || []; } catch (e) { return []; } };
+  var keepMine = function (list) { try { localStorage.setItem(MINE, JSON.stringify(list)); } catch (e) { /* private mode */ } };
+  var LOCAL = { edited: "Edited in this browser", "new": "Only in this browser" };
+  function merge() {
+    var own = mine(), ids = own.map(function (b) { return b.id; });
+    services = fromApi.filter(function (b) { return ids.indexOf(b.id) < 0; }).concat(own.map(function (b) {
+      b.service.categories = b.service.categories || [];
+      b.catalogue.landscape = b.catalogue.landscape || Array.from(new Set(b.service.categories.reduce(function (a, c) { return a.concat(walk[c.category] || []); }, [])));
+      b._local = fromApi.some(function (x) { return x.id === b.id; }) ? "edited" : "new"; return b;
+    })).sort(function (a, b) { return a.service.name.localeCompare(b.service.name); });
+  }
   var slug = function (b) { return b.id.split(":").pop(); };
   var stageLabel = function (id) { return model && model.byId[id] ? model.byId[id].label : id; };
   var chosenStages = function () { return state.stage ? [state.stage] : state.phase ? model.phases.filter(function (p) { return p.id === state.phase; })[0].items : null; };
@@ -229,14 +244,14 @@
       (!q || [s.name, s.tagline, s.description].concat(s.tags || [], s.categories.map(function (x) { return term(x.category); })).join(" ").toLowerCase().indexOf(q) >= 0);
   }
   function render() {
-    var hits = services.filter(matches);
+    var hits = services.filter(matches), own = services.filter(function (b) { return b._local; }).length;
     $("count").textContent = hits.length + " of " + services.length + " services" + (state.stage ? " for " + stageLabel(state.stage) : "") +
-      (state.practice ? " · practice: " + practices[state.practice].label : "");
+      (state.practice ? " · practice: " + practices[state.practice].label : "") + (own ? " · " + own + " saved in this browser only" : "");
     $("cards").innerHTML = hits.map(function (b) {
       var s = b.service, c = b.catalogue;
       return '<article class="card" tabindex="0" data-id="' + esc(slug(b)) + '">' + picture(b) + "<h3>" + esc(s.name) + "</h3><p>" + esc(s.tagline || "") + '</p><div class="tags">' +
         c.landscape.map(function (x) { return '<span class="tag stage">' + esc(stageLabel(x)) + "</span>"; }).join("") +
-        '<span class="tag">' + esc(c.serviceModel) + '</span><span class="tag">' + esc(c.provider) + "</span>" + (c.eoscExchange ? '<span class="tag">EOSC</span>' : "") + "</div></article>";
+        '<span class="tag">' + esc(c.serviceModel) + '</span><span class="tag">' + esc(c.provider) + "</span>" + (c.eoscExchange ? '<span class="tag">EOSC</span>' : "") + (b._local ? '<span class="tag local">' + LOCAL[b._local] + "</span>" : "") + "</div></article>";
     }).join("") || '<p class="muted">No services match. Try another stage or practice, or clear the search. Missing a tool? <a href="#add">Add your tool</a>.</p>';
     if (model) { drawWheel(); practiceButtons(); }
   }
@@ -297,7 +312,11 @@
       rows.filter(function (r) { return r[1]; }).map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl><p>" +
       [link("Website", s.webpage), link("User manual", s.userManual), link("Terms of use", s.termsOfUse), link("Access policy", s.accessPolicy),
        s.helpdeskEmail ? '<a href="mailto:' + esc(s.helpdeskEmail) + '">Helpdesk</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
-      (url(c.launchUrl) ? '<p><a class="button" href="' + esc(c.launchUrl) + '" target="_blank" rel="noopener">Open ' + esc(s.name) + "</a></p>" : "");
+      (url(c.launchUrl) ? '<p><a class="button" href="' + esc(c.launchUrl) + '" target="_blank" rel="noopener">Open ' + esc(s.name) + "</a></p>" : "") +
+      (b._local ? '<p class="note">' + LOCAL[b._local] + ": only you see this. Send it as a GitHub issue to propose it for the catalogue.</p>" : "") +
+      '<div class="actions"><button type="button" class="outline small" data-act="edit">Edit</button><button type="button" class="outline small" data-act="copy">Duplicate</button>' +
+      (b._local ? '<button type="button" class="ghost small" data-act="drop">' + (b._local === "edited" ? "Undo my changes" : "Remove from this browser") + "</button>" : "") + "</div>";
+    $("d-body").dataset.id = b.id;
     history.replaceState(null, "", "#" + id);
     if (!$("detail").open) $("detail").showModal();
   }
@@ -314,7 +333,7 @@
     "service.languageAvailabilities": ["", "EN NL DE FR ES IT BG CS DA EL ET FI GA HR HU LT LV MT PL PT RO SK SL SV"]
   };
   var LISTS = { "service.tags": 1 };
-  var form = $("add-form"), touched = false, catLabels = {}, walk = {}, VOC = {};
+  var form = $("add-form"), touched = false, editing = "", catLabels = {}, walk = {}, VOC = {};
   var langName = function (c) { try { return new Intl.DisplayNames(["en"], { type: "language" }).of(c.toLowerCase()); } catch (e) { return c; } };
   var nice = function (v) {
     if (/^[A-Z]{2}$/.test(v)) return langName(v) + " (" + v + ")";
@@ -423,13 +442,14 @@
     });
     var st = b.catalogue.landscape || [];
     if (!touched || st.slice().sort().join() === suggested().sort().join()) delete b.catalogue.landscape; // the crosswalk gives these already
-    var id = "surf-node:servicebundle:" + (b.service.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    var id = editing || "surf-node:servicebundle:" + (b.service.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     b.service = Object.assign({ id: id }, b.service);
     return { id: id, service: b.service, catalogue: b.catalogue };
   }
   function fill(b) {
     var start = [$("a-pick").value, $("a-url").value];
     form.reset(); $("a-pick").value = start[0]; $("a-url").value = start[1]; b = b || {}; var s = b.service || {}, c = b.catalogue || {};
+    editing = services.some(function (x) { return x.id === b.id; }) ? b.id : ""; // an existing service keeps its id, also when renamed
     Array.from(form.elements).forEach(function (el) {
       var part = el.name.split("."), src = part[0] === "service" ? s : part[0] === "catalogue" ? c : null; if (!src) return;
       var v = src[part[1]], wrap = VOCAB[el.name] && VOCAB[el.name][2];
@@ -457,7 +477,9 @@
     $("a-todo").textContent = !form.dataset.check ? "" : missing.length ? "Still to fill in (highlighted): " + missing.join(", ") + "." : "All required fields are filled in. Check them, then send.";
   }
   function update() {
-    var b = toBundle(); todo();
+    var b = toBundle(), was = services.filter(function (x) { return x.id === editing; })[0]; todo();
+    $("a-editing").hidden = !was;
+    if (was) $("a-editing").textContent = "You are changing " + was.service.name + (was._local ? " (" + LOCAL[was._local].toLowerCase() + ")" : " from the catalogue") + ". Save keeps your changes in this browser; send them as a GitHub issue to propose them. Clear the form to start a new service.";
     $("json-out").textContent = JSON.stringify(b, null, 2);
     try { localStorage.setItem(DRAFT, JSON.stringify(b)); } catch (e) { /* private mode */ }
     return b;
@@ -485,7 +507,7 @@
   });
   form.addEventListener("submit", function (e) {
     e.preventDefault(); form.dataset.check = "1"; todo(); if (!valid()) return;
-    var b = update(), json = JSON.stringify(b, null, 2), base = REPO + "/issues/new?template=add-service.yml&title=" + encodeURIComponent("Add service: " + b.service.name);
+    var b = update(), json = JSON.stringify(b, null, 2), base = REPO + "/issues/new?template=add-service.yml&title=" + encodeURIComponent((fromApi.some(function (x) { return x.id === b.id; }) ? "Update" : "Add") + " service: " + b.service.name);
     var link = base + "&service=" + encodeURIComponent(json);
     if (link.length > 7500) { // too long for a link: the JSON goes on the clipboard and as a file
       link = base; download();
@@ -525,6 +547,20 @@
     }).join(""));
   }).catch(function () { $("a-pick").closest("div").hidden = true; });
   $("a-download").addEventListener("click", download);
+  $("a-save").addEventListener("click", function () {
+    var name = $("a-name"); if (!name.value.trim()) { name.reportValidity(); return; }
+    var b = update(); keepMine(mine().filter(function (x) { return x.id !== b.id; }).concat([b])); merge(); render(); fill(b);
+    say("Saved in this browser. It is in the catalogue for you only, marked '" + LOCAL[services.filter(function (x) { return x.id === b.id; })[0]._local] + "'. Send it as a GitHub issue to share it.");
+  });
+  // Edit, Duplicate and Remove in a service's dialog
+  $("d-body").addEventListener("click", function (e) {
+    var act = (e.target.closest("[data-act]") || {}).dataset; if (!act) return;
+    var id = $("d-body").dataset.id, b = JSON.parse(JSON.stringify(services.filter(function (x) { return x.id === id; })[0]));
+    delete b._local; delete b.catalogue.filledInBy; delete b.catalogue.filledInOn;
+    if (act.act === "drop") { keepMine(mine().filter(function (x) { return x.id !== id; })); merge(); render(); $("detail").close(); return; }
+    if (act.act === "copy") { b.id = b.service.id = ""; b.service.name = "Copy of " + b.service.name; }
+    $("detail").close(); delete form.dataset.check; say(""); fill(b); location.hash = "#add"; window.scrollTo(0, 0);
+  });
   $("a-import").addEventListener("click", function () { $("a-file").click(); });
   $("a-file").addEventListener("change", function () {
     var f = this.files[0]; if (!f) return;
@@ -548,7 +584,7 @@
   $("phases").addEventListener("click", function (e) { var b = e.target.closest("button[data-phase]"); if (b) { state.phase = b.dataset.phase; state.stage = ""; keepPractice(); phaseButtons(); render(); } });
   $("practices").addEventListener("click", function (e) { var b = e.target.closest("button[data-practice]"); if (b) { state.practice = state.practice === b.dataset.practice ? "" : b.dataset.practice; render(); } });
   ["q", "f-model", "f-persp", "f-provider"].forEach(function (id) { $(id).addEventListener("input", render); });
-  $("detail").addEventListener("close", function () { history.replaceState(null, "", location.pathname + location.search); });
+  $("detail").addEventListener("close", function () { if (location.hash !== "#add") history.replaceState(null, "", location.pathname + location.search); });
   window.addEventListener("hashchange", route);
 
   var VOCS = "SERVICE_CLASSIFICATION SCIENTIFIC_DOMAIN TARGET_USER ACCESS_MODE TRL ORDER_TYPE".split(" ");
@@ -557,7 +593,7 @@
     SPIIWheel.load().catch(function () { return null; })
   ].concat(VOCS.map(function (v) { return get("vocabularies/" + v + ".json").catch(function () { return []; }); }))).then(function (res) {
     res.slice(2).forEach(function (list) { list.forEach(function (t) { VOC[t.id] = t; }); });
-    services = res[0].sort(function (a, b) { return a.service.name.localeCompare(b.service.name); }); model = res[1];
+    fromApi = res[0]; model = res[1];
     if (!model) { $("wheel").outerHTML = '<p class="muted">The research lifecycle could not be loaded. You can still search the services.</p>'; $("phases").hidden = $("practices").hidden = true; }
     else {
       model.slices.forEach(function (s) { (s.classes.filter(function (c) { return c.vocab === "open-science-practices"; })[0] || { items: [] }).items.forEach(function (p) { practices[p.id] = { label: p.label, stage: s.id }; }); });
@@ -566,6 +602,7 @@
         catLabels[v] = it.label; walk[v] = it.strong;
       });
     }
+    merge();
     Array.from(new Set(services.map(function (b) { return b.catalogue.provider; }))).sort().forEach(function (p) { $("f-provider").insertAdjacentHTML("beforeend", "<option>" + esc(p) + "</option>"); });
     buildForm();
     var draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT)); } catch (e) {}

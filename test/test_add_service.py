@@ -19,6 +19,7 @@ def issue(bundle):
 def example(**catalogue):
     b = json.loads((ROOT / "services" / "research-drive.json").read_text(encoding="utf-8"))
     b["service"]["name"] = "My Lab Tool!"
+    del b["id"]
     b["catalogue"].update(catalogue)
     return b
 
@@ -43,9 +44,15 @@ def test_bundle_outside_the_een_model_is_refused():
         add_service.check(b)
 
 
-def test_existing_service_is_not_overwritten(monkeypatch, capsys):
+def test_edit_of_an_existing_service_updates_its_file(monkeypatch, tmp_path, capsys):
+    (tmp_path / "services").mkdir()
+    (tmp_path / "services" / "research-drive.json").write_text("{}")
+    monkeypatch.setattr(add_service, "ROOT", tmp_path)
     b = example()
-    b["service"]["name"] = "Research Drive"
+    b["id"] = "surf-node:servicebundle:research-drive"  # the form keeps the id when a service is edited, even when renamed
     monkeypatch.setenv("BODY", issue(b))
-    assert add_service.main() == 1
-    assert "already exists" in capsys.readouterr().err
+    assert add_service.main() == 0
+    out = capsys.readouterr().out
+    assert "slug=research-drive" in out and "action=Update" in out
+    saved = json.loads((tmp_path / "services" / "research-drive.json").read_text())
+    assert saved["service"]["name"] == "My Lab Tool!" and saved["id"] == "surf-node:servicebundle:research-drive"

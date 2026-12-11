@@ -2,7 +2,8 @@
 
 Reads the issue body from $BODY, takes the first JSON object in it (the form of the catalogue UI puts it
 in a ```json block), checks it against the EEN model and the `catalogue` block, and writes the file.
-Prints `slug=…` and `name=…` for $GITHUB_OUTPUT. On bad input it prints the reason and exits 1.
+A bundle whose id names an existing services/<slug>.json updates that file (the form's Edit);
+otherwise the id comes from the name. Prints `slug=…`, `name=…` and `action=Add|Update` for $GITHUB_OUTPUT. On bad input it prints the reason and exits 1.
 
     BODY="$(cat issue.md)" python tools/add_service.py
 """
@@ -28,9 +29,11 @@ def parse(body: str) -> dict:
 
 
 def check(bundle: dict) -> tuple[str, dict]:
-    """The slug and the bundle, with both ids set from the name. Raises ValueError on bad input."""
+    """The slug and the bundle, with both ids set (kept for an existing service, else from the name). Raises ValueError on bad input."""
     service, cat = bundle.get("service") or {}, bundle.get("catalogue") or {}
-    slug = re.sub(r"[^a-z0-9]+", "-", str(service.get("name", "")).lower()).strip("-")[:60]
+    known = re.fullmatch(r"surf-node:servicebundle:([a-z0-9-]+)", str(bundle.get("id", "")))
+    slug = known[1] if known and (ROOT / "services" / f"{known[1]}.json").exists() else \
+        re.sub(r"[^a-z0-9]+", "-", str(service.get("name", "")).lower()).strip("-")[:60]
     if not slug:
         raise ValueError("The service has no name.")
     service["id"] = bundle["id"] = f"surf-node:servicebundle:{slug}"
@@ -57,11 +60,9 @@ def main() -> int:
         print(f"The service could not be added: {e}", file=sys.stderr)
         return 1
     path = ROOT / "services" / f"{slug}.json"
-    if path.exists():
-        print(f"services/{slug}.json already exists. Change that file in a pull request instead.", file=sys.stderr)
-        return 1
+    action = "Update" if path.exists() else "Add"
     path.write_text(json.dumps(bundle, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"slug={slug}\nname={' '.join(bundle['service']['name'].split())}")
+    print(f"slug={slug}\nname={' '.join(bundle['service']['name'].split())}\naction={action}")
     return 0
 
 
