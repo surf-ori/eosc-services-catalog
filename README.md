@@ -51,6 +51,8 @@ The EEN registration URL is then `https://<host>/api` (planned: `https://service
 
 The provider field suggests the members of SURF while you type, from [`surf-members.json`](surf-members.json): name, sector and, where ROR has it, the ROR id (`python tools/surf_members.py > surf-members.json` reads surf.nl and api.ror.org; run it again when the members change). For a member the record gets `catalogue.providerRor`. Another organisation can still be typed in.
 
+Fields of the EEN service record carry the EOSC mark (`assets/eosc-mark.png`, cut from the SURF EOSC Node logo in `logo/`; also the favicon). Each (i) gives the official definition with its source and, written for this form, why the field helps researchers find the service.
+
 "Save in this browser" keeps the service in `localStorage` (`eosc-catalogue.mine.v1`) and shows it in the catalogue for that person only, tagged "Only in this browser", or "Edited in this browser" when it has the id of a service from the API. A service's dialog has Edit (the form keeps its id, also when it is renamed), Duplicate ("Copy of …", a new id) and, for local services, Remove or Undo my changes. An issue whose id names an existing `services/<slug>.json` updates that file; the pull request is then titled "Update service".
 
 ## Other folders
