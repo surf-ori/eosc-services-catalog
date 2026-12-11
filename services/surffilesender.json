@@ -46,6 +46,7 @@
     ]
   },
   "catalogue": {
+    "practices": ["p116"],
     "eoscExchange": true,
     "serviceModel": "SaaS",
     "provider": "SURF",
