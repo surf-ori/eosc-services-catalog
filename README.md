@@ -55,6 +55,8 @@ Fields of the EEN service record carry the EOSC infinity symbol (`assets/eosc-ma
 
 "Save in this browser" keeps the service in `localStorage` (`eosc-catalogue.mine.v1`) and shows it in the catalogue for that person only, tagged "Only in this browser", or "Edited in this browser" when it has the id of a service from the API. A service's dialog has Edit (the form keeps its id, also when it is renamed), Duplicate ("Copy of …", a new id) and, for local services, Remove or Undo my changes. An issue whose id names an existing `services/<slug>.json` updates that file; the pull request is then titled "Update service".
 
+`assets/screenshots/` holds screenshots used as a card picture when a service's page has no good sharing picture (taken at 1280 × 720 with Playwright); `catalogue.image` points to them on GitHub Pages.
+
 ## Other folders
 
 - `vocabularies/`: the EEN controlled vocabularies (SERVICE_CLASSIFICATION, SCIENTIFIC_DOMAIN, TARGET_USER, ACCESS_MODE, TRL, ORDER_TYPE) as linked from EEN Guidelines V7.2, copied on 10 December 2026 from [EOSC-Lot-1/een-resource-catalogue-docs](https://github.com/EOSC-Lot-1/een-resource-catalogue-docs/tree/eosc/vocabularies) (ORDER_TYPE from [madgeek-arc/resource-catalogue-docs](https://github.com/madgeek-arc/resource-catalogue-docs/tree/master/vocabularies)). The form takes its labels and the (i) explanations from them.
