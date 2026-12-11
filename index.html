@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SURF EOSC Node · Service catalogue</title>
-<link rel="icon" href="assets/eosc-mark.png">
+<link rel="icon" href="assets/eosc-mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/eosc-mark.png" sizes="64x64">
 <script src="https://surf-ori.github.io/surf-design-system/components/lib/surf-theme.js"></script>
 <script>SURFTheme.init(); if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed")</script>
 <link rel="stylesheet" href="https://surf-ori.github.io/surf-design-system/tokens.css">
@@ -40,7 +41,7 @@
   .info-i:hover, .info-i:focus-visible { background: var(--bg-accent-soft); }
   .info-pop { position: fixed; inset: auto; margin: 0; width: min(26rem, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto; padding: var(--space-3) var(--space-4); border: 1px solid var(--border-1); border-radius: var(--radius-md); background: var(--bg-1); color: var(--fg-1); box-shadow: var(--shadow-lg); font-size: var(--fs-body-sm); line-height: var(--lh-normal); }
   .info-pop p { font-size: inherit; margin: var(--space-2) 0 0; } .info-pop .hint { font-size: var(--fs-caption); }
-  .eosc { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-inline-start: var(--space-1); background: url(assets/eosc-mark.png) center / contain no-repeat; }
+  .eosc { display: inline-block; width: 1.6em; height: 0.9em; vertical-align: -0.2em; margin-inline-start: var(--space-1); background: url(assets/eosc-mark.svg) center / contain no-repeat; } /* the EOSC infinity symbol, as in the EOSC Corporate Design Manual v1: official colours, unaltered, no outline or shadow */
   .info-pop b { display: block; margin-bottom: var(--space-1); } .info-pop dl { margin: var(--space-2) 0 0; } .info-pop dt { font-weight: var(--weight-semibold); } .info-pop dd { margin: 0 0 var(--space-2); }
   #json-out { max-height: 24rem; font-size: var(--fs-caption); }
   .layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-6); align-items: start; }
