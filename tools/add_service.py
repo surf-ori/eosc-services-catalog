@@ -21,6 +21,8 @@ from api.eosc_model import ServiceBundle  # noqa: E402
 MODELS = {"IaaS", "PaaS", "SaaS"}
 
 
+SERVICE_URLS = ["webpage", "logo", "userManual", "termsOfUse", "privacyPolicy", "accessPolicy"]  # links: http(s) only, never javascript:
+
 def parse(body: str) -> dict:
     m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", body, re.S) or re.search(r"\{.*\}", body, re.S)
     if not m:
@@ -42,6 +44,9 @@ def check(bundle: dict) -> tuple[str, dict]:
         (cat.get("serviceModel") in MODELS, "catalogue.serviceModel must be IaaS, PaaS or SaaS."),
         (isinstance(cat.get("provider"), str) and cat["provider"].strip(), "catalogue.provider is missing."),
         (isinstance(cat.get("eoscExchange", False), bool), "catalogue.eoscExchange must be true or false."),
+        *[(re.match(r"https?://", str(service.get(f, "https://"))), f"service.{f} must start with http(s)://.") for f in SERVICE_URLS],
+        *[(re.fullmatch(r"[^\s@:/?#<>\"']+@[^\s@:/?#<>\"']+\.[^\s@:/?#<>\"']+", str(service.get(f, "a@b.c"))), f"service.{f} must be an e-mail address.")
+          for f in ("helpdeskEmail", "securityContactEmail")],
         (re.match(r"https?://", cat.get("launchUrl", "https://")), "catalogue.launchUrl must start with http(s)://."),
         (re.match(r"https?://", cat.get("checkAddress", "https://")), "catalogue.checkAddress must start with http(s)://."),
         (re.match(r"https?://", cat.get("image", "https://")), "catalogue.image must start with http(s)://."),

@@ -63,8 +63,12 @@ app = FastAPI(
 
 app.router.add_route("/mcp", MCP, methods=["GET", "POST", "DELETE"], include_in_schema=False)
 
-# A public, read-only API: any page (the catalogue UI on GitHub Pages or eosc.nl, an embed) may read it.
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
+# A public, read-only API: any page (the catalogue UI on GitHub Pages or eosc.nl, an embed, the SPII 3B check in
+# the browser) may read it, and call the MCP server (POST /mcp with its JSON-RPC headers; SPII G1.8). Without
+# credentials: no cookies or sign-in ever go along, and nothing here changes data, so another site gains nothing
+# that it could not do from a server.
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_credentials=False,
+                   allow_headers=["Content-Type", "Accept", "MCP-Protocol-Version", "Mcp-Method", "Mcp-Session-Id"], max_age=600)
 
 
 @app.get("/api/catalogue", tags=["catalogue"], summary="All services with the catalogue block, for the catalogue UI")

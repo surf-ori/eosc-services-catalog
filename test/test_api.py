@@ -39,3 +39,14 @@ def test_keyword_sort_and_order():
 
 def test_rejects_unknown_sort_field():
     assert client.get("/api/services", params={"sort": "trl"}).status_code == 422
+
+
+def test_the_mcp_server_may_be_called_from_another_site():
+    """SPII G1.8: the preflight of a browser before POST /mcp is allowed, without credentials."""
+    r = client.options("/mcp", headers={"Origin": "https://surf-ori.github.io", "Access-Control-Request-Method": "POST",
+                                        "Access-Control-Request-Headers": "content-type, accept, mcp-protocol-version, mcp-method"})
+    assert r.status_code == 200
+    assert r.headers["access-control-allow-origin"] == "*"
+    assert "POST" in r.headers["access-control-allow-methods"]
+    assert "access-control-allow-credentials" not in r.headers
+    assert client.options("/mcp", headers={"Origin": "https://x.example", "Access-Control-Request-Method": "DELETE"}).status_code == 400

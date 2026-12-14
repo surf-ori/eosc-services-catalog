@@ -1,0 +1,32 @@
+name: Tests
+
+# The API, the "Add your tool" check, the SPII report (with the checks of SPII 3B, installed from its main
+# branch), and the page with hostile data. Also weekly, so a change in the SPII 3B checks shows up here.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 5 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r api/requirements.txt pytest httpx pyyaml jsonschema "spii-check @ git+https://github.com/surf-ori/spii-3b-toolbox-shared-tools.git"
+      - name: pytest
+        run: pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: The page with hostile data
+        run: node test/test-xss.mjs

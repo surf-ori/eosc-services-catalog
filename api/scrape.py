@@ -80,7 +80,9 @@ def scrape(html: str, url: str) -> dict:
             s[field] = urljoin(url, hit)
     site = re.sub(r"\.(nl|org|com|eu|net)$", "", m.get("og:site_name", ""), flags=re.I)
     cat = {"provider": site, "image": urljoin(url, m["og:image"]) if m.get("og:image") else ""}
-    return {"service": {k: v for k, v in s.items() if v}, "catalogue": {k: v for k, v in cat.items() if v}}
+    links = {"webpage", "logo", "image", *LINKS}  # a page may link to javascript: or data:; only http(s) is passed on
+    keep = lambda k, v: v and (k not in links or re.match(r"https?://", v))
+    return {"service": {k: v for k, v in s.items() if keep(k, v)}, "catalogue": {k: v for k, v in cat.items() if keep(k, v)}}
 
 
 def _public(url: str) -> str:

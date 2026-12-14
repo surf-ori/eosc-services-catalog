@@ -43,3 +43,12 @@ def test_surf_services_are_grouped_by_their_section():
             {"name": "eduID", "url": "https://www.surf.nl/en/services/identity-and-access-management/eduid"},
             {"name": "SURFconext", "url": "https://www.surf.nl/en/services/identity-access-management/surfconext"}]},
         {"group": "Publishing", "items": [{"name": "RAiD", "url": "https://www.surf.nl/en/services/publishing/raid"}]}]
+
+
+def test_only_http_links_are_passed_on():
+    page = ('<html><head><title>Evil</title><meta property="og:image" content="javascript:alert(1)">'
+            '<link rel="icon" href="data:image/svg+xml,<svg onload=alert(1)>"></head><body>'
+            '<a href="javascript:alert(1)">User manual</a><a href="https://example.org/terms">Terms of use</a></body></html>')
+    d = scrape.scrape(page, "https://example.org/")
+    assert "userManual" not in d["service"] and "logo" not in d["service"] and "image" not in d["catalogue"]
+    assert d["service"]["termsOfUse"] == "https://example.org/terms"

@@ -213,9 +213,11 @@
 (function () {
   "use strict";
   var REPO = "https://github.com/surf-ori/eosc-services-catalog", DRAFT = "eosc-catalogue.add.v1", MINE = "eosc-catalogue.mine.v1";
-  // The services come from the catalogue API; ?api=<base> points elsewhere (e.g. http://127.0.0.1:8000/api).
+  // The services come from the catalogue API; ?api=<base> points to an API on this computer (e.g. http://127.0.0.1:8000/api),
+  // never to another site: a link must not make this page show someone else's "services" under its name.
   // While the API is not online yet (develop mode), the static copy next to this page is the fallback.
-  var API = new URLSearchParams(location.search).get("api") || "https://services.eosc.nl/api";
+  var API = new URLSearchParams(location.search).get("api") || "";
+  if (!/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(API)) API = "https://services.eosc.nl/api";
   API = API.replace(/\/$/, "");
   // JSON from a URL; an error carries the API's own message (detail) when there is one, and none when the API is unreachable
   function get(u, ms) {
@@ -329,7 +331,7 @@
   }
   function open(id) {
     var b = services.filter(function (x) { return slug(x) === id; })[0]; if (!b) return;
-    var s = b.service, c = b.catalogue, link = function (label, u) { return url(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(label) + "</a>" : ""; };
+    var s = b.service, c = b.catalogue, link = function (label, u) { return url(u) ? '<a href="' + esc(url(u)) + '" target="_blank" rel="noopener">' + esc(label) + "</a>" : ""; };
     // each value with its definition behind an (i): the stage from the taxonomy, a term from its EEN vocabulary
     var vals = function (list, sep) { return list.map(function (v) { return esc(term(v)) + vocBtn(v); }).join(sep || ", "); };
     var rows = [ // [label, value as HTML, key of the field's (i)]
@@ -345,8 +347,8 @@
     $("d-body").innerHTML = picture(b) + "<p>" + esc(s.description) + "</p><dl>" +
       rows.filter(function (r) { return r[1]; }).map(function (r) { return "<dt>" + esc(r[0]) + infoBtn(r[2]) + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl><p>" +
       [link("Website", s.webpage), link("User manual", s.userManual), link("Terms of use", s.termsOfUse), link("Access policy", s.accessPolicy),
-       s.helpdeskEmail ? '<a href="mailto:' + esc(s.helpdeskEmail) + '">Helpdesk</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
-      (url(c.launchUrl) ? '<p><a class="button" href="' + esc(c.launchUrl) + '" target="_blank" rel="noopener">Open ' + esc(s.name) + "</a></p>" : "") +
+       /^[^\s@:/?#]+@[^\s@:/?#]+$/.test(s.helpdeskEmail || "") ? '<a href="mailto:' + esc(s.helpdeskEmail) + '">Helpdesk</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
+      (url(c.launchUrl) ? '<p><a class="button" href="' + esc(url(c.launchUrl)) + '" target="_blank" rel="noopener">Open ' + esc(s.name) + "</a></p>" : "") +
       '<section class="assess" id="d-assess" aria-label="SPII assessments"></section>' +
       '<div class="actions">' + (b._local ? localTag(b._local) + '<button type="button" class="small" data-act="send">Propose for the catalogue</button>' : "") +
       '<button type="button" class="outline small" data-act="edit">Edit</button><button type="button" class="outline small" data-act="copy">Duplicate</button>' +
@@ -370,15 +372,18 @@
         if ($("d-body").dataset.id !== b.id) return;
         var a = idx.services.filter(function (x) { return x.slug === id; })[0];
         if (!a) { box.innerHTML = head + '<p class="muted small">Not assessed yet. The SPII Interoperability Assessment Tool checks the services of this catalogue every week.</p>'; return; }
-        var sc = a.score, sm = a.summary, tot = sc.automatic || 1;
+        // the index is another site's file: numbers as numbers, links only http(s)
+        var num = function (x) { return Number(x) || 0; }, sc = {}, sm = {};
+        Object.keys(a.score || {}).forEach(function (k) { sc[k] = num(a.score[k]); });
+        Object.keys(a.summary || {}).forEach(function (k) { sm[k] = num(a.summary[k]); });
+        var tot = sc.automatic || 1, alink = function (label, u) { return url(u) ? '<a href="' + esc(url(u)) + '" target="_blank" rel="noopener">' + label + "</a>" : ""; };
         var bar = '<span class="as-bar" role="img" aria-label="' + esc(sm.valid + " valid, " + sm.invalid + " not valid, " + sm["not-found"] + " not found, " + (sm["not-checked"] || 0) + " not checked, " + sm["not-applicable"] + " not applicable") + '">' +
           ["valid", "invalid", "not-found", "not-checked", "not-applicable"].map(function (k) { return '<span class="as-' + k + '" style="width:' + (100 * (sm[k] || 0) / tot).toFixed(1) + '%"></span>'; }).join("") + "</span>";
         box.innerHTML = head +
           '<p><b>Interoperability</b> (SPII 3B): ' + sc.valid + " of " + sc.checked + " recommendations found and valid, critical " + sc.criticalValid + " of " + sc.critical +
-          '; checked on ' + esc(a.checkedOn.slice(0, 10)) + " at " + esc(a.address) + "." +
+          '; checked on ' + esc(String(a.checkedOn || "").slice(0, 10)) + " at " + esc(a.address) + "." +
           (a.reachable === false ? " The site refused the automatic checker (HTTP " + esc(a.homeStatus) + "), so part of it could not be checked." : "") + "</p>" + bar +
-          '<p class="small"><a href="' + esc(a.assessment) + '" target="_blank" rel="noopener">See the assessment</a> · <a href="' + esc(a.alignmentTool) + '" target="_blank" rel="noopener">Open it in the 1B alignment tool</a>' +
-          (a.principles ? ' · <a href="' + esc(a.principles) + '" target="_blank" rel="noopener">Assess the principles (1B)</a>' : "") + "</p>" +
+          '<p class="small">' + [alink("See the assessment", a.assessment), alink("Open it in the 1B alignment tool", a.alignmentTool), alink("Assess the principles (1B)", a.principles)].filter(Boolean).join(" · ") + "</p>" +
           '<p class="muted small">' + sc.manual + ' recommendations cannot be seen from outside; assess them, and the principles, in the 1B alignment tool.</p>';
       })
       .catch(function () { assessIdx = null; box.innerHTML = head + '<p class="muted small">The assessments could not be loaded.</p>'; });
@@ -411,7 +416,7 @@
   function buildForm() {
     Object.keys(VOCAB).forEach(function (path) {
       var values = VOCAB[path][1].split(" ").map(function (v) { return VOCAB[path][0] + v; }), sel = form.querySelector('select[name="' + path + '"]');
-      if (sel) sel.insertAdjacentHTML("beforeend", values.map(function (v) { return '<option value="' + v + '">' + esc(nice(v)) + "</option>"; }).join(""));
+      if (sel) sel.insertAdjacentHTML("beforeend", values.map(function (v) { return '<option value="' + esc(v) + '">' + esc(nice(v)) + "</option>"; }).join(""));
       else if (path === "service.languageAvailabilities") form.querySelector('[data-group="' + path + '"]').insertAdjacentHTML("beforeend", '<div class="checks">' + checks(path, values.slice(0, 6)) + '</div><details><summary>More languages</summary><div class="checks">' + checks(path, values.slice(6)) + "</div></details>");
       else form.querySelector('[data-group="' + path + '"]').insertAdjacentHTML("beforeend", '<div class="checks">' + checks(path, values) + "</div>");
     });

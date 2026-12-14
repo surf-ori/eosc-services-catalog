@@ -29,7 +29,12 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -r api/requirements.txt pytest httpx pyyaml jsonschema "spii-check @ git+https://github.com/surf-ori/spii-3b-toolbox-shared-tools.git"
 uvicorn api.app.main:app --reload    # http://127.0.0.1:8000/api/services
 pytest
+node test/test-xss.mjs               # the page with hostile data (Playwright with Chromium)
 ```
+
+The [tests workflow](.github/workflows/test.yml) runs both on every push and pull request, and weekly (with the latest SPII 3B checks).
+
+**Security.** Everything the page shows from data (service files, `catalogue.json`, the SPII 3B assessments, a page read by "Fill in") is escaped, and links are used only when they are http(s). `?api=` accepts only an API on this computer. `tools/add_service.py` refuses links that are not http(s) and e-mail addresses that are not plain. `GET /api/scrape` reads only public addresses (also after redirects) and passes on only http(s) links. CORS is open (`*`, GET and POST, never with credentials): the API is public, read-only and has no sign-in. `test/test-xss.mjs` serves a hostile service and assessment to the page and fails if anything runs.
 
 The EEN registration URL is then `https://<host>/api` (planned: `https://services.eosc.nl/api`).
 
