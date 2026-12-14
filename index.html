@@ -47,7 +47,7 @@
   .assess p { margin: var(--space-2) 0; }
   .as-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--border-1, #d9d4c3); max-width: 320px; }
   .as-bar span { display: block; height: 100%; }
-  .as-valid { background: #1f7a4d; } .as-invalid { background: #9a6700; } .as-not-found { background: #b3261e; } .as-not-applicable { background: #8a938b; }
+  .as-valid { background: #1f7a4d; } .as-invalid { background: #9a6700; } .as-not-found { background: #b3261e; } .as-not-applicable { background: #8a938b; } .as-not-checked { background: repeating-linear-gradient(135deg, #8a938b 0 3px, transparent 3px 6px); }
   #f-start .group { margin: var(--space-1) 0 0; } #f-start .group input { margin: 0; }
   #add-form[data-check] [data-todo] { background: var(--bg-accent-soft); outline: 2px solid var(--fg-accent); outline-offset: 3px; border-radius: var(--radius-sm); }
   #add-form[data-check] details:has([data-todo]) > summary { color: var(--fg-accent-strong); }
@@ -371,11 +371,12 @@
         var a = idx.services.filter(function (x) { return x.slug === id; })[0];
         if (!a) { box.innerHTML = head + '<p class="muted small">Not assessed yet. The SPII Interoperability Assessment Tool checks the services of this catalogue every week.</p>'; return; }
         var sc = a.score, sm = a.summary, tot = sc.automatic || 1;
-        var bar = '<span class="as-bar" role="img" aria-label="' + esc(sm.valid + " valid, " + sm.invalid + " not valid, " + sm["not-found"] + " not found, " + sm["not-applicable"] + " not applicable") + '">' +
-          ["valid", "invalid", "not-found", "not-applicable"].map(function (k) { return '<span class="as-' + k + '" style="width:' + (100 * sm[k] / tot).toFixed(1) + '%"></span>'; }).join("") + "</span>";
+        var bar = '<span class="as-bar" role="img" aria-label="' + esc(sm.valid + " valid, " + sm.invalid + " not valid, " + sm["not-found"] + " not found, " + (sm["not-checked"] || 0) + " not checked, " + sm["not-applicable"] + " not applicable") + '">' +
+          ["valid", "invalid", "not-found", "not-checked", "not-applicable"].map(function (k) { return '<span class="as-' + k + '" style="width:' + (100 * (sm[k] || 0) / tot).toFixed(1) + '%"></span>'; }).join("") + "</span>";
         box.innerHTML = head +
           '<p><b>Interoperability</b> (SPII 3B): ' + sc.valid + " of " + sc.checked + " recommendations found and valid, critical " + sc.criticalValid + " of " + sc.critical +
-          '; checked on ' + esc(a.checkedOn.slice(0, 10)) + " at " + esc(a.address) + ".</p>" + bar +
+          '; checked on ' + esc(a.checkedOn.slice(0, 10)) + " at " + esc(a.address) + "." +
+          (a.reachable === false ? " The site refused the automatic checker (HTTP " + esc(a.homeStatus) + "), so part of it could not be checked." : "") + "</p>" + bar +
           '<p class="small"><a href="' + esc(a.assessment) + '" target="_blank" rel="noopener">See the assessment</a> · <a href="' + esc(a.alignmentTool) + '" target="_blank" rel="noopener">Open it in the 1B alignment tool</a>' +
           (a.principles ? ' · <a href="' + esc(a.principles) + '" target="_blank" rel="noopener">Assess the principles (1B)</a>' : "") + "</p>" +
           '<p class="muted small">' + sc.manual + ' recommendations cannot be seen from outside; assess them, and the principles, in the 1B alignment tool.</p>';
