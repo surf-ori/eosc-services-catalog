@@ -14,6 +14,7 @@ Each service is a file in [`services/`](services/), named after the last part of
 | `landscape`, `perspective` | Optional. MaLDReTH stages and GORC perspective, to override the crosswalk (below). |
 | `practices` | Optional. Open science practices the service helps with, as ids of the SPII 2A taxonomy (`p103` = archiving & sharing data). Without it, the catalogue links a practice to the services at its stage. |
 | `launchUrl` | Optional. Where the tool starts. |
+| `checkAddress` | Optional. The address of the tool itself, where its machine interfaces are: the SPII Interoperability Assessment Tool (3B) looks up the API catalogue and the other well-known addresses relative to it. Without it, 3B checks the root of `launchUrl`, or else `webpage`. |
 | `image` | Optional. The picture on the service's card (http(s)); the form takes the page's `og:image`. Without one the card shows the service's initials. |
 | `filledInBy`, `filledInOn` | Who described the service and when (`YYYY-MM-DD`), as "Assessed by" and "Date" in the SPII 1B principles alignment tool. Published with the service. |
 
@@ -60,6 +61,14 @@ Fields of the EEN service record carry the EOSC infinity symbol (`assets/eosc-ma
 ## SPII interoperability guidelines
 
 The catalogue is also a worked example of the [SPII interoperability guidelines](https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/) (3A, draft 0.3): an API catalogue at [`.well-known/api-catalog`](.well-known/api-catalog) (RFC 9727, also served by the API at `/.well-known/api-catalog` and `/api`), its own service description [`services/eosc-services-catalog.json`](services/eosc-services-catalog.json) (not in the EOSC Exchange, so not sent to the EEN), a data contract for the exchange with the EEN in [`contracts/`](contracts/) (ODCS v3.2.0), [`codemeta.json`](codemeta.json), and Signposting links in `index.html`. For AI agents (G4): an MCP server at `/mcp` on the API (tools `find_services` and `get_service`, [`api/mcp_server.py`](api/mcp_server.py)), its Server Card ([`agents/server-card.json`](agents/server-card.json), at `/mcp/server-card`), an ARD manifest ([`.well-known/ard.json`](.well-known/ard.json)) and the terms for AI use as RSL ([`license.xml`](license.xml), named in [`robots.txt`](robots.txt)). [`tools/spii_check.py`](tools/spii_check.py) checks any address against the guidelines and writes a JSON report per guideline id, for reuse by the SPII 3B assessment tool; [`docs/spii-report.json`](docs/spii-report.json) is this catalogue's report (`python tools/spii_check.py --local > docs/spii-report.json`). Where the catalogue sits on the SPII landscape, what is done and what is not: [`docs/spii-interoperability.md`](docs/spii-interoperability.md).
+
+## SPII assessments
+
+The catalogue is step 1 of three SPII tools that flow into each other:
+
+1. **Describe.** A service is described once, here.
+2. **Assess.** The [SPII Interoperability Assessment Tool (3B)](https://surf-ori.github.io/spii-3b-toolbox-shared-tools/), a proof of concept, checks every service each week against the [SPII Interoperability Guidelines](https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/). It takes the service's description from this catalogue (G2) and its address (`checkAddress`, else the root of `launchUrl`, else `webpage`), and runs [`tools/spii_check.py`](tools/spii_check.py). It writes each report also in the report format of the [SPII 1B alignment tool](https://surf-ori.github.io/spii-1b-principles-alignment-tool/), with the guidelines as a framework. A person then assesses there what cannot be checked automatically, and the principles.
+3. **Feed back.** The service's dialog in the catalogue shows its assessment (section "How it works with other tools"), read from the 3B index (`reports/index.json`), with links to the full report and to 1B.
 
 ## Other folders
 

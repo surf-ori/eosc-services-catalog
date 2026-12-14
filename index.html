@@ -42,6 +42,12 @@
   .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-1) var(--space-4); margin-bottom: var(--space-3); }
   #a-practices details { margin-bottom: var(--space-2); } #a-practices .checks { grid-template-columns: 1fr; }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }
+  .assess { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--border-1, #d9d4c3); border-radius: 10px; background: var(--bg-2, transparent); }
+  .assess h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
+  .assess p { margin: var(--space-2) 0; }
+  .as-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--border-1, #d9d4c3); max-width: 320px; }
+  .as-bar span { display: block; height: 100%; }
+  .as-valid { background: #1f7a4d; } .as-invalid { background: #9a6700; } .as-not-found { background: #b3261e; } .as-not-applicable { background: #8a938b; }
   #f-start .group { margin: var(--space-1) 0 0; } #f-start .group input { margin: 0; }
   #add-form[data-check] [data-todo] { background: var(--bg-accent-soft); outline: 2px solid var(--fg-accent); outline-offset: 3px; border-radius: var(--radius-sm); }
   #add-form[data-check] details:has([data-todo]) > summary { color: var(--fg-accent-strong); }
@@ -155,6 +161,7 @@
       <div class="two">
         <div data-field><label for="a-web" data-info="webpage">Web page</label><input id="a-web" name="service.webpage" type="url" required placeholder="https://"></div>
         <div data-field><label for="a-launch" data-info="launchUrl">Start the tool at</label><input id="a-launch" name="catalogue.launchUrl" type="url" placeholder="https://"></div>
+        <div data-field><label for="a-check" data-info="checkAddress">Address to check</label><input id="a-check" name="catalogue.checkAddress" type="url" placeholder="https:// (where the tool's interfaces are)"></div>
         <div data-field><label for="a-provider" data-info="provider">Provider</label><input id="a-provider" name="catalogue.provider" required list="a-members" placeholder="Type to search the SURF members"><datalist id="a-members"></datalist></div>
         <div data-field><label for="a-model" data-info="serviceModel">Service model</label><select id="a-model" name="catalogue.serviceModel" required><option value="">Choose</option><option>SaaS</option><option>PaaS</option><option>IaaS</option></select></div>
         <div data-field><label for="a-image" data-info="image">Picture for the card</label><input id="a-image" name="catalogue.image" type="url" placeholder="https:// (the page's own picture is used)"></div>
@@ -340,13 +347,40 @@
       [link("Website", s.webpage), link("User manual", s.userManual), link("Terms of use", s.termsOfUse), link("Access policy", s.accessPolicy),
        s.helpdeskEmail ? '<a href="mailto:' + esc(s.helpdeskEmail) + '">Helpdesk</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
       (url(c.launchUrl) ? '<p><a class="button" href="' + esc(c.launchUrl) + '" target="_blank" rel="noopener">Open ' + esc(s.name) + "</a></p>" : "") +
+      '<section class="assess" id="d-assess" aria-label="SPII assessments"></section>' +
       '<div class="actions">' + (b._local ? localTag(b._local) + '<button type="button" class="small" data-act="send">Propose for the catalogue</button>' : "") +
       '<button type="button" class="outline small" data-act="edit">Edit</button><button type="button" class="outline small" data-act="copy">Duplicate</button>' +
       (b._local ? '<button type="button" class="ghost small" data-act="drop">' + (b._local === "edited" ? "Undo my changes" : "Remove from this browser") + "</button>" : "") + "</div>";
     $("d-body").dataset.id = b.id;
+    assessments(id, b);
     $("d-visit").hidden = !url(s.webpage); $("d-visit").href = url(s.webpage) || "#";
     history.replaceState(null, "", "#" + id);
     if (!$("detail").open) $("detail").showModal();
+  }
+
+  // ---------- SPII assessments (step 3: the reports of SPII 3B and 1B come back to the catalogue) ----------
+  var ASSESS_URL = "https://surf-ori.github.io/spii-3b-toolbox-shared-tools/reports/index.json", assessIdx = null;
+  function assessments(id, b) {
+    var box = $("d-assess"); if (!box) return;
+    var head = '<h3>How it works with other tools <button type="button" class="info-i" data-info="assessment" aria-label="About: the SPII assessments" title="What is this?">i</button></h3>';
+    if (b._local && b._local !== "edited") { box.innerHTML = head + '<p class="muted small">Once the service is in the catalogue, the SPII Interoperability Assessment Tool checks it every week.</p>'; return; }
+    box.innerHTML = head + '<p class="muted small">Loading the assessment…</p>';
+    (assessIdx || (assessIdx = fetch(ASSESS_URL, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })))
+      .then(function (idx) {
+        if ($("d-body").dataset.id !== b.id) return;
+        var a = idx.services.filter(function (x) { return x.slug === id; })[0];
+        if (!a) { box.innerHTML = head + '<p class="muted small">Not assessed yet. The SPII Interoperability Assessment Tool checks the services of this catalogue every week.</p>'; return; }
+        var sc = a.score, sm = a.summary, tot = sc.automatic || 1;
+        var bar = '<span class="as-bar" role="img" aria-label="' + esc(sm.valid + " valid, " + sm.invalid + " not valid, " + sm["not-found"] + " not found, " + sm["not-applicable"] + " not applicable") + '">' +
+          ["valid", "invalid", "not-found", "not-applicable"].map(function (k) { return '<span class="as-' + k + '" style="width:' + (100 * sm[k] / tot).toFixed(1) + '%"></span>'; }).join("") + "</span>";
+        box.innerHTML = head +
+          '<p><b>Interoperability</b> (SPII 3B): ' + sc.valid + " of " + sc.checked + " recommendations found and valid, critical " + sc.criticalValid + " of " + sc.critical +
+          '; checked on ' + esc(a.checkedOn.slice(0, 10)) + " at " + esc(a.address) + ".</p>" + bar +
+          '<p class="small"><a href="' + esc(a.assessment) + '" target="_blank" rel="noopener">See the assessment</a> · <a href="' + esc(a.alignmentTool) + '" target="_blank" rel="noopener">Open it in the 1B alignment tool</a>' +
+          (a.principles ? ' · <a href="' + esc(a.principles) + '" target="_blank" rel="noopener">Assess the principles (1B)</a>' : "") + "</p>" +
+          '<p class="muted small">' + sc.manual + ' recommendations cannot be seen from outside; assess them, and the principles, in the 1B alignment tool.</p>';
+      })
+      .catch(function () { assessIdx = null; box.innerHTML = head + '<p class="muted small">The assessments could not be loaded.</p>'; });
   }
 
   // ---------- add your tool ----------
@@ -406,6 +440,7 @@
     description: ["Description", q("An abstract with a detailed description of the service.") + " Required.", "een"],
     webpage: ["Web page", q("URL of the service’s webpage.") + " Required.", "een"],
     launchUrl: ["Start the tool at", "Where a user starts working with the tool, if that is not the web page, for example a login page. It becomes the “Open” button in the catalogue. Optional; not part of the EEN record.", "own"],
+    checkAddress: ["Address to check", "The address of the tool itself, where its machine interfaces are: the SPII Interoperability Assessment Tool (3B) looks up the API catalogue and the other well-known addresses relative to it. Without it, 3B checks the root of “Start the tool at”, or else the web page. Optional; not part of the EEN record.", "own"],
     provider: ["Provider", "The organisation that runs the service. Type to search the members of SURF (universities, universities of applied sciences, mbo, umc’s, research institutes and others, as listed on surf.nl); for a member the record also gets its ROR id (catalogue.providerRor). Another organisation can be typed in. Not part of the EEN service record (there, the provider is the catalogue).", "own"],
     serviceModel: ["Service model", "The EEN guidelines and the SPII taxonomy do not define these; the usual reference is NIST SP 800-145.<dl><dt>SaaS (software as a service)</dt><dd>A ready-to-use application, for example Research Drive or SURFfilesender.</dd><dt>PaaS (platform as a service)</dt><dd>An environment in which you build or run your own work, for example SURF Research Cloud.</dd><dt>IaaS (infrastructure as a service)</dt><dd>Compute, storage or network capacity, for example Snellius.</dd></dl>", "own"],
     image: ["Picture for the card", "The picture at the top of the service’s card. When you fill in from a web page, the page’s own sharing picture (og:image) is taken. Without one, the card shows the service’s initials. Not part of the EEN record.", "own"],
@@ -428,7 +463,8 @@
     termsOfUse: ["Terms of use", q("URL of the terms of use."), "een"],
     privacyPolicy: ["Privacy policy", q("URL of the privacy policy."), "een"],
     accessPolicy: ["Access policy", q("URL of the access policy."), "een"],
-    eoscExchange: ["EOSC Exchange", q("The EOSC Exchange is the set of services, datasets and other research products collectively provided by EOSC Nodes and made accessible through the EOSC Federation.") + form_("only services in the Exchange are shared with the EOSC EU Node through the catalogue API. A maintainer checks this before the service is accepted."), "hb"]
+    eoscExchange: ["EOSC Exchange", q("The EOSC Exchange is the set of services, datasets and other research products collectively provided by EOSC Nodes and made accessible through the EOSC Federation.") + form_("only services in the Exchange are shared with the EOSC EU Node through the catalogue API. A maintainer checks this before the service is accepted."), "hb"],
+    assessment: ["SPII assessments", "The <a href=\"https://surf-ori.github.io/spii-3b-toolbox-shared-tools/\" target=\"_blank\" rel=\"noopener\">SPII Interoperability Assessment Tool (3B)</a> checks every service of this catalogue each week against the <a href=\"https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/\" target=\"_blank\" rel=\"noopener\">SPII Interoperability Guidelines</a>: from its description here and from its address (“Address to check”, else “Start the tool at”, else the web page). The result opens in the <a href=\"https://surf-ori.github.io/spii-1b-principles-alignment-tool/\" target=\"_blank\" rel=\"noopener\">SPII 1B alignment tool</a>, where a person assesses what cannot be checked automatically, and the principles. A proof of concept: the checks are automatic and can be wrong.", "own"],
   };
   // why each field helps a researcher find (or choose) the service: how this catalogue and the EOSC portals use it
   var WHY = {
@@ -438,6 +474,7 @@
     description: "The search looks in it, and the service’s page shows it. Mention the tasks and data types it handles, in the words researchers use.",
     webpage: "Where researchers read more and decide. Every service in the catalogue needs a page to link to.",
     launchUrl: "Researchers who chose the service can start right away from the “Open” button.",
+    checkAddress: "The assessment of how well the service works together with other tools, shown with the service, is then about the tool itself and not about its web page.",
     provider: "Researchers filter on provider, and often prefer a service of their own institution or of SURF. The ROR id lets other catalogues recognise the organisation.",
     serviceModel: "Researchers filter on it: SaaS is ready to use, while PaaS and IaaS need more technical skill or support.",
     image: "A recognisable picture makes the service easier to spot in the list of cards.",
