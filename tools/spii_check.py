@@ -54,6 +54,7 @@ class Response:
     status: int  # 0: not reached
     type: str = ""
     text: str = ""
+    cors: str = ""  # Access-Control-Allow-Origin of the answer (G1.8)
 
     def json(self):
         return json.loads(self.text)
@@ -65,9 +66,10 @@ def http_fetch(url: str, body: dict | None = None, headers: dict | None = None) 
     h = {"User-Agent": "spii-check", **({"Content-Type": "application/json"} if data else {}), **(headers or {})}
     try:
         with urlopen(Request(url, data=data, headers=h), timeout=10) as r:
-            return Response(url, r.status, r.headers.get("content-type", ""), r.read().decode("utf-8", "replace"))
+            return Response(url, r.status, r.headers.get("content-type", ""), r.read().decode("utf-8", "replace"),
+                            r.headers.get("access-control-allow-origin", ""))
     except HTTPError as e:
-        return Response(url, e.code, e.headers.get("content-type", ""))
+        return Response(url, e.code, e.headers.get("content-type", ""), cors=e.headers.get("access-control-allow-origin", ""))
     except (URLError, OSError, ValueError) as e:
         return Response(url, 0, text=str(e))
 
@@ -87,11 +89,12 @@ def local_fetch(site: str = "https://surf-ori.github.io/eosc-services-catalog/")
             path = ROOT / (url[len(site):].split("#")[0] or "index.html")
             if not path.is_file():
                 return Response(url, 404)
-            return Response(url, 200, mimetypes.guess_type(path.name)[0] or "application/octet-stream", path.read_text(encoding="utf-8"))
+            return Response(url, 200, mimetypes.guess_type(path.name)[0] or "application/octet-stream", path.read_text(encoding="utf-8"),
+                            "*")  # GitHub Pages sends Access-Control-Allow-Origin: * with every file
         m = re.match(r"https://(services\.eosc\.nl|eosc\.nl)(/.*)", url)
         if m and (m[1] == "services.eosc.nl" or m[2].startswith("/.well-known/eosc-federation/")):
             r = client.post(m[2], json=body, headers=headers) if body is not None else client.get(m[2], follow_redirects=False)
-            return Response(url, r.status_code, r.headers.get("content-type", ""), r.text)
+            return Response(url, r.status_code, r.headers.get("content-type", ""), r.text, r.headers.get("access-control-allow-origin", ""))
         return Response(url, 0, text="not fetched in local mode")
     return fetch
 
@@ -224,6 +227,17 @@ def check(address: str, fetch=http_fetch) -> dict:
     else:
         out.append(result("G3.1", "critical", "Data contract (ODCS)", "not-found", cat_url))
         out.append(result("G3.2", "critical", "Contract contents", "not-found", cat_url))
+
+    # G1.8 readable from the browser: the public files answer a request from another site with CORS
+    origin = "https://surf-ori.github.io"
+    public = [u for u in dict.fromkeys([cat_url, desc_url] + contract_urls) if u]
+    answers = {u: fetch(u, headers={"Origin": origin}) for u in public}
+    found = {u: r for u, r in answers.items() if r.status == 200}
+    open_ = [u for u, r in found.items() if r.cors in ("*", origin)]
+    out.append(result("G1.8", "useful", "Readable from the browser (CORS)",
+                      "not-found" if not found else "valid" if len(open_) == len(found) else "invalid" if open_ else "not-found",
+                      cat_url, f"files with Access-Control-Allow-Origin for another site: {len(open_)} of {len(found)}",
+                      [f"no CORS header: {u}" for u in found if u not in open_]))
 
     # A1 and G2.6: the interfaces answer, OpenAPI and DCAT
     descs = sorted({l["href"] for l in links("service-desc") if l.get("type") != CARD_TYPE})
