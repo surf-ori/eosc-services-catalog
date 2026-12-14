@@ -69,16 +69,19 @@ the same JSON as before (compared before and after this change), and `test/test_
 `GET /api` now answers with the API catalogue instead of a 404. The MCP server and the agent files are new
 routes next to these; the EEN does not read them.
 
-## Checks that SPII 3B can reuse
+## The checks (SPII 3B)
 
-[`tools/spii_check.py`](../tools/spii_check.py) checks an infrastructure from its address, the way section 9
-of the guidelines describes: it fetches the home page and `/.well-known/api-catalog`, follows the links to the
-service description, contracts, OpenAPI and DCAT, and tries the registered well-known addresses. It knows
-nothing about this catalogue in particular, so it can be run on any address:
+The checks began here and since 14 December 2026 live in the SPII 3B assessment tool, package
+[`spii_check`](https://github.com/surf-ori/spii-3b-toolbox-shared-tools/tree/main/spii_check). It checks an
+infrastructure from its address, the way section 9 of the guidelines describes: it fetches the home page and
+`/.well-known/api-catalog`, follows the links to the service description, contracts, OpenAPI and DCAT, and
+tries the registered well-known addresses. [`tools/spii_report.py`](../tools/spii_report.py) runs it on this
+catalogue as it will be online (the site from the files, the API in-process, G2.1 against the EEN model):
 
 ```bash
-python tools/spii_check.py https://example.org/ > report.json
-python tools/spii_check.py --local                 # this repository, as it will be online
+pip install "spii-check @ git+https://github.com/surf-ori/spii-3b-toolbox-shared-tools.git"
+python -m spii_check https://example.org/ > report.json   # any address
+python tools/spii_report.py > docs/spii-report.json      # this repository, as it will be online
 ```
 
 The report is JSON, one result per guideline id:
@@ -93,7 +96,7 @@ valid), `not-found` and `not-applicable`. The report has a `summary` count and s
 [`spii-report.json`](spii-report.json) is this catalogue's own report, kept with it as section 9 asks;
 `test/test_spii.py` fails when it is out of date and requires `valid` for every guideline listed above.
 
-The 3B tool has no format of its own yet (its repository holds only the tracker). The result fields follow
+The result fields follow
 the EOSC hackathon *Discover* tool (rule, verdict, what was observed); mapping them onto the Data Quality
 Vocabulary or FAIR-IF, as the guidelines suggest, is the next step once 3B chooses.
 

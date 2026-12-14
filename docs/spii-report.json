@@ -2,8 +2,8 @@
   "subject": "https://surf-ori.github.io/eosc-services-catalog/",
   "guidelines": "https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/",
   "guidelinesVersion": "draft 0.3",
-  "checkedOn": "2026-12-14T21:21:55+00:00",
-  "checker": "tools/spii_check.py",
+  "checkedOn": "2026-12-14T22:41:08+00:00",
+  "checker": "spii_check (SPII 3B)",
   "summary": {
     "valid": 18,
     "invalid": 0,
