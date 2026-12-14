@@ -1,0 +1,62 @@
+{
+  "id": "surf-node:servicebundle:eosc-services-catalog",
+  "service": {
+    "id": "surf-node:servicebundle:eosc-services-catalog",
+    "abbreviation": "EOSC-NL",
+    "name": "SURF EOSC Node service catalogue",
+    "webpage": "https://surf-ori.github.io/eosc-services-catalog/",
+    "description": "The service catalogue of the Dutch EOSC Node. Researchers find services for each stage of their research, by stage, open science practice or keyword; providers add their own tool. The EOSC EU Node harvests the services of the EOSC Exchange from its API.",
+    "tagline": "Find research services for every stage of your research",
+    "logo": "https://surf-ori.github.io/eosc-services-catalog/logo/EOSCNode_SURF.jpg",
+    "scientificDomains": [
+      {
+        "scientificDomain": "scientific_domain-generic"
+      }
+    ],
+    "categories": [
+      {
+        "category": "service_classification-publishing_discovery"
+      }
+    ],
+    "targetUsers": [
+      "target_user-researchers",
+      "target_user-research_groups",
+      "target_user-research_projects",
+      "target_user-providers",
+      "target_user-research_infrastructure_managers"
+    ],
+    "tags": [
+      "catalogue",
+      "eosc",
+      "services",
+      "spii",
+      "surf"
+    ],
+    "languageAvailabilities": [
+      "EN"
+    ],
+    "helpdeskEmail": "servicedesk@surf.nl",
+    "securityContactEmail": "info@surf.nl",
+    "trl": "trl-6",
+    "userManual": "https://github.com/surf-ori/eosc-services-catalog#readme",
+    "termsOfUse": "https://github.com/surf-ori/eosc-services-catalog/blob/main/LICENSE",
+    "privacyPolicy": "https://www.surf.nl/en/privacy-statement-surf-bv",
+    "accessPolicy": "https://surf-ori.github.io/eosc-services-catalog/",
+    "orderType": "order_type-open_access",
+    "accessModes": [
+      "access_mode-free"
+    ]
+  },
+  "catalogue": {
+    "eoscExchange": false,
+    "serviceModel": "SaaS",
+    "provider": "SURF",
+    "providerRor": "https://ror.org/009vhk114",
+    "landscape": ["conceptualise", "plan"],
+    "perspective": "researcher-facing",
+    "interfaces": {
+      "apiCatalog": "https://services.eosc.nl/.well-known/api-catalog",
+      "contracts": ["https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml"]
+    }
+  }
+}

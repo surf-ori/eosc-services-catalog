@@ -1,0 +1,45 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://services.eosc.nl/.well-known/api-catalog",
+      "item": [
+        {"href": "https://services.eosc.nl/api/services", "title": "EOSC service bundles (EEN Guidelines V7.2)"},
+        {"href": "https://services.eosc.nl/api/dcat", "title": "The catalogue as DCAT JSON-LD (experimental)"},
+        {"href": "https://services.eosc.nl/api/catalogue", "title": "All services with stages and practices, for the catalogue UI"},
+        {"href": "https://eosc.nl/.well-known/eosc-federation/node", "title": "EOSC Node discovery file"}
+      ],
+      "describedby": [
+        {"href": "https://surf-ori.github.io/eosc-services-catalog/services/eosc-services-catalog.json", "type": "application/json", "profile": "https://github.com/EOSC-Lot-1/eosc-service-catalogues-specs/tree/v2.0.0", "title": "Service description of this catalogue (EOSC service bundle)"},
+        {"href": "https://surf-ori.github.io/eosc-services-catalog/codemeta.json", "type": "application/ld+json", "profile": "https://w3id.org/codemeta/3.0", "title": "The software behind it (CodeMeta)"}
+      ],
+      "service-doc": [{"href": "https://surf-ori.github.io/eosc-services-catalog/", "type": "text/html", "title": "The catalogue for researchers"}]
+    },
+    {
+      "anchor": "https://services.eosc.nl/api/services",
+      "service-desc": [{"href": "https://services.eosc.nl/api/openapi.json", "type": "application/vnd.oai.openapi+json"}],
+      "service-doc": [
+        {"href": "https://services.eosc.nl/api/docs", "type": "text/html"},
+        {"href": "https://doi.org/10.5281/zenodo.23494460", "title": "EEN Guidelines V7.2"}
+      ],
+      "status": [{"href": "https://services.eosc.nl/healthz", "type": "application/json"}],
+      "describedby": [{"href": "https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml", "type": "application/yaml", "profile": "https://github.com/bitol-io/open-data-contract-standard", "title": "Data contract (ODCS v3.2.0) with the EOSC EU Node"}],
+      "license": [{"href": "https://spdx.org/licenses/MIT"}]
+    },
+    {
+      "anchor": "https://services.eosc.nl/api/dcat",
+      "service-desc": [{"href": "https://services.eosc.nl/api/openapi.json", "type": "application/vnd.oai.openapi+json"}],
+      "service-doc": [{"href": "https://www.marcus-povey.co.uk/2026/07/13/eosc-node-dcat-service-catalogue-implementation-guide/", "title": "Hackathon EEN-to-DCAT crosswalk"}],
+      "license": [{"href": "https://spdx.org/licenses/MIT"}]
+    },
+    {
+      "anchor": "https://services.eosc.nl/api/catalogue",
+      "service-desc": [{"href": "https://services.eosc.nl/api/openapi.json", "type": "application/vnd.oai.openapi+json"}],
+      "service-doc": [{"href": "https://github.com/surf-ori/eosc-services-catalog#api", "type": "text/html"}],
+      "license": [{"href": "https://spdx.org/licenses/MIT"}]
+    },
+    {
+      "anchor": "https://eosc.nl/.well-known/eosc-federation/node",
+      "service-doc": [{"href": "https://doi.org/10.5281/zenodo.17357992", "title": "EOSC Beyond D8.2, section 2.2.2"}]
+    }
+  ]
+}
