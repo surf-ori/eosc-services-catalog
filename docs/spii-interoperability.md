@@ -40,6 +40,10 @@ These three points are proposals for the 2A taxonomy.
 | G2.6 DCAT, CodeMeta | important | `GET /api/dcat` describes its `dcat:DataService` with `dcat:endpointDescription` (the OpenAPI document); [`codemeta.json`](../codemeta.json) describes the software. |
 | G3.1, G3.2 Data contract | critical | [`contracts/een-service-bundles.odcs.yaml`](../contracts/een-service-bundles.odcs.yaml), ODCS v3.2.0, for the one exchange the catalogue offers (service bundles to the EEN), with the G3.2 fields as custom properties (`spiiInteractionType`, `spiiResearchActivities`, `spiiResearchObjectType`, `spiiConsumers`, `licence`, `access`, `changePolicy`). Validated against the ODCS JSON schema, vendored in `specs/odcs/` (Apache 2.0). |
 | A1 Retrievable metadata | critical | The OpenAPI document of the API, linked as `service-desc`. |
+| G4.1 MCP server | useful | `/mcp` on the API ([`api/mcp_server.py`](../api/mcp_server.py), the official MCP Python SDK): streamable HTTP, stateless, read-only, no sign-in. Tools `find_services` (keyword, stage, practice) and `get_service`. Speaks MCP 2026-07-28 (`server/discover`) and, for older clients, 2025-11-25 (`initialize`). |
+| G4.2 Pointers | useful | An MCP Server Card ([`agents/server-card.json`](../agents/server-card.json), served at `/mcp/server-card`, valid against the Server Card schema vendored in `specs/mcp/`, Apache 2.0) linked as `service-desc` of `/mcp` in the API catalogue; an ARD manifest at [`.well-known/ard.json`](../.well-known/ard.json) (ARD v0.91) with `<link rel="ard">` in `index.html`; `catalogue.interfaces.mcp` in the service description. |
+| G4.3 Contracts behind the tools | useful | Each tool carries `_meta` `nl.eosc/dataContract`, pointing to the second contract, [`contracts/catalogue-records.odcs.yaml`](../contracts/catalogue-records.odcs.yaml) (`GET /api/catalogue` and the MCP tools). |
+| G4.5 Terms for AI use | useful | [`license.xml`](../license.xml) (RSL 1.0): every use permitted, with attribution under the MIT licence; named by `License:` in [`robots.txt`](../robots.txt) and by `<link rel="license" type="application/rsl+xml">`. |
 
 Not done, on purpose or for later:
 
@@ -47,7 +51,14 @@ Not done, on purpose or for later:
   inbox to announce new services could come later.
 - **G1.7 security.txt, sign-in (section 7):** the API is public and read-only, so there is no sign-in to
   describe. `security.txt` needs SURF's security contact and belongs on `eosc.nl`; not added.
-- **G4 agent access, RSL:** useful level; not yet.
+- **G4.4 OAuth:** not applicable. The MCP server is public and read-only, like the API; nothing to sign in for.
+  If load becomes a problem, rate limits belong on the web server in front of it.
+- **G4.6 Croissant:** not applicable; the catalogue holds no datasets for machine learning.
+- **G4.7 Traceable agent work:** not applicable yet; no agent writes to the catalogue. If agents ever propose
+  services through "Add your tool", the issue should record which tool or model filled it in.
+- **robots.txt and ard.json on the host root:** on GitHub Pages they sit under `/eosc-services-catalog/`, not at
+  the root of `surf-ori.github.io`, so crawlers that only read the root do not see them. The API serves both at
+  its own root, so on `services.eosc.nl` they are where they belong.
 - **ResourceSync, VoID:** not offered.
 
 ## EOSC compatibility
@@ -55,7 +66,8 @@ Not done, on purpose or for later:
 Nothing the EEN reads has changed: `GET /api/services` and `/.well-known/eosc-federation/node` give exactly
 the same JSON as before (compared before and after this change), and `test/test_api.py` and
 `test/test_federation.py` still pass. `GET /api/dcat` gained one property (`dcat:endpointDescription`);
-`GET /api` now answers with the API catalogue instead of a 404.
+`GET /api` now answers with the API catalogue instead of a 404. The MCP server and the agent files are new
+routes next to these; the EEN does not read them.
 
 ## Checks that SPII 3B can reuse
 

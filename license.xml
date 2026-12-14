@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Terms for AI use of this catalogue (Really Simple Licensing 1.0, SPII 3A G4.5). The catalogue and its records are
+     MIT licensed (LICENSE); AI systems may use them, including for training and in answers, with attribution. -->
+<rsl xmlns="https://rslstandard.org/rsl">
+  <content url="/">
+    <license>
+      <permits type="usage">all</permits>
+      <payment type="attribution">
+        <standard>https://spdx.org/licenses/MIT</standard>
+      </payment>
+    </license>
+  </content>
+</rsl>

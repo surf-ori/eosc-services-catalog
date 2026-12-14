@@ -1,0 +1,96 @@
+# Data contract (SPII 3A G3) for the catalogue records: every service with its catalogue block, delivered by
+# GET /api/catalogue (the catalogue page) and by the MCP tools find_services and get_service (AI agents, G4.3).
+# Open Data Contract Standard v3.2.0. Not part of the exchange with the EOSC EU Node (een-service-bundles.odcs.yaml).
+apiVersion: v3.2.0
+kind: DataContract
+id: surf-node:contract:catalogue-records
+name: SURF EOSC Node catalogue records for people and agents
+version: 1.0.0
+status: active
+domain: research-services
+description:
+  purpose: >-
+    Let researchers, other catalogues and AI agents find the services of the SURF EOSC Node by research lifecycle
+    stage, open science practice or keyword.
+  usage: >-
+    GET /api/catalogue gives all records. The MCP server at /mcp offers find_services (short records, filtered)
+    and get_service (one full record).
+  limitations: >-
+    Also services outside the EOSC Exchange. Stages and perspective come from the SPII 2A crosswalk unless a
+    service sets them; practices are a first estimate.
+  authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/
+      description: SPII 2A research landscape taxonomy (stages, open science practices, GORC perspective)
+    - type: implementation
+      url: https://github.com/surf-ori/eosc-services-catalog#services
+      description: The catalogue block, field by field
+servers:
+  - server: catalogue
+    type: api
+    environment: prod
+    location: https://services.eosc.nl/api/catalogue
+  - server: mcp
+    type: api
+    environment: prod
+    location: https://services.eosc.nl/mcp
+    description: MCP, streamable HTTP; server card at https://services.eosc.nl/mcp/server-card
+schema:
+  - name: catalogue_record
+    logicalType: object
+    physicalType: json
+    description: An EOSC service bundle (id, service) plus the block catalogue.
+    properties:
+      - {name: id, logicalType: string, required: true, unique: true, primaryKey: true}
+      - {name: service, logicalType: object, required: true, description: "The EOSC service record (EEN Guidelines V7.2, Appendix B)."}
+      - name: catalogue
+        logicalType: object
+        required: true
+        properties:
+          - {name: landscape, logicalType: array, required: true, description: "SPII 2A stage ids (conceptualise … assessment)."}
+          - {name: perspective, logicalType: string, required: true, description: "GORC perspective: researcher-facing or enabling."}
+          - {name: practices, logicalType: array, description: "SPII 2A open science practice ids (p001-p237)."}
+          - {name: eoscExchange, logicalType: boolean, required: true}
+          - {name: serviceModel, logicalType: string, required: true, description: "IaaS, PaaS or SaaS."}
+          - {name: provider, logicalType: string, required: true}
+          - {name: providerRor, logicalType: string, description: "ROR id of the provider."}
+    quality:
+      - type: custom
+        engine: pytest
+        description: Records are bundled by tools/bundle.py and checked in test/test_bundle.py and test/test_mcp.py.
+        implementation: pytest test/test_bundle.py test/test_mcp.py
+support:
+  - channel: issues
+    tool: ticket
+    url: https://github.com/surf-ori/eosc-services-catalog/issues
+team:
+  name: SURF EOSC Node
+  members:
+    - {username: servicedesk@surf.nl, name: SURF, role: owner}
+slaProperties:
+  - property: frequencyOfUpdate
+    value: on change
+    description: A record changes as soon as its service file is merged and catalogue.json is rebuilt.
+customProperties:
+  - property: spiiInteractionType
+    value: [metadata exchange, API integration, other (MCP)]
+    description: PRISM interaction types (MaLDReTH II).
+  - property: spiiResearchActivities
+    value: [conceptualise, plan]
+    description: Where researchers, or their agents, use these records.
+  - property: spiiResearchObjectType
+    value: service
+    description: Service descriptions; the SPII 2A research object types have no type for services yet.
+  - property: spiiConsumers
+    value: [https://surf-ori.github.io/eosc-services-catalog/]
+    description: The catalogue page; AI agents through MCP.
+  - property: licence
+    value: https://spdx.org/licenses/MIT
+    description: Also for AI use, see license.xml (RSL).
+  - property: access
+    value: open
+    description: Public, read-only, no sign-in.
+  - property: changePolicy
+    value: >-
+      New fields may be added. Removing or renaming a field gives a new major contract version, announced in the
+      repository's pull requests.

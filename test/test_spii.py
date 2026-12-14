@@ -18,7 +18,7 @@ client = TestClient(app)
 REPORT = spii_check.check("https://surf-ori.github.io/eosc-services-catalog/", spii_check.local_fetch())
 VERDICTS = {r["guideline"]: r["verdict"] for r in REPORT["results"]}
 IMPLEMENTED = ["G1.1", "G1.2", "G1.3", "G1.4", "G2.1", "G2.2", "G2.3", "G2.4", "G2.6", "G3.1", "G3.2", "A1",
-               "G1.7 eosc-federation/node"]
+               "G1.7 eosc-federation/node", "G4.1", "G4.2", "G4.3", "G4.5"]
 
 
 @pytest.mark.parametrize("guideline", IMPLEMENTED)
