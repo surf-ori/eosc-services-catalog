@@ -2,13 +2,13 @@
   "subject": "https://surf-ori.github.io/eosc-services-catalog/",
   "guidelines": "https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/",
   "guidelinesVersion": "draft 0.3",
-  "checkedOn": "2026-12-14T10:55:54+00:00",
+  "checkedOn": "2026-12-14T11:40:34+00:00",
   "checker": "tools/spii_check.py",
   "summary": {
-    "valid": 13,
+    "valid": 17,
     "invalid": 0,
-    "not-found": 3,
-    "not-applicable": 5
+    "not-found": 1,
+    "not-applicable": 6
   },
   "results": [
     {
@@ -17,7 +17,7 @@
       "title": "API catalogue",
       "verdict": "valid",
       "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/api-catalog",
-      "observed": "4 interfaces; without service-desc or service-doc: none",
+      "observed": "5 interfaces; without service-desc or service-doc: none",
       "warnings": [
         "served as application/octet-stream; RFC 9727 asks application/linkset+json"
       ]
@@ -64,7 +64,7 @@
       "title": "Machine interfaces in the description",
       "verdict": "valid",
       "url": "https://surf-ori.github.io/eosc-services-catalog/services/eosc-services-catalog.json",
-      "observed": "{\"apiCatalog\": \"https://services.eosc.nl/.well-known/api-catalog\", \"contracts\": [\"https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml\"]}",
+      "observed": "{\"apiCatalog\": \"https://services.eosc.nl/.well-known/api-catalog\", \"mcp\": \"https://services.eosc.nl/mcp\", \"contracts\": [\"https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml\", \"https://surf-ori.github.io/eosc-services-catalog/contracts/catalogue-records.odcs.yaml\"]}",
       "warnings": []
     },
     {
@@ -87,7 +87,7 @@
       "title": "Data contracts listed",
       "verdict": "valid",
       "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/api-catalog",
-      "observed": "1 contract(s)",
+      "observed": "2 contract(s)",
       "warnings": []
     },
     {
@@ -95,8 +95,8 @@
       "level": "critical",
       "title": "Data contract (ODCS)",
       "verdict": "valid",
-      "url": "https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml",
-      "observed": "ODCS v3.2.0; schema errors: none",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml, https://surf-ori.github.io/eosc-services-catalog/contracts/catalogue-records.odcs.yaml",
+      "observed": "2 contract(s); with errors: none",
       "warnings": []
     },
     {
@@ -104,7 +104,7 @@
       "level": "critical",
       "title": "Contract contents",
       "verdict": "valid",
-      "url": "https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml, https://surf-ori.github.io/eosc-services-catalog/contracts/catalogue-records.odcs.yaml",
       "observed": "missing: none",
       "warnings": []
     },
@@ -196,18 +196,45 @@
       "guideline": "G4.2",
       "level": "useful",
       "title": "Agent access pointed to",
-      "verdict": "not-found",
+      "verdict": "valid",
       "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/api-catalog",
-      "observed": "MCP in the API catalogue: 0; no ard.json or agent-card.json",
+      "observed": "Server Card from the API catalogue: True; from ard.json: True; schema errors: none",
+      "warnings": []
+    },
+    {
+      "guideline": "G4.1",
+      "level": "useful",
+      "title": "An MCP server",
+      "verdict": "valid",
+      "url": "https://services.eosc.nl/mcp",
+      "observed": "server/discover: answered, versions ['2026-07-28']; tools: ['find_services', 'get_service']",
+      "warnings": []
+    },
+    {
+      "guideline": "G4.3",
+      "level": "useful",
+      "title": "Contracts behind the tools",
+      "verdict": "valid",
+      "url": "https://services.eosc.nl/mcp",
+      "observed": "tool _meta <prefix>/dataContract: {'find_services': 'https://surf-ori.github.io/eosc-services-catalog/contracts/catalogue-records.odcs.yaml', 'get_service': 'https://surf-ori.github.io/eosc-services-catalog/contracts/catalogue-records.odcs.yaml'}",
+      "warnings": []
+    },
+    {
+      "guideline": "G4.4",
+      "level": "useful",
+      "title": "Access and limits",
+      "verdict": "not-applicable",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/oauth-protected-resource",
+      "observed": "the MCP server answers without sign-in: public and read-only, no OAuth needed",
       "warnings": []
     },
     {
       "guideline": "G4.5",
       "level": "useful",
       "title": "Terms for AI use (RSL)",
-      "verdict": "not-found",
+      "verdict": "valid",
       "url": "https://surf-ori.github.io/eosc-services-catalog/robots.txt",
-      "observed": "License: lines in robots.txt: none",
+      "observed": "https://surf-ori.github.io/eosc-services-catalog/license.xml: RSL with content and license: True; terms: ['all']",
       "warnings": []
     }
   ]

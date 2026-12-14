@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "nl.eosc/services-catalogue",
+  "title": "SURF EOSC Node service catalogue",
+  "description": "Find research services of the Dutch EOSC Node by lifecycle stage, practice or keyword.",
+  "version": "4.0.0",
+  "websiteUrl": "https://surf-ori.github.io/eosc-services-catalog/",
+  "repository": {"url": "https://github.com/surf-ori/eosc-services-catalog", "source": "github"},
+  "remotes": [
+    {"type": "streamable-http", "url": "https://services.eosc.nl/mcp", "supportedProtocolVersions": ["2026-07-28", "2025-11-25"]}
+  ],
+  "_meta": {
+    "nl.eosc/dataContract": "https://surf-ori.github.io/eosc-services-catalog/contracts/catalogue-records.odcs.yaml",
+    "nl.eosc/apiCatalog": "https://services.eosc.nl/.well-known/api-catalog"
+  }
+}

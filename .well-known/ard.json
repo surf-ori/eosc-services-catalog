@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:eosc.nl:mcp:services-catalogue",
+      "displayName": "SURF EOSC Node service catalogue",
+      "type": "application/mcp-server-card+json",
+      "url": "https://services.eosc.nl/mcp/server-card",
+      "description": "Research services of the Dutch EOSC Node, by research lifecycle stage, open science practice or keyword.",
+      "capabilities": ["find_services", "get_service"],
+      "representativeQueries": [
+        "where can I store research data in the Netherlands",
+        "which SURF service helps me archive my dataset",
+        "find a compute service for analysing research data",
+        "what services support open science practices when I publish"
+      ],
+      "tags": ["eosc", "research services", "catalogue", "spii"]
+    }
+  ]
+}

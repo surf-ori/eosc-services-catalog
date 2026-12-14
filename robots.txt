@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+License: https://surf-ori.github.io/eosc-services-catalog/license.xml

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -10,13 +11,14 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
-from api import scrape
+from api import mcp_server, scrape
 from api.eosc_model import PagingServiceBundle, ServiceBundle
 
 ROOT = Path(__file__).resolve().parents[2]
 SERVICES_DIR = ROOT / "services"
 NODE_FILE = ROOT / ".well-known" / "eosc-federation" / "node"
 API_CATALOG_FILE = ROOT / ".well-known" / "api-catalog"
+AGENTS_DIR = ROOT / "agents"
 CATALOGUE_FILE = ROOT / "catalogue.json"
 
 
@@ -28,7 +30,27 @@ def load_bundles(directory: Path = SERVICES_DIR) -> list[ServiceBundle]:
 
 BUNDLES = load_bundles()
 
+
+class MCPEndpoint:
+    """`/mcp`: the MCP server (api/mcp_server.py) of the current app start, see `lifespan`."""
+    app = None
+
+    async def __call__(self, scope, receive, send):
+        await self.app(scope, receive, send)
+
+
+MCP = MCPEndpoint()
+
+
+@asynccontextmanager
+async def lifespan(_):
+    MCP.app = mcp_server.http_app()
+    async with mcp_server.server.session_manager.run():
+        yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="SURF EOSC Node service catalogue",
     version="4.0.0",
     description="The service catalogue of the SURF EOSC Node, harvested by the EOSC EU Node "
@@ -38,6 +60,8 @@ app = FastAPI(
     openapi_url="/api/openapi.json",
 )
 
+
+app.router.add_route("/mcp", MCP, methods=["GET", "POST", "DELETE"], include_in_schema=False)
 
 # A public, read-only API: any page (the catalogue UI on GitHub Pages or eosc.nl, an embed) may read it.
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
@@ -137,6 +161,14 @@ def api_catalog() -> FileResponse:
     """The API catalogue (RFC 9727, SPII 3A G1.1): this host's interfaces, service description and data contract.
     Also at `/api`, the base URL registered in the EEN and the node file, so that address answers too."""
     return FileResponse(API_CATALOG_FILE, media_type='application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"')
+
+
+# Agent access (SPII 3A G4): the MCP server card, the ARD manifest, and the terms for AI use (RSL) with robots.txt.
+for path, file, kind in [("/mcp/server-card", AGENTS_DIR / "server-card.json", "application/mcp-server-card+json"),
+                         ("/.well-known/ard.json", ROOT / ".well-known" / "ard.json", "application/json"),
+                         ("/license.xml", ROOT / "license.xml", "application/rsl+xml"),
+                         ("/robots.txt", ROOT / "robots.txt", "text/plain")]:
+    app.add_api_route(path, lambda file=file, kind=kind: FileResponse(file, media_type=kind), include_in_schema=False)
 
 
 @app.get("/healthz", include_in_schema=False)

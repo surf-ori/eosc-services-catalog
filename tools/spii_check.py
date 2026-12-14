@@ -1,6 +1,6 @@
 """Check an infrastructure against the SPII interoperability guidelines from its address alone.
 
-Follows section 9 of the SPII 3A guidelines (draft 0.3): start from an address, fetch the API catalogue and
+Follows section 9 of the SPII 3A guidelines (draft 0.3), including G4 (agent access): start from an address, fetch the API catalogue and
 what it links, and report per guideline: `valid` (found and valid), `invalid` (found but not valid),
 `not-found` or `not-applicable`, with what was fetched and observed. The report is JSON, keyed by guideline
 id, so the Interoperability Assessment Tool (SPII 3B) can read it or take the checks over.
@@ -27,6 +27,9 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 GUIDELINES = "https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/"
 ODCS_SCHEMA = ROOT / "specs" / "odcs" / "odcs-json-schema-v3.2.0.json"
+CARD_SCHEMA = ROOT / "specs" / "mcp" / "server-card.schema.json"
+CARD_TYPE = "application/mcp-server-card+json"
+MCP_VERSION = "2026-07-28"
 STAGES = {"conceptualise", "plan", "fund", "collect", "process", "analyse", "store", "publish",
           "preserve", "share", "access", "transform", "assessment"}  # SPII 2A: MaLDReTH M01-M12 and S13
 EEN_REQUIRED = ["id", "name", "webpage", "description", "scientificDomains", "categories", "targetUsers",
@@ -56,9 +59,12 @@ class Response:
         return json.loads(self.text)
 
 
-def http_fetch(url: str) -> Response:
+def http_fetch(url: str, body: dict | None = None, headers: dict | None = None) -> Response:
+    """GET, or POST of a JSON body (for the MCP probe of G4.1)."""
+    data = json.dumps(body).encode() if body is not None else None
+    h = {"User-Agent": "spii-check", **({"Content-Type": "application/json"} if data else {}), **(headers or {})}
     try:
-        with urlopen(Request(url, headers={"User-Agent": "spii-check"}), timeout=10) as r:
+        with urlopen(Request(url, data=data, headers=h), timeout=10) as r:
             return Response(url, r.status, r.headers.get("content-type", ""), r.read().decode("utf-8", "replace"))
     except HTTPError as e:
         return Response(url, e.code, e.headers.get("content-type", ""))
@@ -74,8 +80,9 @@ def local_fetch(site: str = "https://surf-ori.github.io/eosc-services-catalog/")
     from fastapi.testclient import TestClient
     from api.app.main import app
     client = TestClient(app)
+    client.__enter__()  # runs the app's lifespan, which starts the MCP server
 
-    def fetch(url: str) -> Response:
+    def fetch(url: str, body: dict | None = None, headers: dict | None = None) -> Response:
         if url.startswith(site):
             path = ROOT / (url[len(site):].split("#")[0] or "index.html")
             if not path.is_file():
@@ -83,7 +90,7 @@ def local_fetch(site: str = "https://surf-ori.github.io/eosc-services-catalog/")
             return Response(url, 200, mimetypes.guess_type(path.name)[0] or "application/octet-stream", path.read_text(encoding="utf-8"))
         m = re.match(r"https://(services\.eosc\.nl|eosc\.nl)(/.*)", url)
         if m and (m[1] == "services.eosc.nl" or m[2].startswith("/.well-known/eosc-federation/")):
-            r = client.get(m[2], follow_redirects=False)
+            r = client.post(m[2], json=body, headers=headers) if body is not None else client.get(m[2], follow_redirects=False)
             return Response(url, r.status_code, r.headers.get("content-type", ""), r.text)
         return Response(url, 0, text="not fetched in local mode")
     return fetch
@@ -186,31 +193,40 @@ def check(address: str, fetch=http_fetch) -> dict:
                       address, f"found: {found}", [f"no {r}" for r in wanted if r not in found]))
 
     # G1.4, G3.1, G3.2 data contracts
-    contract_urls = [l["href"] for l in links("describedby") if "open-data-contract-standard" in l.get("profile", "") or ".odcs." in l["href"]]
+    contract_urls = list(dict.fromkeys(l["href"] for l in links("describedby")
+                                       if "open-data-contract-standard" in l.get("profile", "") or ".odcs." in l["href"]))
     out.append(result("G1.4", "important", "Data contracts listed", "valid" if contract_urls else "not-found", cat_url, f"{len(contract_urls)} contract(s)"))
+    parsed, gaps = {}, {}
     for url in contract_urls:
         r = fetch(url)
         try:
             import yaml
             contract = yaml.safe_load(r.text) if r.status == 200 else None
-        except Exception as e:  # noqa: BLE001 - any parse failure is the verdict
-            contract, r.text = None, str(e)
+        except Exception:  # noqa: BLE001 - any parse failure is the verdict
+            contract = None
         if contract is None:
-            out.append(result("G3.1", "critical", "Data contract (ODCS)", "invalid" if r.status == 200 else "not-found", url, f"HTTP {r.status}"))
+            parsed[url] = [f"HTTP {r.status}" if r.status != 200 else "does not parse as YAML"]
             continue
         try:
             import jsonschema
             schema = json.loads(ODCS_SCHEMA.read_text(encoding="utf-8"))
-            errors = [f"{e.json_path}: {e.message}" for e in jsonschema.validators.validator_for(schema)(schema).iter_errors(contract)]
+            parsed[url] = [f"{e.json_path}: {e.message}" for e in jsonschema.validators.validator_for(schema)(schema).iter_errors(contract)]
         except ImportError:
-            errors = [] if {"apiVersion", "kind", "id", "version"} <= set(contract) else ["apiVersion, kind, id or version missing"]
-        out.append(result("G3.1", "critical", "Data contract (ODCS)", "invalid" if errors else "valid", url,
-                          f"ODCS {contract.get('apiVersion')}; schema errors: {errors[:3] or 'none'}"))
-        gaps = [k for k, ok in CONTRACT_FIELDS.items() if not ok(contract)]
-        out.append(result("G3.2", "critical", "Contract contents", "invalid" if gaps else "valid", url, f"missing: {gaps or 'none'}"))
+            parsed[url] = [] if {"apiVersion", "kind", "id", "version"} <= set(contract) else ["apiVersion, kind, id or version missing"]
+        gaps[url] = [k for k, ok in CONTRACT_FIELDS.items() if not ok(contract)]
+    if contract_urls:
+        bad = {u: e[:2] for u, e in parsed.items() if e}
+        out.append(result("G3.1", "critical", "Data contract (ODCS)", "invalid" if bad else "valid", ", ".join(contract_urls),
+                          f"{len(contract_urls)} contract(s); with errors: {bad or 'none'}"))
+        missing = {u: g for u, g in gaps.items() if g}
+        out.append(result("G3.2", "critical", "Contract contents", "invalid" if missing or len(gaps) < len(contract_urls) else "valid",
+                          ", ".join(contract_urls), f"missing: {missing or 'none'}"))
+    else:
+        out.append(result("G3.1", "critical", "Data contract (ODCS)", "not-found", cat_url))
+        out.append(result("G3.2", "critical", "Contract contents", "not-found", cat_url))
 
     # A1 and G2.6: the interfaces answer, OpenAPI and DCAT
-    descs = sorted({l["href"] for l in links("service-desc")})
+    descs = sorted({l["href"] for l in links("service-desc") if l.get("type") != CARD_TYPE})
     ok = []
     for url in descs:
         r = fetch(url)
@@ -260,17 +276,91 @@ def check(address: str, fetch=http_fetch) -> dict:
                               f"{len(caps)} capabilities (EOSC Beyond D8.2 fields: {'all' if not bad else 'missing in ' + str(len(bad))})", answers))
         except ValueError as e:
             out.append(result("G1.7 eosc-federation/node", "useful", "EOSC Node discovery file", "invalid", url, str(e)))
-    mcp = [l for l in links("service-desc") + links("describedby") if "mcp" in (l.get("type", "") + l["href"]).lower()]
-    ard = [u for u in (urljoin(address, ".well-known/" + n) for n in ("ard.json", "agent-card.json")) if fetch(u).status == 200]
-    out.append(result("G4.2", "useful", "Agent access pointed to", "valid" if mcp or ard else "not-found", cat_url, f"MCP in the API catalogue: {len(mcp)}; {ard or 'no ard.json or agent-card.json'}"))
-    robots = fetch(urljoin(address, "robots.txt"))
-    rsl = re.findall(r"(?im)^license:\s*(\S+)", robots.text if robots.status == 200 else "")
-    out.append(result("G4.5", "useful", "Terms for AI use (RSL)", "valid" if rsl else "not-found", robots.url, f"License: lines in robots.txt: {rsl or 'none'}"))
+    out.extend(check_agents(address, fetch, links, signposts, cat_url))
 
     verdicts = [r["verdict"] for r in out]
     return {"subject": address, "guidelines": GUIDELINES, "guidelinesVersion": "draft 0.3",
             "checkedOn": datetime.now(timezone.utc).isoformat(timespec="seconds"), "checker": "tools/spii_check.py",
             "summary": {v: verdicts.count(v) for v in ("valid", "invalid", "not-found", "not-applicable")}, "results": out}
+
+
+def mcp_call(fetch, url: str, method: str, params: dict | None = None) -> dict | None:
+    """One stateless JSON-RPC call (MCP 2026-07-28, Streamable HTTP); None when there is no JSON-RPC result."""
+    meta = {"io.modelcontextprotocol/protocolVersion": MCP_VERSION, "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {"name": "spii-check", "version": "1"}}
+    r = fetch(url, {"jsonrpc": "2.0", "id": 1, "method": method, "params": {**(params or {}), "_meta": meta}},
+              {"Accept": "application/json, text/event-stream", "MCP-Protocol-Version": MCP_VERSION, "Mcp-Method": method})
+    try:
+        return r.json().get("result") if r.status == 200 else None
+    except ValueError:
+        return None
+
+
+def check_agents(address, fetch, links, signposts, cat_url) -> list[dict]:
+    """G4: the MCP server, how it is pointed to, its contracts, access, and the terms for AI use."""
+    out = []
+    ard_url = (signposts.get("ard") or [urljoin(address, ".well-known/ard.json")])[0]
+    ard = fetch(ard_url)
+    try:
+        entries = ard.json().get("entries", []) if ard.status == 200 else []
+    except ValueError:
+        entries = []
+    card_urls = [l["href"] for l in links("service-desc") if l.get("type") == CARD_TYPE]
+    from_ard = [e["url"] for e in entries if e.get("type") == CARD_TYPE and e.get("url")]
+    card, card_errors = None, ["no MCP Server Card"]
+    for url in dict.fromkeys(card_urls + from_ard):
+        try:
+            card = fetch(url).json()
+        except ValueError:
+            continue
+        try:
+            import jsonschema
+            defs = json.loads(CARD_SCHEMA.read_text(encoding="utf-8"))
+            schema = {"$schema": defs["$schema"], "$ref": "#/$defs/ServerCard", "$defs": defs["$defs"]}
+            card_errors = [e.message for e in jsonschema.Draft202012Validator(schema).iter_errors(card)]
+        except ImportError:
+            card_errors = [f"{k} missing" for k in ("name", "version", "description") if not card.get(k)]
+        break
+    remotes = [r["url"] for r in (card or {}).get("remotes", []) if r.get("type") == "streamable-http"]
+    out.append(result("G4.2", "useful", "Agent access pointed to",
+                      "valid" if card_urls and card and not card_errors else "invalid" if card else "not-found", cat_url,
+                      f"Server Card from the API catalogue: {bool(card_urls)}; from ard.json: {bool(from_ard)}; schema errors: {card_errors[:2] or 'none'}",
+                      [] if from_ard else ["no ARD entry (/.well-known/ard.json or rel=ard)"]))
+
+    endpoint = (remotes or [""])[0]
+    found = mcp_call(fetch, endpoint, "server/discover") if endpoint else None
+    tools = (mcp_call(fetch, endpoint, "tools/list") or {}).get("tools", []) if found else []
+    out.append(result("G4.1", "useful", "An MCP server", "valid" if found and tools else "invalid" if endpoint else "not-found", endpoint,
+                      f"server/discover: {'answered, versions ' + str(found.get('supportedVersions')) if found else 'no answer'}; tools: {[t['name'] for t in tools]}"))
+
+    contracts = {t["name"]: next((v for k, v in (t.get("_meta") or {}).items() if k.endswith("/dataContract")), None) for t in tools}
+    out.append(result("G4.3", "useful", "Contracts behind the tools",
+                      "not-found" if not tools else "valid" if all(contracts.values()) else "invalid", endpoint,
+                      f"tool _meta <prefix>/dataContract: {contracts or 'no tools'}"))
+
+    prm = fetch(urljoin(address, ".well-known/oauth-protected-resource"))
+    out.append(result("G4.4", "useful", "Access and limits",
+                      "valid" if prm.status == 200 else "not-applicable" if found else "not-found", prm.url,
+                      "protected resource metadata found" if prm.status == 200 else
+                      "the MCP server answers without sign-in: public and read-only, no OAuth needed" if found else f"HTTP {prm.status}"))
+
+    robots = fetch(urljoin(address, "robots.txt"))
+    rsl_urls = re.findall(r"(?im)^license:\s*(\S+)", robots.text if robots.status == 200 else "")
+    rsl_urls += [u for u in signposts.get("license", []) if u.endswith(".xml")]
+    verdict, observed = "not-found", "no License: line in robots.txt and no RSL license link"
+    for url in dict.fromkeys(rsl_urls):
+        r = fetch(url)
+        try:
+            import xml.etree.ElementTree as ET
+            root = ET.fromstring(r.text) if r.status == 200 else None
+            ok = root is not None and root.tag == "{https://rslstandard.org/rsl}rsl" and root.find("{*}content/{*}license") is not None
+        except ET.ParseError:
+            ok = False
+        terms = [e.text for e in root.iter() if e.tag.endswith(("permits", "prohibits"))] if ok else []
+        verdict, observed = ("valid" if ok else "invalid"), f"{url}: RSL with content and license: {ok}; terms: {terms}"
+        break
+    out.append(result("G4.5", "useful", "Terms for AI use (RSL)", verdict, robots.url, observed))
+    return out
 
 
 def main(args):

@@ -52,11 +52,18 @@
     "serviceModel": "SaaS",
     "provider": "SURF",
     "providerRor": "https://ror.org/009vhk114",
-    "landscape": ["conceptualise", "plan"],
+    "landscape": [
+      "conceptualise",
+      "plan"
+    ],
     "perspective": "researcher-facing",
     "interfaces": {
       "apiCatalog": "https://services.eosc.nl/.well-known/api-catalog",
-      "contracts": ["https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml"]
+      "mcp": "https://services.eosc.nl/mcp",
+      "contracts": [
+        "https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml",
+        "https://surf-ori.github.io/eosc-services-catalog/contracts/catalogue-records.odcs.yaml"
+      ]
     }
   }
 }
