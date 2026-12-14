@@ -41,7 +41,7 @@ Werkwijze: klein en schoon (zie [Ponytail](https://github.com/DietrichGebert/pon
 
 ### 6 · Koppeling met SPII 1B en 3B
 - Per dienst een knop naar de principles alignment (1B, `?report=`) en de interoperability check (3B).
-- De catalogus zelf volgt de SPII 3A-richtlijnen als voorbeeldimplementatie, met `tools/spii_check.py` als herbruikbare check voor 3B (zie `docs/spii-interoperability.md`).
+- De catalogus zelf volgt de SPII 3A-richtlijnen als voorbeeldimplementatie, met de checks van 3B (`spii_check`, sinds 14 december 2026 in die repository; `tools/spii_report.py` maakt het eigen rapport) (zie `docs/spii-interoperability.md`).
 
 ### 7 · Legacy opruimen
 - De scraper en het CKAN-profiel naar V7.2 brengen, of ze weghalen als ze niet meer nodig zijn.
