@@ -1,0 +1,214 @@
+{
+  "subject": "https://surf-ori.github.io/eosc-services-catalog/",
+  "guidelines": "https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/",
+  "guidelinesVersion": "draft 0.3",
+  "checkedOn": "2026-12-14T10:55:54+00:00",
+  "checker": "tools/spii_check.py",
+  "summary": {
+    "valid": 13,
+    "invalid": 0,
+    "not-found": 3,
+    "not-applicable": 5
+  },
+  "results": [
+    {
+      "guideline": "G1.1",
+      "level": "critical",
+      "title": "API catalogue",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/api-catalog",
+      "observed": "4 interfaces; without service-desc or service-doc: none",
+      "warnings": [
+        "served as application/octet-stream; RFC 9727 asks application/linkset+json"
+      ]
+    },
+    {
+      "guideline": "G1.2",
+      "level": "critical",
+      "title": "Service description linked",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/services/eosc-services-catalog.json",
+      "observed": "from the API catalogue: True; from the home page: True; HTTP 200",
+      "warnings": []
+    },
+    {
+      "guideline": "G2.1",
+      "level": "critical",
+      "title": "EOSC service profile",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/services/eosc-services-catalog.json",
+      "observed": "required fields missing: none; validates against the EEN model v2.0.0",
+      "warnings": []
+    },
+    {
+      "guideline": "G2.2",
+      "level": "critical",
+      "title": "Service classification",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/services/eosc-services-catalog.json",
+      "observed": "service_classification-publishing_discovery",
+      "warnings": []
+    },
+    {
+      "guideline": "G2.3",
+      "level": "important",
+      "title": "Place on the landscape",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/services/eosc-services-catalog.json",
+      "observed": "stages: ['conceptualise', 'plan']; research object types: not given",
+      "warnings": []
+    },
+    {
+      "guideline": "G2.4",
+      "level": "important",
+      "title": "Machine interfaces in the description",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/services/eosc-services-catalog.json",
+      "observed": "{\"apiCatalog\": \"https://services.eosc.nl/.well-known/api-catalog\", \"contracts\": [\"https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml\"]}",
+      "warnings": []
+    },
+    {
+      "guideline": "G1.3",
+      "level": "important",
+      "title": "Signposting",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/",
+      "observed": "found: ['describedby', 'license']",
+      "warnings": [
+        "no cite-as",
+        "no item",
+        "no type",
+        "no author"
+      ]
+    },
+    {
+      "guideline": "G1.4",
+      "level": "important",
+      "title": "Data contracts listed",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/api-catalog",
+      "observed": "1 contract(s)",
+      "warnings": []
+    },
+    {
+      "guideline": "G3.1",
+      "level": "critical",
+      "title": "Data contract (ODCS)",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml",
+      "observed": "ODCS v3.2.0; schema errors: none",
+      "warnings": []
+    },
+    {
+      "guideline": "G3.2",
+      "level": "critical",
+      "title": "Contract contents",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/contracts/een-service-bundles.odcs.yaml",
+      "observed": "missing: none",
+      "warnings": []
+    },
+    {
+      "guideline": "A1",
+      "level": "critical",
+      "title": "Metadata retrievable through a documented API",
+      "verdict": "valid",
+      "url": "https://services.eosc.nl/api/openapi.json",
+      "observed": "OpenAPI documents that parse: 1 of 1",
+      "warnings": []
+    },
+    {
+      "guideline": "G2.6",
+      "level": "important",
+      "title": "DCAT for services, CodeMeta for software",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/api-catalog",
+      "observed": "https://services.eosc.nl/api/dcat: dcat:Catalog with a dcat:DataService, endpoint URL and description: True; CodeMeta: https://surf-ori.github.io/eosc-services-catalog/codemeta.json",
+      "warnings": []
+    },
+    {
+      "guideline": "G1.5",
+      "level": "important",
+      "title": "An inbox for notifications",
+      "verdict": "not-found",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/",
+      "observed": "ldp:inbox: none",
+      "warnings": []
+    },
+    {
+      "guideline": "G1.7 resourcesync",
+      "level": "useful",
+      "title": "ResourceSync",
+      "verdict": "not-applicable",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/resourcesync",
+      "observed": "HTTP 404 (a 404 means the function is not offered)",
+      "warnings": []
+    },
+    {
+      "guideline": "G1.7 void",
+      "level": "useful",
+      "title": "VoID",
+      "verdict": "not-applicable",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/void",
+      "observed": "HTTP 404 (a 404 means the function is not offered)",
+      "warnings": []
+    },
+    {
+      "guideline": "G1.7 openid-configuration",
+      "level": "useful",
+      "title": "OpenID Connect discovery",
+      "verdict": "not-applicable",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/openid-configuration",
+      "observed": "HTTP 404 (a 404 means the function is not offered)",
+      "warnings": []
+    },
+    {
+      "guideline": "G1.7 oauth-protected-resource",
+      "level": "useful",
+      "title": "OAuth protected resource metadata",
+      "verdict": "not-applicable",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/oauth-protected-resource",
+      "observed": "HTTP 404 (a 404 means the function is not offered)",
+      "warnings": []
+    },
+    {
+      "guideline": "G1.7 security.txt",
+      "level": "useful",
+      "title": "security.txt",
+      "verdict": "not-applicable",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/security.txt",
+      "observed": "HTTP 404 (a 404 means the function is not offered)",
+      "warnings": []
+    },
+    {
+      "guideline": "G1.7 eosc-federation/node",
+      "level": "useful",
+      "title": "EOSC Node discovery file",
+      "verdict": "valid",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/eosc-federation/node",
+      "observed": "2 capabilities (EOSC Beyond D8.2 fields: all)",
+      "warnings": [
+        "https://services.eosc.nl/api: HTTP 200",
+        "https://services.eosc.nl/api/dcat: HTTP 200"
+      ]
+    },
+    {
+      "guideline": "G4.2",
+      "level": "useful",
+      "title": "Agent access pointed to",
+      "verdict": "not-found",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/.well-known/api-catalog",
+      "observed": "MCP in the API catalogue: 0; no ard.json or agent-card.json",
+      "warnings": []
+    },
+    {
+      "guideline": "G4.5",
+      "level": "useful",
+      "title": "Terms for AI use (RSL)",
+      "verdict": "not-found",
+      "url": "https://surf-ori.github.io/eosc-services-catalog/robots.txt",
+      "observed": "License: lines in robots.txt: none",
+      "warnings": []
+    }
+  ]
+}

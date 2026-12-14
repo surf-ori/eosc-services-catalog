@@ -1,0 +1,15 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "SURF EOSC Node service catalogue",
+  "description": "Service catalogue of the SURF EOSC Node: one JSON file per service, an API that the EOSC EU Node harvests (EEN Guidelines V7.2), and a catalogue page for researchers. Also a worked example of the SPII interoperability guidelines (3A).",
+  "codeRepository": "https://github.com/surf-ori/eosc-services-catalog",
+  "url": "https://surf-ori.github.io/eosc-services-catalog/",
+  "license": "https://spdx.org/licenses/MIT",
+  "version": "4.0.0",
+  "programmingLanguage": ["Python", "JavaScript", "HTML"],
+  "softwareRequirements": ["fastapi", "uvicorn"],
+  "author": [{"@type": "Person", "givenName": "Maurice", "familyName": "Vanderfeesten", "@id": "https://orcid.org/0000-0001-6397-4759"}],
+  "maintainer": {"@type": "Organization", "name": "SURF", "@id": "https://ror.org/009vhk114"},
+  "keywords": ["EOSC", "service catalogue", "SPII", "interoperability"]
+}

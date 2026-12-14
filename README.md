@@ -25,7 +25,7 @@ Each service is a file in [`services/`](services/), named after the last part of
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r api/requirements.txt pytest httpx
+pip install -r api/requirements.txt pytest httpx pyyaml jsonschema
 uvicorn api.app.main:app --reload    # http://127.0.0.1:8000/api/services
 pytest
 ```
@@ -57,12 +57,16 @@ Fields of the EEN service record carry the EOSC infinity symbol (`assets/eosc-ma
 
 `assets/screenshots/` holds screenshots used as a card picture when a service's page has no good sharing picture (taken at 1280 × 720 with Playwright); `catalogue.image` points to them on GitHub Pages.
 
+## SPII interoperability guidelines
+
+The catalogue is also a worked example of the [SPII interoperability guidelines](https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/) (3A, draft 0.3): an API catalogue at [`.well-known/api-catalog`](.well-known/api-catalog) (RFC 9727, also served by the API at `/.well-known/api-catalog` and `/api`), its own service description [`services/eosc-services-catalog.json`](services/eosc-services-catalog.json) (not in the EOSC Exchange, so not sent to the EEN), a data contract for the exchange with the EEN in [`contracts/`](contracts/) (ODCS v3.2.0), [`codemeta.json`](codemeta.json), and Signposting links in `index.html`. [`tools/spii_check.py`](tools/spii_check.py) checks any address against the guidelines and writes a JSON report per guideline id, for reuse by the SPII 3B assessment tool; [`docs/spii-report.json`](docs/spii-report.json) is this catalogue's report (`python tools/spii_check.py --local > docs/spii-report.json`). Where the catalogue sits on the SPII landscape, what is done and what is not: [`docs/spii-interoperability.md`](docs/spii-interoperability.md).
+
 ## Other folders
 
 - `vocabularies/`: the EEN controlled vocabularies (SERVICE_CLASSIFICATION, SCIENTIFIC_DOMAIN, TARGET_USER, ACCESS_MODE, TRL, ORDER_TYPE) as linked from EEN Guidelines V7.2, copied on 10 December 2026 from [EOSC-Lot-1/een-resource-catalogue-docs](https://github.com/EOSC-Lot-1/een-resource-catalogue-docs/tree/eosc/vocabularies) (ORDER_TYPE from [madgeek-arc/resource-catalogue-docs](https://github.com/madgeek-arc/resource-catalogue-docs/tree/master/vocabularies)). The form takes its labels and the (i) explanations from them.
 
 - `scraper/`, `api/data/v3/surf-services-all-v3.json`, `ckanext-scheming/`: the earlier v3 scraper, its output and the CKAN profile. Not yet updated to V7.2 (card 7 of the plan).
-- `specs/`: earlier versions of the EEN specification and its vocabularies.
+- `specs/`: earlier versions of the EEN specification and its vocabularies; `specs/odcs/` the JSON schema of the Open Data Contract Standard v3.2.0 (Apache 2.0, bitol-io).
 - `logo/`: the SURF EOSC Node logo.
 
 ## Licence

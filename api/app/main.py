@@ -16,6 +16,7 @@ from api.eosc_model import PagingServiceBundle, ServiceBundle
 ROOT = Path(__file__).resolve().parents[2]
 SERVICES_DIR = ROOT / "services"
 NODE_FILE = ROOT / ".well-known" / "eosc-federation" / "node"
+API_CATALOG_FILE = ROOT / ".well-known" / "api-catalog"
 CATALOGUE_FILE = ROOT / "catalogue.json"
 
 
@@ -89,7 +90,8 @@ DCAT_CONTEXT = {
                                          "trl": "trl/", "order": "order-type/"}.items()},
     **{k: {"@type": "@id"} for k in ["dcat:landingPage", "dcat:theme", "dcterms:type", "dcterms:audience",
                                      "dcterms:language", "eosc:technologyReadinessLevel", "eosc:orderType",
-                                     "foaf:homepage", "dcat:endpointURL", "dcterms:conformsTo"]},
+                                     "foaf:homepage", "dcat:endpointURL", "dcat:endpointDescription",
+                                     "dcterms:conformsTo"]},
 }
 
 
@@ -117,6 +119,7 @@ def get_dcat(request: Request) -> JSONResponse:
         "dcterms:title": "SURF EOSC Node service catalogue", "foaf:homepage": "https://eosc.nl",
         "dcat:service": {"@type": "dcat:DataService", "dcterms:title": "SURF EOSC Node service catalogue API",
                          "dcat:endpointURL": f"{base}api/services",
+                         "dcat:endpointDescription": f"{base}api/openapi.json",
                          "dcterms:conformsTo": "https://doi.org/10.5281/zenodo.17513487"},
         "dcat:resource": resources,
     }, media_type="application/ld+json")
@@ -126,6 +129,14 @@ def get_dcat(request: Request) -> JSONResponse:
 def node() -> FileResponse:
     """The EOSC Node Endpoint (EOSC Beyond D8.2, section 2.2.2), the same file GitHub Pages serves."""
     return FileResponse(NODE_FILE, media_type="application/json")
+
+
+@app.get("/.well-known/api-catalog", include_in_schema=False)
+@app.get("/api", include_in_schema=False)
+def api_catalog() -> FileResponse:
+    """The API catalogue (RFC 9727, SPII 3A G1.1): this host's interfaces, service description and data contract.
+    Also at `/api`, the base URL registered in the EEN and the node file, so that address answers too."""
+    return FileResponse(API_CATALOG_FILE, media_type='application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"')
 
 
 @app.get("/healthz", include_in_schema=False)

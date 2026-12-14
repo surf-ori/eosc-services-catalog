@@ -1,0 +1,110 @@
+# Data contract (SPII 3A guideline G3) for the one exchange this catalogue offers: its service bundles,
+# harvested by the EOSC EU Node. Open Data Contract Standard v3.2.0. A promise: the API keeps this shape
+# (EEN Guidelines V7.2, Appendix A and B) and changes only with a new contract version.
+apiVersion: v3.2.0
+kind: DataContract
+id: surf-node:contract:een-service-bundles
+name: SURF EOSC Node service bundles for the EOSC EU Node
+version: 1.0.0
+status: active
+domain: research-services
+description:
+  purpose: >-
+    Share the services of the SURF EOSC Node that are in the EOSC Exchange with the EOSC Federation.
+    The EOSC EU Node harvests them as EOSC service bundles.
+  usage: >-
+    GET /services with keyword, from, quantity, order and sort (EEN Guidelines V7.2, Appendix A).
+    The answer is {total, from, to, results}; each result is a service bundle (Appendix B).
+  limitations: >-
+    Only services with catalogue.eoscExchange true. The catalogue's own fields (stages, practices,
+    service model) are not in this exchange; GET /catalogue has them, outside this contract.
+  authoritativeDefinitions:
+    - type: businessDefinition
+      url: https://doi.org/10.5281/zenodo.23494460
+      description: EEN Guidelines V7.2, Registration of EOSC Service Catalogues in the EOSC EU Node
+    - type: implementation
+      url: https://github.com/EOSC-Lot-1/eosc-service-catalogues-specs/tree/v2.0.0
+      description: EEN service catalogue specification v2.0.0 (pydantic model, vendored as api/eosc_model.py)
+servers:
+  - server: production
+    type: api
+    environment: prod
+    location: https://services.eosc.nl/api/services
+    description: OpenAPI description at https://services.eosc.nl/api/openapi.json
+schema:
+  - name: service_bundle
+    logicalType: object
+    physicalType: json
+    description: One EOSC service bundle (EEN Guidelines V7.2, Appendix B).
+    properties:
+      - name: id
+        logicalType: string
+        required: true
+        unique: true
+        primaryKey: true
+        description: The bundle id, surf-node:servicebundle:<slug>, equal to service.id.
+        examples: ["surf-node:servicebundle:research-drive"]
+      - name: service
+        logicalType: object
+        required: true
+        description: The service record. Required fields as the EEN model, among them the ones below.
+        properties:
+          - {name: id, logicalType: string, required: true}
+          - {name: name, logicalType: string, required: true}
+          - {name: webpage, logicalType: string, required: true, description: "Landing page (http(s))."}
+          - {name: description, logicalType: string, required: true}
+          - {name: scientificDomains, logicalType: array, required: true, description: "EEN vocabulary SCIENTIFIC_DOMAIN."}
+          - {name: categories, logicalType: array, required: true, description: "EEN vocabulary SERVICE_CLASSIFICATION; the SPII 2A taxonomy crosswalks it to the MaLDReTH stages."}
+          - {name: targetUsers, logicalType: array, required: true, description: "EEN vocabulary TARGET_USER."}
+          - {name: languageAvailabilities, logicalType: array, required: true, description: "ISO 639-1 codes."}
+          - {name: trl, logicalType: string, required: true, description: "EEN vocabulary TRL."}
+          - {name: orderType, logicalType: string, required: true, description: "EEN vocabulary ORDER_TYPE."}
+    quality:
+      - type: custom
+        engine: pytest
+        description: Every bundle validates against the EEN pydantic model when the API starts, and in test/test_api.py.
+        implementation: pytest test/test_api.py
+support:
+  - channel: issues
+    tool: ticket
+    url: https://github.com/surf-ori/eosc-services-catalog/issues
+  - channel: servicedesk
+    tool: email
+    url: mailto:servicedesk@surf.nl
+team:
+  name: SURF EOSC Node
+  members:
+    - {username: servicedesk@surf.nl, name: SURF, role: owner}
+slaProperties:
+  - property: frequencyOfUpdate
+    value: on change
+    description: A service appears in the API as soon as its file is merged.
+  - property: retention
+    value: current
+    description: The API gives the current version of each service only.
+customProperties:
+  - property: spiiInteractionType
+    value: metadata exchange
+    description: PRISM interaction type (MaLDReTH II).
+  - property: spiiResearchActivities
+    value: [conceptualise, plan]
+    description: >-
+      Stages of the SPII 2A taxonomy where researchers use what this exchange carries: they find services
+      while they conceptualise and plan their research.
+  - property: spiiResearchObjectType
+    value: service
+    description: >-
+      Service descriptions. The SPII 2A research object types (GORC) have no type for services yet.
+  - property: spiiConsumers
+    value: [https://open-science-cloud.ec.europa.eu/]
+    description: The tool at the other end (SPII 3A G1.4), the EOSC EU Node.
+  - property: licence
+    value: https://spdx.org/licenses/MIT
+    description: Licence of the catalogue and its records (LICENSE in the repository).
+  - property: access
+    value: open
+    description: Public, read-only, no sign-in (COAR access right open; SPII 3A section 7 does not apply).
+  - property: changePolicy
+    value: >-
+      A change to the response shape follows a new EEN guideline version and gets a new contract version
+      (semantic versioning); the old version stays until the EOSC EU Node harvests the new one.
