@@ -31,7 +31,7 @@ def test_issue_becomes_a_bundle_with_ids_from_the_name():
     assert b["catalogue"]["practices"] == ["p103"]
 
 
-@pytest.mark.parametrize("catalogue", [{"serviceModel": "XaaS"}, {"practices": ["sharing"]}, {"launchUrl": "javascript:x"}, {"checkAddress": "ftp://x"}, {"image": "data:image/png,x"}, {"filledInOn": "10 Dec"}, {"providerRor": "SURF"}])
+@pytest.mark.parametrize("catalogue", [{"serviceModel": "XaaS"}, {"practices": ["sharing"]}, {"launchUrl": "javascript:x"}, {"launchUrl": "JavaScript:alert(1)"}, {"checkAddress": "ftp://x"}, {"image": "data:image/png,x"}, {"filledInOn": "10 Dec"}, {"providerRor": "SURF"}])
 def test_bad_catalogue_block_is_refused(catalogue):
     with pytest.raises(ValueError):
         add_service.check(example(**catalogue))
@@ -56,3 +56,13 @@ def test_edit_of_an_existing_service_updates_its_file(monkeypatch, tmp_path, cap
     assert "slug=research-drive" in out and "action=Update" in out
     saved = json.loads((tmp_path / "services" / "research-drive.json").read_text())
     assert saved["service"]["name"] == "My Lab Tool!" and saved["id"] == "surf-node:servicebundle:research-drive"
+
+
+@pytest.mark.parametrize("service", [{"webpage": "javascript:alert(1)"}, {"userManual": "data:text/html,<script>alert(1)</script>"},
+                                     {"logo": "javascript:x"}, {"termsOfUse": " javascript:x"}, {"helpdeskEmail": "x@y.z?subject=<script>"},
+                                     {"helpdeskEmail": "not an address"}])
+def test_links_and_addresses_in_the_service_are_checked(service):
+    b = example()
+    b["service"].update(service)
+    with pytest.raises(ValueError):
+        add_service.check(b)
