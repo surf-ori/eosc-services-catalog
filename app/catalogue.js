@@ -62,6 +62,26 @@
     })).sort(function (a, b) { return a.service.name.localeCompare(b.service.name); });
   }
   var slug = function (b) { return b.id.split(":").pop(); };
+  var isAdd = function () { return location.hash === "#add" || location.hash === "#add-map"; };
+
+  // ---------- the SPII assessment journey (spii-journey.js, in a jacket that loads it: SPII 2B) ----------
+  // One service through Describe, Map (here), Principles (1B) and Interoperability (3B). Without the script, nothing of it shows.
+  var J = window.SPIIJourney || null;
+  function addressFor(b) { // as SPII 3B checks it: catalogue.checkAddress, else the origin of launchUrl, else the web page
+    var c = b.catalogue || {};
+    if (url(c.checkAddress)) return c.checkAddress;
+    if (url(c.launchUrl)) { try { return new URL(c.launchUrl).origin + "/"; } catch (e) {} }
+    return url(b.service.webpage);
+  }
+  function journey(b) {
+    if (!J || !b || !b.id) return null;
+    var st = J.start({ id: b.id, name: b.service.name, description: b.service.description, webpage: b.service.webpage, address: addressFor(b), landscape: (b.catalogue || {}).landscape || [] });
+    if (st) {
+      J.mark("describe", !!(b.service.name && b.service.description && url(b.service.webpage)));
+      J.mark("map", !!((b.catalogue || {}).landscape || []).length);
+    }
+    return st;
+  }
   var stageLabel = function (id) { return model && model.byId[id] ? model.byId[id].label : id; };
   var chosenStages = function () { return state.stage ? [state.stage] : state.phase ? model.phases.filter(function (p) { return p.id === state.phase; })[0].items : null; };
   // open science practices per stage, from the SPII 2A taxonomy (Bosman et al., 2026)
@@ -160,7 +180,8 @@
        /^[^\s@:/?#]+@[^\s@:/?#]+$/.test(s.helpdeskEmail || "") ? '<a href="mailto:' + esc(s.helpdeskEmail) + '">Helpdesk</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
       (url(c.launchUrl) ? '<p><a class="button" href="' + esc(url(c.launchUrl)) + '" target="_blank" rel="noopener">Open ' + esc(s.name) + "</a></p>" : "") +
       '<section class="assess" id="d-assess" aria-label="SPII assessments"></section>' +
-      '<div class="actions">' + (b._local ? localTag(b._local) + '<button type="button" class="small" data-act="send">Propose for the catalogue</button>' : "") +
+      '<div class="actions">' + (J ? '<button type="button" class="small" data-act="journey">' + (J.get() && J.get().service.id === b.id ? "Continue assessing it" : "Assess this infrastructure") + "</button>" : "") +
+      (b._local ? localTag(b._local) + '<button type="button" class="small" data-act="send">Propose for the catalogue</button>' : "") +
       '<button type="button" class="outline small" data-act="edit">Edit</button><button type="button" class="outline small" data-act="copy">Duplicate</button>' +
       (b._local ? '<button type="button" class="ghost small" data-act="drop">' + (b._local === "edited" ? "Undo my changes" : "Remove from this browser") + "</button>" : "") + "</div>";
     $("d-body").dataset.id = b.id;
@@ -472,6 +493,7 @@
   $("a-save").addEventListener("click", function () {
     var name = $("a-name"); if (!name.value.trim()) { name.reportValidity(); return; }
     var b = update(); keepMine(mine().filter(function (x) { return x.id !== b.id; }).concat([b])); merge(); render(); fill(b);
+    journey(b); // in the SPII jacket: this is the infrastructure being assessed
     var t = "It is in the catalogue for you only (" + LOCAL[services.filter(function (x) { return x.id === b.id; })[0]._local].toLowerCase() + "). Send it as a GitHub issue to share it.";
     say("Saved in this browser. " + t); if (window.ot && ot.toast) ot.toast(t, "Saved in this browser", { variant: "success" });
   });
@@ -479,6 +501,7 @@
   $("d-body").addEventListener("click", function (e) {
     var act = (e.target.closest("[data-act]") || {}).dataset; if (!act) return;
     var id = $("d-body").dataset.id, b = JSON.parse(JSON.stringify(services.filter(function (x) { return x.id === id; })[0]));
+    if (act.act === "journey") { journey(b); $("detail").close(); window.scrollTo(0, 0); return; }
     delete b._local; delete b.catalogue.filledInBy; delete b.catalogue.filledInOn;
     if (act.act === "drop") { keepMine(mine().filter(function (x) { return x.id !== id; })); merge(); render(); $("detail").close(); return; }
     if (act.act === "copy") { b.id = b.service.id = ""; b.service.name = "Copy of " + b.service.name; }
@@ -496,7 +519,15 @@
 
   // ---------- views ----------
   function route() {
-    var add = location.hash === "#add";
+    // #edit=<slug> and #map=<slug> (the journey's Describe and Map): the service in the form, then #add or #add-map
+    var m = /^#(edit|map)=([A-Za-z0-9._-]+)$/.exec(location.hash);
+    if (m) {
+      var found = services.filter(function (x) { return slug(x) === m[2]; })[0];
+      if (found) { var b = JSON.parse(JSON.stringify(found)); delete b._local; delete b.catalogue.filledInBy; delete b.catalogue.filledInOn; if ($("detail").open) $("detail").close(); delete form.dataset.check; say(""); fill(b); }
+      history.replaceState(null, "", location.pathname + location.search + (m[1] === "map" ? "#add-map" : "#add"));
+    }
+    var add = isAdd();
+    if (location.hash === "#add-map") setTimeout(function () { var f = $("f-stages"); if (f) f.scrollIntoView({ block: "start" }); }, 0);
     $("view-catalogue").hidden = add; $("view-add").hidden = !add;
     document.querySelectorAll("[data-view]").forEach(function (a) { if ((a.dataset.view === "add") === add) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (!add && location.hash.length > 1) open(decodeURIComponent(location.hash.slice(1)));
@@ -509,7 +540,7 @@
   $("phases").addEventListener("click", function (e) { var b = e.target.closest("button[data-phase]"); if (b) { state.phase = b.dataset.phase; state.stage = ""; keepPractice(); phaseButtons(); render(); } });
   $("practices").addEventListener("click", function (e) { var b = e.target.closest("button[data-practice]"); if (b) { state.practice = state.practice === b.dataset.practice ? "" : b.dataset.practice; render(); } });
   ["q", "f-model", "f-persp", "f-provider"].forEach(function (id) { $(id).addEventListener("input", render); });
-  $("detail").addEventListener("close", function () { if (location.hash !== "#add") history.replaceState(null, "", location.pathname + location.search); });
+  $("detail").addEventListener("close", function () { if (!isAdd()) history.replaceState(null, "", location.pathname + location.search); });
   window.addEventListener("hashchange", route);
 
   var VOCS = "SERVICE_CLASSIFICATION SCIENTIFIC_DOMAIN TARGET_USER ACCESS_MODE TRL ORDER_TYPE".split(" ");
