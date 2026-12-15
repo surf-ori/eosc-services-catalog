@@ -219,8 +219,8 @@
           '<p><b>Interoperability</b> (SPII 3B): ' + sc.valid + " of " + sc.checked + " recommendations found and valid, critical " + sc.criticalValid + " of " + sc.critical +
           '; checked on ' + esc(String(a.checkedOn || "").slice(0, 10)) + " at " + esc(a.address) + "." +
           (a.reachable === false ? " The site refused the automatic checker (HTTP " + esc(a.homeStatus) + "), so part of it could not be checked." : "") + "</p>" + bar +
-          '<p class="small">' + [alink("See the assessment", a.assessment), alink("Open it in the 1B alignment tool", a.alignmentTool), alink("Assess the principles (1B)", a.principles)].filter(Boolean).join(" · ") + "</p>" +
-          '<p class="muted small">' + sc.manual + ' recommendations cannot be seen from outside; assess them, and the principles, in the 1B alignment tool.</p>';
+          '<p class="small">' + [alink("See the assessment", a.assessment), alink("Assess the principles (1B)", a.principles)].filter(Boolean).join(" · ") + "</p>" +
+          '<p class="muted small">' + sc.manual + ' recommendations cannot be seen from outside: a person assesses them in 3B. The principles are assessed in the 1B alignment tool.</p>';
       })
       .catch(function () { assessIdx = null; box.innerHTML = head + '<p class="muted small">The assessments could not be loaded.</p>'; });
   }
