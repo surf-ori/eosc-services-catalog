@@ -66,7 +66,9 @@
 
   // ---------- the SPII assessment journey (spii-journey.js, in a jacket that loads it: SPII 2B) ----------
   // One service through Describe, Map (here), Principles (1B) and Interoperability (3B). Without the script, nothing of it shows.
-  var J = window.SPIIJourney || null;
+  var J = window.SPIIJourney || null, X = window.SPIIExport || null; // the journey bar and the shared export (SPII jacket only)
+  var notify = function (msg) { if (window.ot && ot.toast) ot.toast(msg); else say(msg); };
+  function journeyService(b) { return { id: b.id, name: b.service.name, description: b.service.description, webpage: b.service.webpage, address: addressFor(b), landscape: (b.catalogue || {}).landscape || [] }; }
   function addressFor(b) { // as SPII 3B checks it: catalogue.checkAddress, else the origin of launchUrl, else the web page
     var c = b.catalogue || {};
     if (url(c.checkAddress)) return c.checkAddress;
@@ -75,7 +77,7 @@
   }
   function journey(b) {
     if (!J || !b || !b.id) return null;
-    var st = J.start({ id: b.id, name: b.service.name, description: b.service.description, webpage: b.service.webpage, address: addressFor(b), landscape: (b.catalogue || {}).landscape || [] });
+    var st = J.start(journeyService(b));
     if (st) {
       J.mark("describe", !!(b.service.name && b.service.description && url(b.service.webpage)));
       J.mark("map", !!((b.catalogue || {}).landscape || []).length);
@@ -180,7 +182,7 @@
        /^[^\s@:/?#]+@[^\s@:/?#]+$/.test(s.helpdeskEmail || "") ? '<a href="mailto:' + esc(s.helpdeskEmail) + '">Helpdesk</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
       (url(c.launchUrl) ? '<p><a class="button" href="' + esc(url(c.launchUrl)) + '" target="_blank" rel="noopener">Open ' + esc(s.name) + "</a></p>" : "") +
       '<section class="assess" id="d-assess" aria-label="SPII assessments"></section>' +
-      '<div class="actions">' + (J ? '<button type="button" class="small" data-act="journey">' + (J.get() && J.get().service.id === b.id ? "Continue assessing it" : "Assess this infrastructure") + "</button>" : "") +
+      '<div class="actions">' + (X ? '<button type="button" class="outline small" data-act="export">Export the summary</button>' : "") + (J ? '<button type="button" class="small" data-act="journey">' + (J.get() && J.get().service.id === b.id ? "Continue assessing it" : "Assess this infrastructure") + "</button>" : "") +
       (b._local ? localTag(b._local) + '<button type="button" class="small" data-act="send">Propose for the catalogue</button>' : "") +
       '<button type="button" class="outline small" data-act="edit">Edit</button><button type="button" class="outline small" data-act="copy">Duplicate</button>' +
       (b._local ? '<button type="button" class="ghost small" data-act="drop">' + (b._local === "edited" ? "Undo my changes" : "Remove from this browser") + "</button>" : "") + "</div>";
@@ -502,6 +504,7 @@
     var act = (e.target.closest("[data-act]") || {}).dataset; if (!act) return;
     var id = $("d-body").dataset.id, b = JSON.parse(JSON.stringify(services.filter(function (x) { return x.id === id; })[0]));
     if (act.act === "journey") { journey(b); $("detail").close(); window.scrollTo(0, 0); return; }
+    if (act.act === "export") { X.exportMenu(e.target.closest("[data-act]"), journeyService(b), null, notify); return; }
     delete b._local; delete b.catalogue.filledInBy; delete b.catalogue.filledInOn;
     if (act.act === "drop") { keepMine(mine().filter(function (x) { return x.id !== id; })); merge(); render(); $("detail").close(); return; }
     if (act.act === "copy") { b.id = b.service.id = ""; b.service.name = "Copy of " + b.service.name; }
@@ -559,6 +562,18 @@
       });
     }
     merge();
+    // the description of an imported joint summary (spii-export.js): kept as this browser's own, unless it is the published one
+    if (X) X.dossier.applier("description", function (part, sid) {
+      var b = part && part.bundle;
+      if (!b || b.id !== sid || !b.service || typeof b.service.name !== "string" || !b.catalogue) return false;
+      b = JSON.parse(JSON.stringify(b)); delete b._local;
+      b.service.categories = Array.isArray(b.service.categories) ? b.service.categories : [];
+      b.catalogue.landscape = (Array.isArray(b.catalogue.landscape) ? b.catalogue.landscape : []).filter(function (x) { return typeof x === "string"; });
+      var pub = fromApi.filter(function (x) { return x.id === sid; })[0];
+      if (pub && JSON.stringify(pub) === JSON.stringify(b)) return true;
+      keepMine(mine().filter(function (x) { return x.id !== sid; }).concat([b])); merge(); render();
+      return true;
+    });
     Array.from(new Set(services.map(function (b) { return b.catalogue.provider; }))).sort().forEach(function (p) { $("f-provider").insertAdjacentHTML("beforeend", "<option>" + esc(p) + "</option>"); });
     buildForm();
     var draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT)); } catch (e) {}
