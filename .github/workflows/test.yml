@@ -22,7 +22,6 @@ jobs:
         with:
           repository: surf-ori/spii-2b-infrastructure-mapping
           path: jacket-2b
-          ref: catalogue-jacket  # until the jacket is on 2B's main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
