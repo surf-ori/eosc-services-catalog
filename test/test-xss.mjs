@@ -3,6 +3,7 @@
 // no element may get an on… attribute, and every link must stay http(s), mailto or on the page.
 //
 //   node test/test-xss.mjs      (Playwright with Chromium; the page's own files are served from this checkout)
+//   JACKET_DIR=../spii-2b-infrastructure-mapping node test/test-xss.mjs   (the same, in the SPII 2B jacket)
 import { readFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -10,6 +11,8 @@ import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SITE = "https://surf-ori.github.io/eosc-services-catalog/";
+const JACKET = process.env.JACKET_DIR ? { site: "https://surf-ori.github.io/spii-2b-infrastructure-mapping/", dir: process.env.JACKET_DIR.replace(/\/?$/, "/") } : null;
+const START = JACKET ? JACKET.site : SITE;
 const X = (n) => `"'><img src=x onerror="window.__xss=${n}"><svg onload="window.__xss=${n}">`;
 const JS = (n) => `javascript:window.__xss=${n}`;
 
@@ -43,18 +46,22 @@ await page.route("**/*", (route) => {
   const u = route.request().url(); asked.push(u);
   if (u.startsWith("https://evil.example/")) return route.fulfill({ contentType: "application/json", body: JSON.stringify([evil]) });
   if (u === "https://surf-ori.github.io/spii-3b-toolbox-shared-tools/reports/index.json") return route.fulfill({ contentType: "application/json", body: JSON.stringify(index) });
+  if (JACKET && u.startsWith(JACKET.site)) {
+    const path = JACKET.dir + (new URL(u).pathname.slice("/spii-2b-infrastructure-mapping/".length) || "index.html");
+    return existsSync(path) ? route.fulfill({ body: readFileSync(path), contentType: "text/html" }) : route.fulfill({ status: 404, body: "" });
+  }
   if (u.startsWith(SITE)) {
     const path = ROOT + (decodeURIComponent(new URL(u).pathname.slice("/eosc-services-catalog/".length)) || "index.html");
     if (path.endsWith("/catalogue.json")) return route.fulfill({ contentType: "application/json", body: JSON.stringify([base, evil]) });
     if (!existsSync(path)) return route.fulfill({ status: 404, body: "" });
-    return route.fulfill({ body: readFileSync(path), contentType: path.endsWith(".html") ? "text/html" : path.endsWith(".js") ? "text/javascript" : path.endsWith(".json") ? "application/json" : undefined });
+    return route.fulfill({ body: readFileSync(path), contentType: path.endsWith(".html") ? "text/html" : path.endsWith(".js") ? "text/javascript" : path.endsWith(".css") ? "text/css" : path.endsWith(".json") ? "application/json" : undefined });
   }
   if (/^https:\/\/surf-ori\.github\.io\/(surf-design-system|spii-design-system|spii-2a-landscape-researcher-journey)\//.test(u)) return route.continue(); // the page's own code and taxonomy
   return route.abort(); // the API (not online yet) and every other site: the page falls back to catalogue.json
 });
 
 // ?api= may only name an API on this computer: a link to another site's "API" is ignored
-await page.goto(SITE + "?api=https://evil.example/api#evil", { waitUntil: "networkidle" });
+await page.goto(START + "?api=https://evil.example/api#evil", { waitUntil: "networkidle" });
 if (asked.some((u) => u.startsWith("https://evil.example/"))) fail("?api= made the page ask another site for its services");
 await page.waitForFunction(() => /Interoperability/.test((document.querySelector("#d-assess") || {}).textContent || ""), null, { timeout: 10000 }).catch(() => fail("the detail with the assessment did not open"));
 for (const el of await page.locator("#cards article, #d-body dd, #d-body p").all()) await el.hover({ timeout: 500 }).catch(() => {});
@@ -74,5 +81,5 @@ if (found.srcs.length) fail("javascript: or data: sources: " + found.srcs.join("
 if (found.title !== X(1)) fail("the hostile name is not shown as text: " + found.title);
 if (found.cards !== 2) fail("expected 2 cards, found " + found.cards);
 await browser.close();
-console.log(failures ? `${failures} problem(s)` : "ok: hostile service and assessment shown as text, no script, no event handlers, no javascript: or data: links");
+console.log((JACKET ? "[SPII 2B jacket] " : "[SURF jacket] ") + (failures ? `${failures} problem(s)` : "ok: hostile service and assessment shown as text, no script, no event handlers, no javascript: or data: links"));
 process.exit(failures ? 1 : 0);

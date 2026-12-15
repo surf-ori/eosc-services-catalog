@@ -1,0 +1,64 @@
+/* The catalogue app (one code, two jackets): its own rules on top of the SURF design system components.
+   Loaded by app/catalogue.js; a jacket sets the colours and fonts (see README, "Jackets"). */
+:root { --land-m: var(--tone-orange-fg); --land-cycle: var(--tone-blue-fg); --land-spii: var(--tone-purple-fg); --w-on-band: var(--fg-on-accent); --spii-gorc-blue: var(--status-info); --spii-phase: var(--bg-3); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: var(--space-5); }
+h1 { font-size: var(--fs-h3); margin: 0 0 var(--space-3); } h2 { font-size: var(--fs-h4); }
+.embed .intro { display: none; }
+.label { font-weight: var(--weight-semibold); margin: 0 0 var(--space-2); } .hint { color: var(--fg-2); font-size: var(--fs-caption); }
+.practices { margin-bottom: var(--space-4); } .practices .chips { max-height: 11rem; overflow-y: auto; margin: 0 0 var(--space-1); padding: var(--space-2); border: 1px solid var(--border-1); border-radius: var(--radius-md); }
+.practices .chips button { white-space: normal; text-align: start; }
+/* Add your tool */
+#add-form { max-width: 52rem; } #add-form fieldset { margin-bottom: var(--space-5); } #add-form [data-field] { margin-bottom: var(--space-3); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 var(--space-4); }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-1) var(--space-4); margin-bottom: var(--space-3); }
+#a-practices details { margin-bottom: var(--space-2); } #a-practices .checks { grid-template-columns: 1fr; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }
+.assess { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--border-1, #d9d4c3); border-radius: 10px; background: var(--bg-2, transparent); }
+.assess h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
+.assess p { margin: var(--space-2) 0; }
+.as-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--border-1, #d9d4c3); max-width: 320px; }
+.as-bar span { display: block; height: 100%; }
+.as-valid { background: #1f7a4d; } .as-invalid { background: #9a6700; } .as-not-found { background: #b3261e; } .as-not-applicable { background: #8a938b; } .as-not-checked { background: repeating-linear-gradient(135deg, #8a938b 0 3px, transparent 3px 6px); }
+#f-start .group { margin: var(--space-1) 0 0; } #f-start .group input { margin: 0; }
+#add-form[data-check] [data-todo] { background: var(--bg-accent-soft); outline: 2px solid var(--fg-accent); outline-offset: 3px; border-radius: var(--radius-sm); }
+#add-form[data-check] details:has([data-todo]) > summary { color: var(--fg-accent-strong); }
+.info-i { display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; padding: 0; margin-left: var(--space-1); vertical-align: .1em; border-radius: 50%; border: 1.4px solid currentColor; background: transparent; color: var(--fg-accent-strong); font: italic 700 .72rem Georgia, serif; cursor: pointer; line-height: 1; }
+.info-i:hover, .info-i:focus-visible { background: var(--bg-accent-soft); }
+.info-pop { position: fixed; inset: auto; margin: 0; width: min(26rem, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto; padding: var(--space-3) var(--space-4); border: 1px solid var(--border-1); border-radius: var(--radius-md); background: var(--bg-1); color: var(--fg-1); box-shadow: var(--shadow-lg); font-size: var(--fs-body-sm); line-height: var(--lh-normal); }
+.info-pop p { font-size: inherit; margin: var(--space-2) 0 0; } .info-pop .hint { font-size: var(--fs-caption); }
+.eosc { display: inline-block; width: 1.6em; height: 0.9em; vertical-align: -0.2em; margin-inline-start: var(--space-1); background: url(../assets/eosc-mark.svg) center / contain no-repeat; } /* the EOSC infinity symbol, as in the EOSC Corporate Design Manual v1: official colours, unaltered, no outline or shadow */
+.info-pop b { display: block; margin-bottom: var(--space-1); } .info-pop dl { margin: var(--space-2) 0 0; } .info-pop dt { font-weight: var(--weight-semibold); } .info-pop dd { margin: 0 0 var(--space-2); }
+#json-out { max-height: 24rem; font-size: var(--fs-caption); }
+.layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-6); align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); }
+.chips button[aria-pressed="true"] { background: var(--bg-accent); color: var(--fg-on-accent); }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-4); }
+.cards article { cursor: pointer; display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding-top: 0; overflow: hidden; }
+/* the picture bleeds to the card's edges (Oat's .card padding is --oat-space-6) */
+.card-img { display: block; width: calc(100% + 2 * var(--oat-space-6)); max-width: none; margin: 0 calc(-1 * var(--oat-space-6)) var(--space-2); aspect-ratio: 16 / 9; object-fit: cover; background: var(--bg-2); }
+.card-img.ph { display: grid; place-items: center; background: var(--bg-accent-soft); color: var(--fg-accent-strong); font-weight: var(--weight-bold); font-size: var(--fs-h2); letter-spacing: var(--tracking-wide); }
+.card-img.whole { object-fit: contain; padding: var(--space-4); background: var(--bg-1); }
+dialog .card-img { width: 100%; margin: 0 0 var(--space-4); border-radius: var(--radius-md); }
+.cards article:hover, .cards article:focus-visible { outline: 2px solid var(--fg-accent); }
+.cards h3 { margin: 0; font-size: var(--fs-h6); } .cards p { margin: 0; color: var(--fg-2); }
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: auto; }
+.tag { font-size: var(--fs-caption); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--bg-2); color: var(--fg-2); border: 1px solid var(--border-1); }
+.tag.stage { background: var(--bg-accent-soft); color: var(--fg-accent-strong); }
+.tag.local { display: inline-flex; align-items: center; padding: 0 var(--space-1); color: var(--fg-2); cursor: help; } .tag.local svg { width: 1.1em; height: 1.1em; }
+article.card.local { background: var(--bg-2); } #d-visit { text-decoration: none; } dd .info-i { margin-inline-end: var(--space-1); } .note { background: var(--bg-accent-soft); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); }
+/* the wheel (rules from spii.css of the SPII design system) */
+.spii-wheel { display: block; width: 100%; height: auto; font-family: var(--font-body, sans-serif); color: var(--foreground); }
+.spii-wheel .w-band { fill-opacity: .9; } .spii-wheel .w-slice[data-kind="cycle"] .w-band { fill-opacity: .72; }
+.spii-wheel .w-slice { cursor: pointer; outline: none; } .spii-wheel .w-slice.is-empty { opacity: .35; }
+.spii-wheel .w-slice:focus-visible .w-band, .spii-wheel .w-slice.is-selected .w-band { stroke: var(--foreground); stroke-width: 6; }
+.spii-wheel .w-label { font-size: 15px; font-weight: 700; } .spii-wheel .w-code { font: 600 11px var(--font-mono, monospace); fill: var(--w-on-band); opacity: .85; }
+.spii-wheel .w-hub { fill: var(--card); stroke: var(--border); stroke-width: 2; }
+.spii-wheel .w-hub-title { font-size: 19px; font-weight: 700; fill: var(--foreground); }
+.spii-wheel .w-object circle { fill: var(--background); stroke: var(--border); stroke-width: 1.5; } .spii-wheel .w-centre:has(.w-object) .w-hub-title { display: none; }
+.spii-wheel .w-persp .p-seg { fill: var(--background); stroke: var(--card); stroke-width: 2; } .spii-wheel .w-persp .p-icon { color: var(--spii-gorc-blue); }
+.spii-wheel .w-phase { fill: var(--spii-phase); stroke: var(--card); stroke-width: 2; }
+.spii-wheel .w-phase-label { font: 700 12px var(--font-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; fill: var(--foreground); }
+.w-badge rect { fill: var(--card); fill-opacity: .94; stroke: currentColor; stroke-opacity: .35; } .w-badge { color: var(--foreground); } .w-badge text { font: 700 12px var(--font-body, sans-serif); fill: currentColor; }
+dialog header h2 { margin: 0; } dialog dl { margin: var(--space-4) 0; display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); } dialog dd { margin: 0; }

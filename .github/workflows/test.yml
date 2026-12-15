@@ -18,6 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: surf-ori/spii-2b-infrastructure-mapping
+          path: jacket-2b
+          ref: catalogue-jacket  # until the jacket is on 2B's main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -28,5 +33,7 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
-      - name: The page with hostile data
+      - name: The page with hostile data (SURF jacket)
         run: node test/test-xss.mjs
+      - name: The page with hostile data (SPII 2B jacket)
+        run: JACKET_DIR=jacket-2b node test/test-xss.mjs

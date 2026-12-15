@@ -1,0 +1,102 @@
+<!-- The catalogue app's markup, put into #catalogue-app by app/catalogue.js. Texts with data-text can be replaced by a jacket (window.CATALOGUE.texts). -->
+<main class="wrap" id="view-catalogue">
+  <p class="intro" data-text="intro">Services for researchers in the Netherlands, ordered along the research lifecycle. Services marked <strong>EOSC</strong> are shared with the European Open Science Cloud through the <a href="https://github.com/surf-ori/eosc-services-catalog#api">catalogue API</a>.</p>
+  <div class="layout">
+    <section aria-labelledby="q1">
+      <h2 id="q1">Where are you in your research? <button type="button" class="info-i" data-info="wheel" aria-label="About the research lifecycle wheel" title="What is this wheel?">i</button></h2>
+      <div class="chips" id="phases"></div>
+      <svg class="spii-wheel" id="wheel" viewBox="-480 -480 960 960" role="img" aria-label="Research lifecycle: choose a stage"></svg>
+    </section>
+    <section aria-labelledby="q2">
+      <h2 id="q2">What do you want to do?</h2>
+      <div class="practices" id="practices"></div>
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search, e.g. storage, compute" aria-label="Search">
+        <select id="f-model" aria-label="Service model"><option value="">All service models</option><option>SaaS</option><option>PaaS</option><option>IaaS</option></select>
+        <select id="f-persp" aria-label="Perspective"><option value="">Researcher-facing and enabling</option><option value="researcher-facing">Researcher-facing</option><option value="enabling">Enabling</option></select>
+        <select id="f-provider" aria-label="Provider"><option value="">All providers</option></select>
+      </div>
+      <p id="count" class="muted" aria-live="polite"></p>
+      <div class="cards" id="cards"></div>
+      <p class="hint" id="source"></p>
+    </section>
+  </div>
+</main>
+<main class="wrap" id="view-add" hidden>
+  <h1 data-text="addTitle">Add your tool</h1>
+  <p>Describe your service or tool. The form builds the record the catalogue and the EOSC EU Node use (EEN Guidelines V7.2). Save it in this browser to see it in the catalogue yourself, then send it as a GitHub issue: a check turns it into a pull request, and a maintainer reviews it before everyone sees it.</p>
+  <p class="hint"><span class="eosc" role="img" aria-label="EOSC"></span> marks a field of the record the EOSC service catalogue expects (EOSC EU Node, EEN Guidelines V7.2). The (i) says whether it is required and why it helps researchers find the service.</p>
+  <p id="a-editing" class="note" role="status" hidden></p>
+  <form id="add-form" novalidate>
+    <fieldset id="f-start">
+      <legend>Start from a web page</legend>
+      <p class="hint">Pick a SURF service, or give the address of your tool's page. What the page says is filled in below; the fields still to do are highlighted.</p>
+      <div class="two">
+        <div><label for="a-pick">SURF service</label><select id="a-pick"><option value="">Choose a SURF service</option></select></div>
+        <div><label for="a-url">Or a web page</label><fieldset class="group"><input id="a-url" type="url" placeholder="https://"><button type="button" id="a-scrape">Fill in</button></fieldset></div>
+      </div>
+      <p id="a-todo" class="hint" role="status" aria-live="polite"></p>
+    </fieldset>
+    <fieldset>
+      <legend data-info="service">The service</legend>
+      <div class="two">
+        <div data-field><label for="a-who" data-info="filledInBy">Filled in by</label><input id="a-who" name="catalogue.filledInBy" required placeholder="Your name"></div>
+        <div data-field><label for="a-date" data-info="filledInOn">Date</label><input id="a-date" name="catalogue.filledInOn" type="date" required></div>
+      </div>
+      <div class="two">
+        <div data-field><label for="a-name" data-info="name">Name</label><input id="a-name" name="service.name" required></div>
+        <div data-field><label for="a-abbr" data-info="abbreviation">Abbreviation</label><input id="a-abbr" name="service.abbreviation"></div>
+      </div>
+      <div data-field><label for="a-tagline" data-info="tagline">Tagline</label><input id="a-tagline" name="service.tagline" placeholder="One line, e.g. Secure and flexible collaboration"></div>
+      <div data-field><label for="a-desc" data-info="description">Description</label><textarea id="a-desc" name="service.description" required></textarea></div>
+      <div class="two">
+        <div data-field><label for="a-web" data-info="webpage">Web page</label><input id="a-web" name="service.webpage" type="url" required placeholder="https://"></div>
+        <div data-field><label for="a-launch" data-info="launchUrl">Start the tool at</label><input id="a-launch" name="catalogue.launchUrl" type="url" placeholder="https://"></div>
+        <div data-field><label for="a-check" data-info="checkAddress">Address to check</label><input id="a-check" name="catalogue.checkAddress" type="url" placeholder="https:// (where the tool's interfaces are)"></div>
+        <div data-field><label for="a-provider" data-info="provider">Provider</label><input id="a-provider" name="catalogue.provider" required list="a-members" placeholder="Type to search the SURF members"><datalist id="a-members"></datalist></div>
+        <div data-field><label for="a-model" data-info="serviceModel">Service model</label><select id="a-model" name="catalogue.serviceModel" required><option value="">Choose</option><option>SaaS</option><option>PaaS</option><option>IaaS</option></select></div>
+        <div data-field><label for="a-image" data-info="image">Picture for the card</label><input id="a-image" name="catalogue.image" type="url" placeholder="https:// (the page's own picture is used)"></div>
+        <div data-field><label for="a-logo" data-info="logo">Logo</label><input id="a-logo" name="service.logo" type="url" placeholder="https://"></div>
+        <div data-field><label for="a-tags" data-info="tags">Tags</label><input id="a-tags" name="service.tags" placeholder="comma separated"></div>
+      </div>
+    </fieldset>
+    <fieldset data-group="service.categories" data-required data-name="EOSC category"><legend data-info="categories">EOSC category</legend><p class="hint">Choose at least one. The stages below are suggested from it.</p></fieldset>
+    <fieldset id="f-stages"><legend data-info="landscape">Research lifecycle stages</legend><p class="hint">Suggested from the EOSC category; change them if they don't fit.</p><div class="checks" id="a-stages"></div></fieldset>
+    <fieldset id="f-practices"><legend data-info="practices">Open science practices</legend><p class="hint">Which practices at these stages does your tool help with? Optional.</p><div id="a-practices"></div></fieldset>
+    <fieldset>
+      <legend data-info="who">Who and how</legend>
+      <div data-group="service.scientificDomains" data-required data-name="Scientific domains"><p class="label" data-info="scientificDomains">Scientific domains</p></div>
+      <p class="label" data-info="targetUsers">Target users</p><details><summary>Choose target users</summary><div data-group="service.targetUsers" data-required data-name="Target users"></div></details>
+      <div class="two">
+        <div data-field><label for="a-trl" data-info="trl">Technology readiness</label><select id="a-trl" name="service.trl" required><option value="">Choose</option></select></div>
+        <div data-field><label for="a-order" data-info="orderType">Access</label><select id="a-order" name="service.orderType" required><option value="">Choose</option></select></div>
+      </div>
+      <div data-group="service.languageAvailabilities" data-required data-name="Languages"><p class="label" data-info="languages">Languages</p></div>
+      <div data-group="service.accessModes"><p class="label" data-info="accessModes">Access modes</p></div>
+    </fieldset>
+    <fieldset>
+      <legend data-info="support">Support and policies</legend>
+      <div class="two">
+        <div data-field><label for="a-help" data-info="helpdeskEmail">Helpdesk email</label><input id="a-help" name="service.helpdeskEmail" type="email"></div>
+        <div data-field><label for="a-sec" data-info="securityContactEmail">Security contact email</label><input id="a-sec" name="service.securityContactEmail" type="email"></div>
+        <div data-field><label for="a-manual" data-info="userManual">User manual</label><input id="a-manual" name="service.userManual" type="url" placeholder="https://"></div>
+        <div data-field><label for="a-terms" data-info="termsOfUse">Terms of use</label><input id="a-terms" name="service.termsOfUse" type="url" placeholder="https://"></div>
+        <div data-field><label for="a-privacy" data-info="privacyPolicy">Privacy policy</label><input id="a-privacy" name="service.privacyPolicy" type="url" placeholder="https://"></div>
+        <div data-field><label for="a-accpol" data-info="accessPolicy">Access policy</label><input id="a-accpol" name="service.accessPolicy" type="url" placeholder="https://"></div>
+      </div>
+      <label><input type="checkbox" name="catalogue.eoscExchange"> Propose it for the EOSC Exchange (shared with the European Open Science Cloud)</label><span data-info="eoscExchange"></span>
+    </fieldset>
+    <div class="actions">
+      <button type="button" id="a-save">Save in this browser</button>
+      <button type="submit" class="outline">Send as GitHub issue</button>
+      <button type="button" class="outline" id="a-download">Download JSON</button>
+      <button type="button" class="outline" id="a-import">Import JSON</button>
+      <button type="button" class="ghost" id="a-clear">Clear the form</button>
+      <input type="file" id="a-file" accept="application/json,.json" hidden>
+    </div>
+    <p id="a-msg" role="status" aria-live="polite"></p>
+    <details><summary>The record as JSON</summary><pre id="json-out"></pre></details>
+  </form>
+</main>
+<div id="info-pop" popover class="info-pop" role="note"></div>
+<dialog id="detail" closedby="any"><form method="dialog"><header><h2 id="d-title"></h2></header><div id="d-body"></div><footer><a id="d-visit" class="button" data-variant="secondary" target="_blank" rel="noopener">Visit</a><button value="close">Close</button></footer></form></dialog>
