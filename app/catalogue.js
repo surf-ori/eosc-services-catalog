@@ -169,7 +169,10 @@
     var rows = [ // [label, value as HTML, key of the field's (i)]
       ["Stages", c.landscape.map(function (x) { return esc(stageLabel(x)) + stageBtn(x); }).join(", "), "landscape"],
       ["Open science practices", esc((c.practices || []).map(function (p) { return practices[p] ? practices[p].label : p; }).join("; ")), "practices"],
-      ["Perspective", esc(c.perspective)], ["Service model", c.serviceModel ? esc(c.serviceModel + " · " + (TIPS[c.serviceModel] || "").split(": ").pop()) : "", "serviceModel"], ["Provider", esc(c.provider), "provider"],
+      ["Perspective", esc(c.perspective)],
+      // where the walk (tools/walk.py) found it, or what it updated: the curator and the visitor see the source
+      ["Found by the walk", c.discovered ? esc("via " + (c.discovered.via || "") + ", " + (c.discovered.on || "")) + (url(c.discovered.from) ? ' · <a href="' + esc(url(c.discovered.from)) + '" target="_blank" rel="noopener">source</a>' : "") : ""],
+      ["Updated by the walk", c.updatedByWalk ? esc((c.updatedByWalk.fields || []).join(", ") + ", " + (c.updatedByWalk.on || "")) + (url(c.updatedByWalk.from) ? ' · <a href="' + esc(url(c.updatedByWalk.from)) + '" target="_blank" rel="noopener">source</a>' : "") : ""], ["Service model", c.serviceModel ? esc(c.serviceModel + " · " + (TIPS[c.serviceModel] || "").split(": ").pop()) : "", "serviceModel"], ["Provider", esc(c.provider), "provider"],
       ["Categories", vals(s.categories.map(function (x) { return x.category; })), "categories"], ["Scientific domains", vals((s.scientificDomains || []).map(function (x) { return x.scientificDomain; })), "scientificDomains"],
       ["For", vals(s.targetUsers || []), "targetUsers"], ["Access", vals((s.accessModes || []).concat(s.orderType ? [s.orderType] : []), " · "), "orderType"],
       ["Languages", esc((s.languageAvailabilities || []).join(", ")), "languages"], ["EOSC Exchange", c.eoscExchange ? "Yes, shared with EOSC" : "Not (yet) shared with EOSC", "eoscExchange"]

@@ -1,0 +1,48 @@
+name: Walk
+
+# The walk (tools/walk.py): from the catalogue's services along the links they publish about themselves (SPII 3A
+# Part C: API catalogues, service descriptions, data contracts, EOSC node files) to new services and updates.
+# Nothing enters the catalogue by itself: the walk proposes them in one pull request for a curator.
+# Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests" (as add-service.yml).
+on:
+  schedule:
+    - cron: "23 3 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: walk
+  cancel-in-progress: false
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r api/requirements.txt pyyaml jsonschema "spii-check @ git+https://github.com/surf-ori/spii-3b-toolbox-shared-tools.git"
+      - name: Walk
+        run: |
+          python tools/walk.py > walk-summary.md
+          cat walk-summary.md >> "$GITHUB_STEP_SUMMARY"
+          printf '\nEach file is a proposal: check it, complete it (provider, service model), and merge to add it to the catalogue; close this pull request to leave them out. Where each came from is in `docs/walk.json` and in the record (`catalogue.discovered`, `catalogue.updatedByWalk`).\n' >> walk-summary.md
+      - id: changed
+        run: echo "services=$(git status --porcelain services | wc -l)" >> "$GITHUB_OUTPUT"
+      - if: steps.changed.outputs.services != '0'
+        run: python tools/bundle.py > catalogue.json
+      - if: steps.changed.outputs.services != '0'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: walk/proposals
+          add-paths: |
+            services/*.json
+            catalogue.json
+            docs/walk.json
+          commit-message: "The walk: new services and updates (${{ github.run_id }})"
+          title: "The walk: new services and updates"
+          body-path: walk-summary.md
