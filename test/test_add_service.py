@@ -66,3 +66,33 @@ def test_links_and_addresses_in_the_service_are_checked(service):
     b["service"].update(service)
     with pytest.raises(ValueError):
         add_service.check(b)
+
+
+GOOD_IFACES = {"apiCatalog": "https://tool.example.org/.well-known/api-catalog", "description": "https://tool.example.org/eosc-service.json",
+               "mcp": "https://tool.example.org/mcp", "contracts": ["https://tool.example.org/c.odcs.yaml"],
+               "apis": [{"href": "https://tool.example.org/api/", "serviceDesc": "https://tool.example.org/api/openapi.json", "title": "Search API"}]}
+
+
+def test_the_part_for_machines_is_kept_when_it_is_sound():
+    b = example(requestPid=True, interfaces=GOOD_IFACES)
+    b["service"]["alternativeIdentifiers"] = [{"type": "handle", "value": "21.T12345/SVC-X"}, {"type": "doi", "value": "10.1234/abc"}, {"type": "re3data", "value": "r3d100000001"}]
+    _, out = add_service.check(add_service.parse(issue(b)))
+    assert out["catalogue"]["interfaces"] == GOOD_IFACES and out["catalogue"]["requestPid"] is True and len(out["service"]["alternativeIdentifiers"]) == 3
+
+
+@pytest.mark.parametrize("change", [
+    {"requestPid": "yes"},
+    {"interfaces": {"mcp": "javascript:alert(1)"}},
+    {"interfaces": {"contracts": ["data:text/html,x"]}},
+    {"interfaces": {"apis": [{"href": "https://tool.example.org/api/", "serviceDoc": "javascript:alert(1)"}]}},
+    {"interfaces": {"apis": [{"href": "ftp://tool.example.org/"}]}},
+    {"interfaces": "https://tool.example.org/"},
+    {"pid": "not a handle"},
+])
+def test_a_bad_part_for_machines_is_refused(change):
+    pid_value = change.pop("pid", None)
+    b = example(**change)
+    if pid_value:
+        b["service"]["alternativeIdentifiers"] = [{"type": "handle", "value": pid_value}]
+    with pytest.raises(ValueError):
+        add_service.check(add_service.parse(issue(b)))

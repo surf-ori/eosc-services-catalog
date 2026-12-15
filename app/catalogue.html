@@ -86,6 +86,22 @@
       </div>
       <label><input type="checkbox" name="catalogue.eoscExchange"> Propose it for the EOSC Exchange (shared with the European Open Science Cloud)</label><span data-info="eoscExchange"></span>
     </fieldset>
+    <fieldset id="f-machines">
+      <legend data-info="machines">For machines: PID, interfaces and /.well-known/</legend>
+      <div class="two">
+        <div data-field><label for="a-pid" data-info="pid">Persistent identifier (PID)</label><fieldset class="group"><select id="a-pid-type" aria-label="Kind of PID"><option value="handle">Handle</option><option value="doi">DOI</option></select><input id="a-pid" placeholder="e.g. 21.12345/SVC-MY-TOOL or 10.1234/abc" autocomplete="off"></fieldset><p class="hint" id="a-pid-msg"></p></div>
+        <div id="a-pid-ask" hidden><p class="label" data-info="requestPid">No PID yet?</p><label><input type="checkbox" name="catalogue.requestPid"> Ask for one: SURF's PID service mints a Handle when the service is added to the catalogue</label></div>
+      </div>
+      <p class="label" data-info="interfaces">Machine interfaces (APIs)</p>
+      <div id="a-ifaces"></div>
+      <p><button type="button" class="outline small" id="a-iface-add">Add an interface</button></p>
+      <div class="two">
+        <div data-field><label for="a-mcp" data-info="mcp">MCP server</label><input id="a-mcp" type="url" placeholder="https:// (optional)"></div>
+        <div data-field><label for="a-contracts" data-info="contracts">Data contracts (ODCS)</label><input id="a-contracts" placeholder="https://…odcs.yaml, comma separated (optional)"></div>
+        <div data-field><label for="a-descurl" data-info="descUrl">Where you will put the service description</label><input id="a-descurl" type="url" placeholder="https://your-tool.example.org/eosc-service.json"></div>
+      </div>
+      <div id="a-wellknown" class="wellknown"></div>
+    </fieldset>
     <div class="actions">
       <button type="button" id="a-save">Save in this browser</button>
       <button type="submit" class="outline">Send as GitHub issue</button>
