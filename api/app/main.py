@@ -7,11 +7,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException, Query, Request
+import hmac
+
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
-from api import mcp_server, scrape
+from api import mcp_server, pid, scrape
 from api.eosc_model import PagingServiceBundle, ServiceBundle
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -87,6 +89,31 @@ def get_scrape(url: str = Query(..., description="The service's web page (http o
         raise HTTPException(400, str(e)) from e
     except OSError as e:
         raise HTTPException(502, f"The page could not be read: {e}") from e
+
+
+@app.get("/api/pid", tags=["pid"], summary="Whether this API mints PIDs for services, and with which prefix")
+def get_pid_service() -> dict:
+    cfg = pid.Config.from_env()
+    return {"minting": bool(cfg and cfg.token), "kind": "Handle (PIDINST record, read for services)", "prefix": cfg.prefix if cfg else None,
+            "provider": "SURF PID service (Handle, ePIC)" if cfg else None}
+
+
+@app.post("/api/services/{slug}/pid", tags=["pid"], summary="Mint the PID of a service in the catalogue (operators only)")
+def mint_pid(slug: str, authorization: str = Header(default="")) -> dict:
+    """A PID is permanent, so only the operators mint (Authorization: Bearer PID_MINT_TOKEN), only for a service in
+    the catalogue, and asking twice gives the same handle. The caller writes it into the service file."""
+    cfg = pid.Config.from_env()
+    if not cfg or not cfg.token:
+        raise HTTPException(503, "This API does not mint PIDs (no PID service configured).")
+    if not hmac.compare_digest(authorization.encode(), ("Bearer " + cfg.token).encode()):
+        raise HTTPException(401, "Minting needs the operators' token.")
+    bundle = next((b for b in json.loads(CATALOGUE_FILE.read_text(encoding="utf-8")) if pid.slug_of(b) == slug), None)
+    if bundle is None:
+        raise HTTPException(404, "No service with that id in the catalogue.")
+    try:
+        return pid.mint(bundle, cfg)
+    except pid.PidError as e:
+        raise HTTPException(502, str(e)) from None
 
 
 @app.get("/api/services", response_model=PagingServiceBundle, response_model_exclude_none=True, tags=["services"])

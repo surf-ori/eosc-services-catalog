@@ -1,0 +1,57 @@
+name: Mint PIDs
+
+# Mint the PIDs (Handles, SURF PID service) of reviewed services and propose them in a pull request
+# (tools/mint_pid.py, api/pid.py). By hand only: a PID is permanent. "requested" mints for every service whose
+# provider asked for one in the form (catalogue.requestPid); or give the services' slugs.
+# Needs the repository secrets PID_API, PID_PREFIX, PID_USER and PID_PASSWORD (from SURF's PID service), and
+# Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests" (as walk.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      services:
+        description: "requested, or the slugs of the services, separated by spaces"
+        required: true
+        default: requested
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: mint-pid
+  cancel-in-progress: false
+
+jobs:
+  mint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r api/requirements.txt pyyaml
+      - name: Mint
+        env:
+          PID_API: ${{ secrets.PID_API }}
+          PID_PREFIX: ${{ secrets.PID_PREFIX }}
+          PID_USER: ${{ secrets.PID_USER }}
+          PID_PASSWORD: ${{ secrets.PID_PASSWORD }}
+          SERVICES: ${{ inputs.services }}
+        run: |
+          if [ "$SERVICES" = "requested" ]; then set -- --requested; else set -- $SERVICES; fi
+          python tools/mint_pid.py "$@" | tee mint-summary.md
+          cat mint-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - id: changed
+        run: echo "services=$(git status --porcelain services | wc -l)" >> "$GITHUB_OUTPUT"
+      - if: steps.changed.outputs.services != '0'
+        run: python tools/bundle.py > catalogue.json
+      - if: steps.changed.outputs.services != '0'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: pid/minted
+          add-paths: |
+            services/*.json
+            catalogue.json
+          commit-message: "PIDs minted (${{ github.run_id }})"
+          title: "PIDs for services"
+          body-path: mint-summary.md

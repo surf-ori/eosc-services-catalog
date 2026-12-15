@@ -36,3 +36,5 @@ jobs:
         run: node test/test-xss.mjs
       - name: The page with hostile data (SPII 2B jacket)
         run: JACKET_DIR=jacket-2b node test/test-xss.mjs
+      - name: The form's part for machines (PID, interfaces, the files for /.well-known/)
+        run: node test/test-wellknown.mjs

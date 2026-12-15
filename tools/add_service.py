@@ -30,6 +30,30 @@ def parse(body: str) -> dict:
     return json.loads(m.group(1) if m.groups() else m.group(0))
 
 
+def http(v) -> bool:
+    return isinstance(v, str) and bool(re.match(r"https?://\S+$", v))
+
+
+PID = {"handle": r"\d+(\.[A-Za-z0-9]+)*/\S+", "doi": r"10\.\d{4,9}/\S+"}
+
+
+def interfaces_ok(i) -> bool:
+    """catalogue.interfaces: links only http(s); apis a list of {href, serviceDesc, serviceDoc, title}."""
+    if i is None:
+        return True
+    if not isinstance(i, dict):
+        return False
+    links = [i.get(k) for k in ("apiCatalog", "description", "mcp") if k in i] + list(i.get("contracts") or [])
+    apis = i.get("apis") or []
+    if not isinstance(apis, list) or not isinstance(i.get("contracts") or [], list):
+        return False
+    for a in apis:
+        if not isinstance(a, dict) or not http(a.get("href")) or not isinstance(a.get("title", ""), str):
+            return False
+        links += [a[k] for k in ("serviceDesc", "serviceDoc") if k in a]
+    return all(http(x) for x in links)
+
+
 def check(bundle: dict) -> tuple[str, dict]:
     """The slug and the bundle, with both ids set (kept for an existing service, else from the name). Raises ValueError on bad input."""
     service, cat = bundle.get("service") or {}, bundle.get("catalogue") or {}
@@ -54,6 +78,10 @@ def check(bundle: dict) -> tuple[str, dict]:
         (re.fullmatch(r"\d{4}-\d{2}-\d{2}", cat.get("filledInOn", "2026-01-01")), "catalogue.filledInOn must be a date (YYYY-MM-DD)."),
         (all(isinstance(x, str) for x in cat.get("landscape", [])), "catalogue.landscape must be a list of stage ids."),
         (all(re.fullmatch(r"p\d{3}", str(x)) for x in cat.get("practices", [])), "catalogue.practices must be ids such as p103."),
+        (isinstance(cat.get("requestPid", False), bool), "catalogue.requestPid must be true or false."),
+        (interfaces_ok(cat.get("interfaces")), "catalogue.interfaces must hold http(s) links only (apiCatalog, description, mcp, contracts, apis)."),
+        (all(re.fullmatch(PID[str(a.get("type")).lower()], str(a.get("value", ""))) for a in service.get("alternativeIdentifiers") or []
+             if str(a.get("type", "")).lower() in PID), "service.alternativeIdentifiers: a Handle or DOI that is not one (e.g. 21.12345/X or 10.1234/x)."),
     ] if not ok]
     if problems:
         raise ValueError(" ".join(problems))

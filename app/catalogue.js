@@ -36,6 +36,9 @@
       return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw Object.assign(new Error(r.status), { detail: d.detail }); return d; });
     }).finally(function () { clearTimeout(t); });
   }
+  // minting: only shown when the catalogue API mints PIDs (GET /api/pid)
+  var minting = false;
+  get(API + "/pid", 4000).then(function (d) { minting = !!(d && d.minting === true); $("a-pid-ask").hidden = !minting || !!pidValue(); }).catch(function () {});
   function loadServices() {
     return get(API + "/catalogue", 4000).then(function (d) { $("source").textContent = "Services from the catalogue API (" + API + ")."; return d; })
       .catch(function () { $("source").textContent = "Develop mode: the catalogue API is not reachable, so the services come from the static copy on the catalogue's site."; return get(BASE + "catalogue.json"); });
@@ -175,6 +178,7 @@
       ["Updated by the walk", c.updatedByWalk ? esc((c.updatedByWalk.fields || []).join(", ") + ", " + (c.updatedByWalk.on || "")) + (url(c.updatedByWalk.from) ? ' · <a href="' + esc(url(c.updatedByWalk.from)) + '" target="_blank" rel="noopener">source</a>' : "") : ""], ["Service model", c.serviceModel ? esc(c.serviceModel + " · " + (TIPS[c.serviceModel] || "").split(": ").pop()) : "", "serviceModel"], ["Provider", esc(c.provider), "provider"],
       ["Categories", vals(s.categories.map(function (x) { return x.category; })), "categories"], ["Scientific domains", vals((s.scientificDomains || []).map(function (x) { return x.scientificDomain; })), "scientificDomains"],
       ["For", vals(s.targetUsers || []), "targetUsers"], ["Access", vals((s.accessModes || []).concat(s.orderType ? [s.orderType] : []), " · "), "orderType"],
+      ["Persistent identifier", (s.alternativeIdentifiers || []).filter(isPid).map(function (a) { return '<a href="' + esc(pidHref(a)) + '" target="_blank" rel="noopener">' + esc(a.value) + "</a>"; }).join(", "), "pid"],
       ["Languages", esc((s.languageAvailabilities || []).join(", ")), "languages"], ["EOSC Exchange", c.eoscExchange ? "Yes, shared with EOSC" : "Not (yet) shared with EOSC", "eoscExchange"]
     ];
     var infoBtn = function (k) { return k ? ' <button type="button" class="info-i" data-info="' + k + '" aria-label="About: ' + esc(INFO[k][0]) + '" title="What is this, and why does it matter?">i</button>' : ""; };
@@ -281,6 +285,13 @@
     tagline: ["Tagline", q("Short tagline summarizing the service.") + " At most 80 characters. Optional." + form_("it is shown on the card."), "een"],
     description: ["Description", q("An abstract with a detailed description of the service.") + " Required.", "een"],
     webpage: ["Web page", q("URL of the service’s webpage.") + " Required.", "een"],
+    machines: ["For machines", "What another tool, a catalogue or an agent needs to find and use your service without a person: its persistent identifier, its machine interfaces, and the files to put on your web server under /.well-known/ (SPII Interoperability Guidelines, Part C: G1 and G2).", "own"],
+    pid: ["Persistent identifier (PID)", q("Alternative identifiers of the service.") + " A Handle or DOI that keeps pointing to the service, also when its web address changes; it goes in the EEN record as an alternative identifier. The record behind it follows PIDINST (RDA), read for services. Optional.", "een"],
+    requestPid: ["Ask for a PID", "SURF's PID service mints a Handle for the service once it is in the catalogue: a PID is permanent, so it is minted after a maintainer has checked the description, not from this form. The Handle then appears here and on the card.", "own"],
+    interfaces: ["Machine interfaces", "Each API of the tool: its address, its OpenAPI description (machine-readable) and its documentation (for people). They go into your API catalogue (/.well-known/api-catalog, SPII G1.1) and into the description (G2.4). Optional, but without at least one, the API catalogue has nothing to list.", "own"],
+    mcp: ["MCP server", "The address of the tool's MCP server, if it has one, so that AI agents find the entrance meant for them (SPII G4.2). Optional.", "own"],
+    contracts: ["Data contracts", "The addresses of the tool's data contracts (ODCS YAML files), one per exchange it offers (SPII G3). They are listed in the API catalogue (G1.4). Optional.", "own"],
+    descUrl: ["Where the description goes", "The address where you will publish the service description (the JSON file below). The API catalogue points to it. Default: eosc-service.json at the root of your tool.", "own"],
     launchUrl: ["Start the tool at", "Where a user starts working with the tool, if that is not the web page, for example a login page. It becomes the “Open” button in the catalogue. Optional; not part of the EEN record.", "own"],
     checkAddress: ["Address to check", "The address of the tool itself, where its machine interfaces are: the SPII Interoperability Assessment Tool (3B) looks up the API catalogue and the other well-known addresses relative to it. Without it, 3B checks the root of “Start the tool at”, or else the web page. Optional; not part of the EEN record.", "own"],
     provider: ["Provider", "The organisation that runs the service. Type to search the members of SURF (universities, universities of applied sciences, mbo, umc’s, research institutes and others, as listed on surf.nl); for a member the record also gets its ROR id (catalogue.providerRor). Another organisation can be typed in. Not part of the EEN service record (there, the provider is the catalogue).", "own"],
@@ -369,6 +380,77 @@
       return "<details" + (n ? " open" : "") + "><summary>" + esc(stageLabel(st)) + " (" + ids.length + ")</summary><div class=\"checks\">" + checks("catalogue.practices", ids, keep) + "</div></details>";
     }).join("") || '<p class="hint">Choose a stage first.</p>';
   }
+  // ---------- for machines: the PID, the interfaces and the files for /.well-known/ (SPII 3A G1, G2, G4.2) ----------
+  var SPECS = "https://github.com/EOSC-Lot-1/eosc-service-catalogues-specs/tree/v2.0.0", ODCS = "https://github.com/bitol-io/open-data-contract-standard";
+  var PID_RE = { handle: /^\d+(\.[A-Za-z0-9]+)*\/\S+$/, doi: /^10\.\d{4,9}\/\S+$/ };
+  var otherIds = [], keepIfaces = {};
+  function isPid(a) { return a && (a.type === "handle" || a.type === "doi") && PID_RE[a.type].test(String(a.value || "")); }
+  function pidHref(a) { return (a.type === "doi" ? "https://doi.org/" : "https://hdl.handle.net/") + encodeURI(a.value); }
+  function pidValue() { // as typed, or pasted as a link: https://hdl.handle.net/…, https://doi.org/…, doi:…
+    return $("a-pid").value.trim().replace(/^https?:\/\/(hdl\.handle\.net|(dx\.)?doi\.org)\//i, "").replace(/^(hdl|doi):\s*/i, "");
+  }
+  function pidCheck() {
+    var v = pidValue(), t = $("a-pid-type");
+    if (PID_RE.doi.test(v)) t.value = "doi"; else if (PID_RE.handle.test(v)) t.value = "handle"; // the kind follows the value (a DOI is also a Handle in form)
+    var ok = !v || PID_RE[t.value].test(v);
+    $("a-pid-ask").hidden = !minting || !!v; // a service with a PID needs no new one
+    $("a-pid").setCustomValidity(ok ? "" : t.value === "doi" ? "A DOI starts with 10. and a slash, e.g. 10.1234/abc" : "A Handle is a prefix, a slash and a suffix, e.g. 21.12345/SVC-MY-TOOL");
+    $("a-pid-msg").innerHTML = v && ok ? 'Resolves at <a href="' + esc(pidHref({ type: t.value, value: v })) + '" target="_blank" rel="noopener">' + esc(pidHref({ type: t.value, value: v })) + "</a>" : v ? esc($("a-pid").validationMessage) : "";
+    return ok;
+  }
+  function ifaceRow(a) {
+    a = a || {};
+    var f = function (k, label, ph, type) { return '<label>' + label + '<input data-k="' + k + '"' + (type ? ' type="' + type + '"' : "") + ' placeholder="' + ph + '" value="' + esc(a[k] || "") + '"></label>'; };
+    return '<div class="iface two" data-iface>' + f("href", "API address", "https://your-tool.example.org/api/", "url") + f("serviceDesc", "OpenAPI description", "https://…/openapi.json", "url") +
+      f("serviceDoc", "Documentation", "https://…/docs", "url") + f("title", "Name", "e.g. Search API") + '<p><button type="button" class="ghost small" data-iface-drop>Remove</button></p></div>';
+  }
+  function readIfaces() {
+    return Array.from($("a-ifaces").querySelectorAll("[data-iface]")).map(function (r) {
+      var o = {}; r.querySelectorAll("[data-k]").forEach(function (i) { var v = i.value.trim(); if (v && (i.dataset.k === "title" || url(v))) o[i.dataset.k] = v; }); return o;
+    }).filter(function (o) { return o.href; });
+  }
+  function rootOf(b) { var c = b.catalogue || {}, u = url(c.checkAddress) || url(c.launchUrl) || url((b.service || {}).webpage); try { return u ? new URL(u).origin : ""; } catch (e) { return ""; } }
+  // the files a provider puts on the server of the tool: the API catalogue (RFC 9727), the description it points to, security.txt
+  function wellKnown(b) {
+    var ifc = b.catalogue.interfaces || {}, root = rootOf(b);
+    try { if (url(ifc.apiCatalog)) root = new URL(ifc.apiCatalog).origin; } catch (e) {} // an API catalogue elsewhere stays where it is
+    if (!root) return null;
+    var s = b.service, cat = root + "/.well-known/api-catalog", desc = url(ifc.description) || root + "/eosc-service.json";
+    var top = { anchor: cat }, items = (ifc.apis || []).map(function (a) { return { href: a.href, title: a.title }; });
+    if (url(ifc.mcp)) items.push({ href: ifc.mcp, title: "MCP server" });
+    if (items.length) top.item = items;
+    top.describedby = [{ href: desc, type: "application/json", profile: SPECS, title: "Service description (EOSC service bundle)" }]
+      .concat((ifc.contracts || []).filter(url).map(function (u) { return { href: u, type: "application/yaml", profile: ODCS, title: "Data contract (ODCS)" }; }));
+    if (url(s.webpage)) top["service-doc"] = [{ href: s.webpage, type: "text/html", title: s.name }];
+    var linkset = [top].concat((ifc.apis || []).filter(function (a) { return a.serviceDesc || a.serviceDoc; }).map(function (a) {
+      var e = { anchor: a.href };
+      if (a.serviceDesc) e["service-desc"] = [{ href: a.serviceDesc, type: "application/vnd.oai.openapi+json" }];
+      if (a.serviceDoc) e["service-doc"] = [{ href: a.serviceDoc, type: "text/html" }];
+      return e;
+    }));
+    var bundle = JSON.parse(JSON.stringify(b));
+    bundle.catalogue.interfaces = Object.assign({}, ifc, { apiCatalog: cat, description: desc });
+    var files = [{ name: "api-catalog", where: cat, type: "application/linkset+json", text: JSON.stringify({ linkset: linkset }, null, 2) + "\n" },
+      { name: desc.split("/").pop().split(/[?#]/)[0] || "eosc-service.json", where: desc, type: "application/json", text: JSON.stringify(bundle, null, 2) + "\n" }];
+    var mail = String(s.securityContactEmail || "").replace(/[\r\n\s]/g, "");
+    if (mail) files.push({ name: "security.txt", where: root + "/.well-known/security.txt", type: "text/plain",
+      text: "Contact: mailto:" + mail + "\nExpires: " + new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 19) + "Z\nPreferred-Languages: en\nCanonical: " + root + "/.well-known/security.txt\n" });
+    return { root: root, files: files, apis: linkset.length - 1, head: '<link rel="describedby" href="' + desc + '" type="application/json" profile="' + SPECS + '">\n<link rel="api-catalog" href="/.well-known/api-catalog">' };
+  }
+  function renderWellKnown(b) {
+    var w = wellKnown(b), box = $("a-wellknown"); wkFiles = w ? w.files : [];
+    $("a-descurl").placeholder = w ? w.root + "/eosc-service.json" : "https://your-tool.example.org/eosc-service.json";
+    if (!w) { box.innerHTML = '<p class="hint">Fill in the web page (or the address to check) first: the files are made for the server of your tool.</p>'; return; }
+    var checks = addressFor(b), notes = [];
+    if (!w.apis) notes.push("Add at least one interface with its OpenAPI description or documentation: otherwise the API catalogue lists no interface, and the SPII check (3B) marks G1.1 as not valid.");
+    if (checks.replace(/\/+$/, "") !== w.root) notes.push('The SPII check (3B) looks for these files at ' + esc(checks) + '. <button type="button" class="ghost small" data-use-root>Check ' + esc(w.root) + "/ instead</button>");
+    box.innerHTML = '<p class="label">Files for your web server</p><p class="hint">Put each file at the address shown, on the server of ' + esc(w.root) + '. Serve the API catalogue with the content type <code>application/linkset+json</code>, and all three with <code>Access-Control-Allow-Origin: *</code> so that tools in a browser can read them (G1.8).</p>' +
+      notes.map(function (n) { return '<p class="note">' + n + "</p>"; }).join("") +
+      w.files.map(function (f, i) { return '<div class="wk-file"><div><b>' + esc(f.name) + '</b> → <code>' + esc(f.where) + '</code></div><button type="button" class="outline small" data-wk="' + i + '">Download</button><details><summary>Show</summary><pre>' + esc(f.text) + "</pre></details></div>"; }).join("") +
+      '<div class="wk-file"><div><b>On your home page</b>, in <code>&lt;head&gt;</code></div><details><summary>Show</summary><pre>' + esc(w.head) + "</pre></details></div>" +
+      '<details><summary>Server settings (Apache, nginx)</summary><pre>' + esc('# Apache (.htaccess or the site configuration)\n<Files "api-catalog">\n  ForceType application/linkset+json\n</Files>\n<IfModule mod_headers.c>\n  <FilesMatch "^(api-catalog|security\\.txt|eosc-service\\.json)$">\n    Header set Access-Control-Allow-Origin "*"\n  </FilesMatch>\n</IfModule>\n\n# nginx\nlocation = /.well-known/api-catalog {\n  default_type application/linkset+json;\n  add_header Access-Control-Allow-Origin *;\n}\nlocation ~ ^/(\\.well-known/security\\.txt|eosc-service\\.json)$ {\n  add_header Access-Control-Allow-Origin *;\n}') + "</pre></details>";
+  }
+  var wkFiles = [];
   function toBundle() {
     var b = { service: {}, catalogue: {} };
     Array.from(form.elements).forEach(function (el) {
@@ -381,6 +463,16 @@
       }
       var v = el.value.trim(); if (v) t[k] = LISTS[p] ? v.split(/\s*[,;]\s*/).filter(Boolean) : v;
     });
+    if (!b.catalogue.requestPid) delete b.catalogue.requestPid;
+    var pv = pidValue(), ids = otherIds.filter(function (x) { return !(pv && x && x.value === pv); });
+    if (pv) ids = ids.concat([{ type: $("a-pid-type").value, value: pv }]);
+    if (ids.length) b.service.alternativeIdentifiers = ids;
+    if (pv) delete b.catalogue.requestPid; // it has one
+    var apis = readIfaces(), mcp = url($("a-mcp").value.trim()), contracts = $("a-contracts").value.split(/[\s,;]+/).filter(url), d = url($("a-descurl").value.trim());
+    var ifc = Object.assign({}, keepIfaces);
+    [["apis", apis.length ? apis : null], ["mcp", mcp], ["contracts", contracts.length ? contracts : null], ["description", d]].forEach(function (x) { if (x[1]) ifc[x[0]] = x[1]; else delete ifc[x[0]]; });
+    if ((apis.length || mcp || contracts.length) && !ifc.apiCatalog && rootOf(b)) ifc.apiCatalog = rootOf(b) + "/.well-known/api-catalog";
+    if (Object.keys(ifc).length) b.catalogue.interfaces = ifc;
     var m = members.filter(function (x) { return x.name === b.catalogue.provider; })[0];
     if (m && m.ror) b.catalogue.providerRor = m.ror;
     var st = b.catalogue.landscape || [];
@@ -399,10 +491,18 @@
       if (el.type === "checkbox") el.checked = el.value === "on" ? !!v : (v || []).some(function (x) { return String(wrap ? x[wrap] : x).toUpperCase() === el.value.toUpperCase(); });
       else if (v != null) el.value = Array.isArray(v) ? v.join(", ") : v;
     });
+    var pids = (s.alternativeIdentifiers || []).filter(isPid), mine1 = pids[pids.length - 1];
+    otherIds = (s.alternativeIdentifiers || []).filter(function (a) { return a !== mine1; });
+    $("a-pid-type").value = mine1 ? mine1.type : "handle"; $("a-pid").value = mine1 ? mine1.value : "";
+    var ifc = c.interfaces && typeof c.interfaces === "object" ? c.interfaces : {};
+    keepIfaces = JSON.parse(JSON.stringify(ifc));
+    $("a-ifaces").innerHTML = (Array.isArray(ifc.apis) && ifc.apis.length ? ifc.apis : [{}]).map(ifaceRow).join("");
+    $("a-mcp").value = url(ifc.mcp) || ""; $("a-contracts").value = (Array.isArray(ifc.contracts) ? ifc.contracts.filter(url) : []).join(", "); $("a-descurl").value = url(ifc.description) || "";
+    pidCheck();
     if (!c.filledInOn) $("a-date").value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     touched = !!c.landscape;
     renderStages(c.landscape || []);
-    (c.practices || []).forEach(function (p) { var i = form.querySelector('input[name="catalogue.practices"][value="' + p + '"]'); if (i) i.checked = true; });
+    (c.practices || []).forEach(function (p) { var i = form.querySelector('input[name="catalogue.practices"][value="' + CSS.escape(String(p)) + '"]'); if (i) i.checked = true; });
     renderStages(checked("catalogue.landscape"));
     update();
   }
@@ -424,6 +524,7 @@
     $("a-editing").hidden = !was;
     if (was) $("a-editing").textContent = "You are changing " + was.service.name + (was._local ? " (" + LOCAL[was._local].toLowerCase() + ")" : " from the catalogue") + ". Save keeps your changes in this browser; send them as a GitHub issue to propose them. Clear the form to start a new service.";
     $("json-out").textContent = JSON.stringify(b, null, 2);
+    renderWellKnown(b);
     try { localStorage.setItem(DRAFT, JSON.stringify(b)); } catch (e) { /* private mode */ }
     return b;
   }
@@ -442,7 +543,15 @@
     a.download = (slug(b) || "service") + ".json"; a.click(); URL.revokeObjectURL(a.href);
   }
 
+  $("a-iface-add").addEventListener("click", function () { $("a-ifaces").insertAdjacentHTML("beforeend", ifaceRow()); update(); });
+  $("a-pid-type").addEventListener("change", function () { pidCheck(); update(); });
+  form.addEventListener("click", function (e) {
+    var dr = e.target.closest("[data-iface-drop]"); if (dr) { dr.closest("[data-iface]").remove(); update(); return; }
+    var w = e.target.closest("[data-wk]"); if (w) { var f = wkFiles[+w.dataset.wk]; if (!f) return; var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([f.text], { type: f.type })); a.download = f.name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); return; }
+    if (e.target.closest("[data-use-root]")) { var r = rootOf(toBundle()); if (r) { $("a-check").value = r + "/"; update(); } }
+  });
   form.addEventListener("input", function (e) {
+    if (e.target.id === "a-pid") pidCheck();
     if (e.target.name === "catalogue.landscape") { touched = true; renderStages(checked("catalogue.landscape")); }
     else if (e.target.name === "service.categories") renderStages(checked("catalogue.landscape"));
     if (e.target.type === "checkbox") e.target.setCustomValidity("");

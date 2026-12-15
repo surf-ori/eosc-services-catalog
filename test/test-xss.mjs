@@ -25,10 +25,12 @@ Object.assign(evil.service, {
   accessPolicy: " javascript:window.__xss=6", helpdeskEmail: `x@y.z" onmouseover="window.__xss=7`, logo: JS(8),
   categories: [{ category: X(9), subcategory: X(10) }], scientificDomains: [{ scientificDomain: X(11), scientificSubdomain: X(12) }],
   targetUsers: [X(13)], accessModes: [X(14)], orderType: X(15), languageAvailabilities: [X(16)],
+  alternativeIdentifiers: [{ type: "handle", value: '21.1/"><img/src=x/onerror=window.__xss=37>' }, { type: "doi", value: X(38) }],
 });
 Object.assign(evil.catalogue, {
   launchUrl: JS(17), image: `javascript:window.__xss=18`, provider: X(19), serviceModel: X(20), perspective: X(21),
   landscape: ["store", X(22)], practices: [X(23)],
+  interfaces: { apiCatalog: JS(39), description: JS(40), mcp: JS(41), contracts: [JS(42)], apis: [{ href: "https://tool.example.org/api/", title: X(43), serviceDesc: JS(44), serviceDoc: "https://tool.example.org/docs" }, { href: JS(45) }] },
 });
 const index = { services: [{ slug: "evil", name: X(24), address: X(25), checkedOn: X(26), reachable: false, homeStatus: X(27),
   score: { valid: X(28), checked: X(29), automatic: 20, manual: X(30), criticalValid: X(31), critical: X(32) },
@@ -80,6 +82,22 @@ if (found.links.length) fail("links that are not http(s), mailto or on the page:
 if (found.srcs.length) fail("javascript: or data: sources: " + found.srcs.join(", "));
 if (found.title !== X(1)) fail("the hostile name is not shown as text: " + found.title);
 if (found.cards !== 2) fail("expected 2 cards, found " + found.cards);
+// the form, with the hostile record in it (Edit): the PID, the interfaces and the files for /.well-known/ stay text
+await page.locator('#d-body [data-act="edit"]').click();
+if (!/Fill in the web page/.test(await page.locator("#a-wellknown").innerText())) fail("files were made for a record without an http(s) address");
+await page.evaluate(() => { const i = document.querySelector("#a-check"); i.value = "https://tool.example.org/"; i.dispatchEvent(new Event("input", { bubbles: true })); });
+await page.waitForSelector("#a-wellknown .wk-file", { timeout: 5000 }).catch(() => fail("the files for /.well-known/ were not made"));
+for (const d of await page.locator("#a-wellknown details").all()) await d.evaluate((x) => { x.open = true; });
+const form = await page.evaluate(() => {
+  const onAttrs = [...document.querySelectorAll("*")].flatMap((e) => [...e.attributes].filter((a) => /^on/i.test(a.name)).map((a) => e.tagName + "[" + a.name + "]"));
+  const links = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")).filter((h) => !/^(https?:|mailto:|#|blob:)/.test(h) && /^[a-z][a-z0-9+.-]*:/i.test(h.trim()));
+  const cat = JSON.parse(document.querySelector("#a-wellknown pre").textContent);
+  return { xss: window.__xss, onAttrs, links, imgs: document.querySelectorAll("#a-wellknown img, #f-machines img").length, cat };
+});
+if (form.xss !== undefined) fail("script ran in the form: window.__xss = " + form.xss);
+if (form.onAttrs.length || form.links.length || form.imgs) fail("the form shows hostile markup: " + JSON.stringify(form).slice(0, 300));
+const hrefs = JSON.stringify(form.cat).match(/"href":"[^"]*"/g) || [];
+if (hrefs.some((h) => !/"href":"https?:/.test(h))) fail("the API catalogue made from a hostile record has a link that is not http(s): " + hrefs.join(" "));
 await browser.close();
 console.log((JACKET ? "[SPII 2B jacket] " : "[SURF jacket] ") + (failures ? `${failures} problem(s)` : "ok: hostile service and assessment shown as text, no script, no event handlers, no javascript: or data: links"));
 process.exit(failures ? 1 : 0);

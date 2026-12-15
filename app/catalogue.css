@@ -62,3 +62,12 @@ article.card.local { background: var(--bg-2); } #d-visit { text-decoration: none
 .spii-wheel .w-phase-label { font: 700 12px var(--font-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; fill: var(--foreground); }
 .w-badge rect { fill: var(--card); fill-opacity: .94; stroke: currentColor; stroke-opacity: .35; } .w-badge { color: var(--foreground); } .w-badge text { font: 700 12px var(--font-body, sans-serif); fill: currentColor; }
 dialog header h2 { margin: 0; } dialog dl { margin: var(--space-4) 0; display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); } dialog dd { margin: 0; }
+
+/* For machines: interfaces and the files for /.well-known/ */
+.iface { border: 1px dashed var(--border, #ccc); border-radius: var(--radius-2, 8px); padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2); }
+.iface label { display: block; font-size: var(--fs-caption); }
+.wellknown .wk-file { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--border, #ddd); }
+.wellknown .wk-file details { grid-column: 1 / -1; }
+.wellknown pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-caption); max-height: 24rem; overflow: auto; }
+.wellknown code { overflow-wrap: anywhere; }
+.wellknown .note { font-size: var(--fs-caption); }
