@@ -18,6 +18,12 @@ h1 { font-size: var(--fs-h3); margin: 0 0 var(--space-3); } h2 { font-size: var(
 .assess p { margin: var(--space-2) 0; }
 .as-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--border-1, #d9d4c3); max-width: 320px; }
 .as-bar span { display: block; height: 100%; }
+.as-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: var(--space-3); align-items: start; padding: var(--space-3) 0; border-top: 1px solid var(--border-1, #d9d4c3); }
+.as-row:first-of-type { border-top: 0; }
+.as-row p { margin: var(--space-1) 0; } .as-act { align-self: center; }
+.tag.done { color: var(--status-success, #1f7a4d); font-weight: var(--weight-semibold); }
+.badges { display: inline-flex; gap: 2px; margin-inline-start: var(--space-2); vertical-align: -3px; }
+@media (max-width: 560px) { .as-row { grid-template-columns: 22px minmax(0, 1fr); } .as-act { grid-column: 2; } }
 .as-valid { background: #1f7a4d; } .as-invalid { background: #9a6700; } .as-not-found { background: #b3261e; } .as-not-applicable { background: #8a938b; } .as-not-checked { background: repeating-linear-gradient(135deg, #8a938b 0 3px, transparent 3px 6px); }
 #f-start .group { margin: var(--space-1) 0 0; } #f-start .group input { margin: 0; }
 #add-form[data-check] [data-todo] { background: var(--bg-accent-soft); outline: 2px solid var(--fg-accent); outline-offset: 3px; border-radius: var(--radius-sm); }
