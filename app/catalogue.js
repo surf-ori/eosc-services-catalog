@@ -10,7 +10,7 @@
    Put into the element #catalogue-app.
    Embedded in SPII's one app (the 1B page): window.CATALOGUE.embed = { open(bundle, step), saved(bundle), next(step), ready(api) }.
    The app then owns the address bar: no hash routing here; it shows the list or the form through api (list(), form(bundle),
-   bundle(id), show("list"|"add"), mode()) and hears back when a provider opens, saves or goes on with a service. */
+   bundle(id), show("list"|"add"), reload(), mode()) and hears back when a provider opens, saves or goes on with a service. */
 (function () {
   "use strict";
   var script = document.currentScript;
@@ -824,6 +824,7 @@
       form: function (b) { delete form.dataset.check; say(""); fill(b ? clean(b) : { service: { languageAvailabilities: ["EN"] } }); show("add"); },
       bundle: function (id) { var b = services.filter(function (x) { return x.id === id; })[0]; return b ? clean(b) : null; },
       show: show,
+      reload: function () { merge(); render(); }, // after the app changed this browser's own services (eosc-catalogue.mine.v1)
       mode: function () { return mode; }
     });
   });

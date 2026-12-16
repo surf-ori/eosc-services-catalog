@@ -66,6 +66,8 @@ await page.click('#a-next [data-next="interop"]');
 check("a next step: next('interop')", (await page.evaluate(() => calls.slice(-1)[0])).join() === "next,interop");
 const id = calls.find((c) => c[0] === "saved")[1];
 check("api.bundle(id) gives the saved service", (await page.evaluate((x) => api.bundle(x) && api.bundle(x).service.name, id)) === "Embedded <b>one</b>");
+await page.evaluate((x) => { const l = JSON.parse(localStorage.getItem("eosc-catalogue.mine.v1")); l.find((b) => b.id === x).service.description = "Changed by the app"; localStorage.setItem("eosc-catalogue.mine.v1", JSON.stringify(l)); api.reload(); }, id);
+check("api.reload() takes this browser's own services again", (await page.evaluate((x) => api.bundle(x).service.description, id)) === "Changed by the app");
 await page.click("#own-info");
 check("the jacket's own (i) is not the catalogue's", await page.locator("#cat-info-pop").isHidden());
 check("no hash written at all", (await hash()) === "#mine");
