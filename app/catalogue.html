@@ -5,6 +5,10 @@
     <section aria-labelledby="q1">
       <h2 id="q1">Where are you in your research? <button type="button" class="info-i" data-info="wheel" aria-label="About the research lifecycle wheel" title="What is this wheel?">i</button></h2>
       <div class="chips" id="phases"></div>
+      <div class="wheel-views" id="wheel-views" role="group" aria-label="What the wheel shows"><span class="hint">The wheel shows</span>
+        <button type="button" data-wview="services" aria-pressed="true">Services</button><button type="button" data-wview="principles" aria-pressed="false">Principles alignment</button><button type="button" data-wview="interop" aria-pressed="false">Interoperability</button>
+        <button type="button" class="info-i" data-info="levels" aria-label="About: the levels on the wheel" title="What are these levels?">i</button></div>
+      <div class="wheel-legend" id="wheel-legend" hidden></div>
       <svg class="spii-wheel" id="wheel" viewBox="-480 -480 960 960" role="img" aria-label="Research lifecycle: choose a stage"></svg>
     </section>
     <section aria-labelledby="q2">
@@ -15,6 +19,8 @@
         <select id="f-model" aria-label="Service model"><option value="">All service models</option><option>SaaS</option><option>PaaS</option><option>IaaS</option></select>
         <select id="f-persp" aria-label="Perspective"><option value="">Researcher-facing and enabling</option><option value="researcher-facing">Researcher-facing</option><option value="enabling">Enabling</option></select>
         <select id="f-provider" aria-label="Provider"><option value="">All providers</option></select>
+        <select id="f-align" aria-label="Principles alignment"><option value="">Any principles alignment</option><option value="high">Principles: high (75% or more)</option><option value="medium">Principles: medium (50–74%)</option><option value="low">Principles: low (under 50%)</option><option value="none">Principles: not assessed</option></select>
+        <select id="f-interop" aria-label="Interoperability"><option value="">Any interoperability</option><option value="high">Interoperability: high (75% or more)</option><option value="medium">Interoperability: medium (50–74%)</option><option value="low">Interoperability: low (under 50%)</option><option value="none">Interoperability: not assessed</option></select>
       </div>
       <p id="count" class="muted" aria-live="polite"></p>
       <div class="cards" id="cards"></div>
@@ -85,6 +91,12 @@
         <div data-field><label for="a-accpol" data-info="accessPolicy">Access policy</label><input id="a-accpol" name="service.accessPolicy" type="url" placeholder="https://"></div>
       </div>
       <label><input type="checkbox" name="catalogue.eoscExchange"> Propose it for the EOSC Exchange (shared with the European Open Science Cloud)</label><span data-info="eoscExchange"></span>
+    </fieldset>
+    <fieldset id="f-principles">
+      <legend data-info="alignment">Principles alignment (SPII 1B)</legend>
+      <p class="hint">Assessed your service against the principles in the <a href="https://surf-ori.github.io/spii-1b-principles-alignment-tool/" target="_blank" rel="noopener">SPII 1B tool</a>? Add the result, so researchers see it on the wheel and can filter on it. Only the score goes into the record, not your answers.</p>
+      <p id="a-pr-now" class="note"></p>
+      <p class="pr-actions"><button type="button" class="outline small" id="a-pr-take">Take it from 1B (in this browser)</button> <button type="button" class="outline small" id="a-pr-import">Import a joint summary (JSON)</button> <button type="button" class="ghost small" id="a-pr-drop" hidden>Remove it</button><input type="file" id="a-pr-file" accept="application/json,.json" hidden></p>
     </fieldset>
     <fieldset id="f-machines">
       <legend data-info="machines">For machines: PID, interfaces and /.well-known/</legend>

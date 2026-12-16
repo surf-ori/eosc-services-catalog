@@ -96,3 +96,13 @@ def test_a_bad_part_for_machines_is_refused(change):
         b["service"]["alternativeIdentifiers"] = [{"type": "handle", "value": pid_value}]
     with pytest.raises(ValueError):
         add_service.check(add_service.parse(issue(b)))
+
+
+def test_a_principles_alignment_is_kept_when_sound_and_refused_otherwise():
+    good = {"framework": "posi", "title": "POSI v2.0", "score": 63.5, "answered": 20, "total": 23, "assessedOn": "2026-12-16"}
+    _, out = add_service.check(add_service.parse(issue(example(principles=good))))
+    assert out["catalogue"]["principles"] == good
+    for bad in [{"score": 120}, {"score": "63"}, {"score": True}, {"score": 50, "answered": 30, "total": 23}, {"score": 50, "framework": "<x>"},
+                {"score": 50, "notes": "my answers"}, {"score": 50, "assessedOn": "yesterday"}, "63%"]:
+        with pytest.raises(ValueError):
+            add_service.check(add_service.parse(issue(example(principles=bad))))

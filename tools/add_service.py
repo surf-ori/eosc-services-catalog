@@ -54,6 +54,20 @@ def interfaces_ok(i) -> bool:
     return all(http(x) for x in links)
 
 
+def principles_ok(p) -> bool:
+    """catalogue.principles: the score of a 1B alignment (0-100), what was answered, the framework, the date."""
+    if p is None:
+        return True
+    if not isinstance(p, dict) or set(p) - {"framework", "title", "score", "answered", "total", "assessedOn"}:
+        return False
+    score, a, t = p.get("score"), p.get("answered", 0), p.get("total", 0)
+    return (isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100
+            and isinstance(a, int) and isinstance(t, int) and 0 <= a <= t
+            and bool(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", str(p.get("framework", "posi"))))
+            and isinstance(p.get("title", ""), str) and len(p.get("title", "")) <= 120
+            and bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(p.get("assessedOn", "2026-01-01")))))
+
+
 def check(bundle: dict) -> tuple[str, dict]:
     """The slug and the bundle, with both ids set (kept for an existing service, else from the name). Raises ValueError on bad input."""
     service, cat = bundle.get("service") or {}, bundle.get("catalogue") or {}
@@ -79,6 +93,7 @@ def check(bundle: dict) -> tuple[str, dict]:
         (all(isinstance(x, str) for x in cat.get("landscape", [])), "catalogue.landscape must be a list of stage ids."),
         (all(re.fullmatch(r"p\d{3}", str(x)) for x in cat.get("practices", [])), "catalogue.practices must be ids such as p103."),
         (isinstance(cat.get("requestPid", False), bool), "catalogue.requestPid must be true or false."),
+        (principles_ok(cat.get("principles")), "catalogue.principles must be a 1B score: {framework, title, score 0-100, answered, total, assessedOn}."),
         (interfaces_ok(cat.get("interfaces")), "catalogue.interfaces must hold http(s) links only (apiCatalog, description, mcp, contracts, apis)."),
         (all(re.fullmatch(PID[str(a.get("type")).lower()], str(a.get("value", ""))) for a in service.get("alternativeIdentifiers") or []
              if str(a.get("type", "")).lower() in PID), "service.alternativeIdentifiers: a Handle or DOI that is not one (e.g. 21.12345/X or 10.1234/x)."),
