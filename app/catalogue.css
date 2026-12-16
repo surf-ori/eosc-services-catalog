@@ -86,3 +86,7 @@ dialog header h2 { margin: 0; } dialog dl { margin: var(--space-4) 0; display: g
 .w-badge[data-vocab="lvl-low"] { color: light-dark(#B3261E, #ff8a80); } .w-badge[data-vocab="lvl-none"] { color: light-dark(#5f6660, #b8bfb9); }
 .w-badge[data-vocab^="lvl-"] rect { stroke-opacity: .9; stroke-width: 1.5; }
 .pr-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* after saving, in the SPII jacket: the next steps of the providers' route */
+.next-steps { border: 1px solid var(--border-1, #ccc); border-left: 4px solid var(--bg-accent, #333); border-radius: var(--radius-2, 8px); padding: var(--space-3) var(--space-4); margin: var(--space-3) 0; }
+.next-steps p { margin: 0 0 var(--space-2); } .next-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }

@@ -82,8 +82,7 @@
     if (!J || !b || !b.id) return null;
     var st = J.start(journeyService(b));
     if (st) {
-      J.mark("describe", !!(b.service.name && b.service.description && url(b.service.webpage)));
-      J.mark("map", !!((b.catalogue || {}).landscape || []).length);
+      J.mark("describe", !!(b.service.name && b.service.description && url(b.service.webpage))); // describing includes its place on the landscape
     }
     return st;
   }
@@ -548,6 +547,7 @@
     return { id: id, service: b.service, catalogue: b.catalogue };
   }
   function fill(b) {
+    if ($("a-next")) $("a-next").hidden = true; // the next steps belong to a saved description
     var start = [$("a-pick").value, $("a-url").value];
     form.reset(); $("a-pick").value = start[0]; $("a-url").value = start[1]; b = b || {}; var s = b.service || {}, c = b.catalogue || {};
     editing = services.some(function (x) { return x.id === b.id; }) ? b.id : ""; // an existing service keeps its id, also when renamed
@@ -660,21 +660,30 @@
   function readPage(u) {
     if (!/^https?:\/\//.test(u)) { say(""); $("a-todo").textContent = "Give an address that starts with http:// or https://."; return; }
     $("a-todo").textContent = "Reading " + u + " …";
+    // another page than that of the service being changed starts a new service: only the classification carries over,
+    // never its id, PID, principles alignment, interfaces or addresses (else one service would get another's identity)
+    var was = editing && services.filter(function (x) { return x.id === editing; })[0], other = !!(was && url(was.service.webpage) !== u);
+    var fresh = function (b) {
+      if (!other) return b;
+      var keep = function (o, ks) { var r = {}; ks.split(" ").forEach(function (k) { if (o[k] != null) r[k] = o[k]; }); return r; };
+      return { service: keep(b.service, "categories scientificDomains targetUsers trl orderType languageAvailabilities accessModes"),
+               catalogue: keep(b.catalogue, "landscape practices serviceModel filledInBy filledInOn") };
+    };
     var apply = function (d, how) {
       // a new page replaces what the previous page said; the classification stays
-      var b = toBundle(), s = d.service || {}, page = "name abbreviation tagline description webpage logo tags helpdeskEmail securityContactEmail userManual termsOfUse privacyPolicy accessPolicy".split(" ");
+      var b = fresh(toBundle()), s = d.service || {}, page = "name abbreviation tagline description webpage logo tags helpdeskEmail securityContactEmail userManual termsOfUse privacyPolicy accessPolicy".split(" ");
       page.forEach(function (k) { delete b.service[k]; });
       Object.keys(s).forEach(function (k) { b.service[k] = s[k]; });
       var c = d.catalogue || {};
       if (c.provider) b.catalogue.provider = c.provider;
       if (c.image) b.catalogue.image = c.image; else delete b.catalogue.image;
       fill(b); form.dataset.check = "1"; todo();
-      $("a-todo").textContent = (Object.keys(s).length + (c.image ? 1 : 0)) + " fields filled in " + how + ". " + $("a-todo").textContent;
+      $("a-todo").textContent = (other ? "A new service (" + was.service.name + " stays as it was). " : "") + (Object.keys(s).length + (c.image ? 1 : 0)) + " fields filled in " + how + ". " + $("a-todo").textContent;
     };
     get(API + "/scrape?url=" + encodeURIComponent(u), 20000).then(function (d) { apply(d, "from the page"); }).catch(function (e) {
       if (e.detail) { $("a-todo").textContent = e.detail; return; }
       if (surfPages[u]) apply(surfPages[u], "from the stored copy of SURF's page (develop mode: the API is not online yet)");
-      else { var b = toBundle(); b.service.webpage = u; fill(b); form.dataset.check = "1"; todo(); $("a-todo").textContent = "Develop mode: the API that reads pages is not online yet, so only the SURF services in the list can be filled in. " + $("a-todo").textContent; }
+      else { var b = fresh(toBundle()); b.service.webpage = u; fill(b); form.dataset.check = "1"; todo(); $("a-todo").textContent = "Develop mode: the API that reads pages is not online yet, so only the SURF services in the list can be filled in. " + $("a-todo").textContent; }
     });
   }
   $("a-pick").addEventListener("change", function () { if (this.value) { $("a-url").value = this.value; readPage(this.value); } });
@@ -694,10 +703,22 @@
   $("a-save").addEventListener("click", function () {
     var name = $("a-name"); if (!name.value.trim()) { name.reportValidity(); return; }
     var b = update(); keepMine(mine().filter(function (x) { return x.id !== b.id; }).concat([b])); merge(); render(); fill(b);
-    journey(b); // in the SPII jacket: this is the infrastructure being assessed
+    var shown = services.filter(function (x) { return x.id === b.id; })[0] || b; // with its stages (from the categories when not chosen)
+    journey(shown); // in the SPII jacket: this is the infrastructure being assessed
     var t = "It is in the catalogue for you only (" + LOCAL[services.filter(function (x) { return x.id === b.id; })[0]._local].toLowerCase() + "). Send it as a GitHub issue to share it.";
     say("Saved in this browser. " + t); if (window.ot && ot.toast) ot.toast(t, "Saved in this browser", { variant: "success" });
+    nextSteps(shown);
   });
+  // in the SPII jacket, after saving: the next steps of the providers' route, for this infrastructure
+  function nextSteps(b) {
+    var box = $("a-next"); if (!box) return;
+    var to = J ? J.links(journeyService(b)) : {}, done = (J && J.get() && J.get().done) || {};
+    box.hidden = !(to.align && to.check);
+    if (box.hidden) return;
+    var step = function (k, n, label, tool) { return '<a class="button"' + (done[k] ? ' data-variant="secondary"' : '') + ' href="' + esc(to[k]) + '">' + (done[k] ? "✓ " : "") + n + ". " + esc(label) + " (" + tool + ") →</a>"; };
+    box.innerHTML = '<p><b>Next, for ' + esc(b.service.name) + ':</b> the other two steps of the route. Your description stays here.</p><div class="next-row">' +
+      step("align", 2, "Align it to the principles", "1B") + step("check", 3, "Assess its interoperability", "3B") + "</div>";
+  }
   // Edit, Duplicate and Remove in a service's dialog
   $("d-body").addEventListener("click", function (e) {
     var act = (e.target.closest("[data-act]") || {}).dataset; if (!act) return;
