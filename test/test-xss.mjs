@@ -30,6 +30,7 @@ Object.assign(evil.service, {
 Object.assign(evil.catalogue, {
   launchUrl: JS(17), image: `javascript:window.__xss=18`, provider: X(19), serviceModel: X(20), perspective: X(21),
   landscape: ["store", X(22)], practices: [X(23)],
+  principles: { framework: X(46), title: X(47), score: 80, answered: X(48), total: 23, assessedOn: X(49) },
   interfaces: { apiCatalog: JS(39), description: JS(40), mcp: JS(41), contracts: [JS(42)], apis: [{ href: "https://tool.example.org/api/", title: X(43), serviceDesc: JS(44), serviceDoc: "https://tool.example.org/docs" }, { href: JS(45) }] },
 });
 const index = { services: [{ slug: "evil", name: X(24), address: X(25), checkedOn: X(26), reachable: false, homeStatus: X(27),

@@ -47,7 +47,7 @@
   var url = function (u) { return /^https?:\/\//.test(u || "") ? u : ""; };
   var term = function (v) { return String(v || "").split("-").slice(1).join("-").replace(/_/g, " "); };
   var $ = function (id) { return document.getElementById(id); };
-  var state = { stage: "", phase: "", practice: "" }, services = [], fromApi = [], model = null, practices = {};
+  var state = { stage: "", phase: "", practice: "", view: "services" }, services = [], fromApi = [], model = null, practices = {};
   // services saved in this browser only (Save), shown with the API's; one with an API service's id is an edit of it
   var mine = function () { try { return JSON.parse(localStorage.getItem(MINE)) || []; } catch (e) { return []; } };
   var keepMine = function (list) { try { localStorage.setItem(MINE, JSON.stringify(list)); } catch (e) { /* private mode */ } };
@@ -95,6 +95,40 @@
   var supports = function (c, pid) { return (c.practices || []).length ? c.practices.indexOf(pid) >= 0 : c.landscape.indexOf(practices[pid].stage) >= 0; };
 
   // ---------- catalogue ----------
+  // ---------- levels: the principles alignment (catalogue.principles, from SPII 1B) and the interoperability (SPII 3B's weekly check) ----------
+  // high: 75% or more, medium: 50-74%, low: under 50%; none: not assessed (yet)
+  var LEVELS = [["high", "High (75% or more)", '<path d="M5 12.5l4.5 4.5L19 7.5"/>'], ["medium", "Medium (50–74%)", '<path d="M6 12h12"/>'],
+    ["low", "Low (under 50%)", '<path d="M7 7l10 10M17 7L7 17"/>'], ["none", "Not assessed", '<circle cx="12" cy="12" r="2.5" fill="currentColor"/>']];
+  var VIEWS = { principles: "Principles alignment", interop: "Interoperability" };
+  var interopBy = {}; // slug -> { pct, valid, checked, checkedOn }, from SPII 3B's index
+  function band(pct) { return typeof pct !== "number" || !isFinite(pct) ? "none" : pct >= 75 ? "high" : pct >= 50 ? "medium" : "low"; }
+  function alignOf(b) { var p = b.catalogue.principles; return p && typeof p === "object" && typeof p.score === "number" && p.score >= 0 && p.score <= 100 ? p : null; }
+  function pctOf(b, view) { if (view === "principles") { var p = alignOf(b); return p ? p.score : null; } var a = interopBy[slug(b)]; return a ? a.pct : null; }
+  function levelOf(b, view) { return band(pctOf(b, view)); }
+  function levelLabel(k) { return (LEVELS.filter(function (l) { return l[0] === k; })[0] || LEVELS[3])[1]; }
+  function levelTag(b, view) {
+    var k = levelOf(b, view), pct = pctOf(b, view);
+    return '<span class="tag lvl lvl-' + k + '" title="' + esc(VIEWS[view] + ": " + levelLabel(k) + (view === "principles" && alignOf(b) ? ", " + (alignOf(b).title || alignOf(b).framework) + " in SPII 1B" : view === "interop" && k !== "none" ? ", the share of SPII 3B's automatic checks found valid" : "")) + '">' +
+      esc((view === "principles" ? "Principles" : "Interoperability") + ": " + (k === "none" ? "not assessed" : k + " (" + Math.round(pct) + "%)")) + "</span>";
+  }
+  function assessIndex() { return assessIdx || (assessIdx = fetch(ASSESS_URL, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })); }
+  function loadInterop() {
+    assessIndex().then(function (idx) {
+      (idx && Array.isArray(idx.services) ? idx.services : []).forEach(function (a) {
+        if (!a || typeof a.slug !== "string") return;
+        var sc = a.score || {}, v = Number(sc.valid) || 0, c = Number(sc.checked) || 0;
+        interopBy[a.slug] = c > 0 ? { pct: 100 * Math.min(v, c) / c, valid: v, checked: c, checkedOn: String(a.checkedOn || "").slice(0, 10) } : null;
+      });
+      render();
+    }).catch(function () { assessIdx = null; });
+  }
+  function legend() {
+    var box = $("wheel-legend"), v = state.view;
+    document.querySelectorAll("#wheel-views [data-wview]").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.wview === v)); });
+    box.hidden = v === "services"; if (v === "services") return;
+    box.innerHTML = LEVELS.map(function (l) { return '<span class="lvl-key lvl-' + l[0] + '"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' + l[2] + "</svg>" + esc(l[1]) + "</span>"; }).join("") +
+      '<span class="hint">' + (v === "principles" ? "The alignment score from SPII 1B, as published with the service." : "The share of SPII 3B's automatic checks found valid, from its weekly check.") + " Each badge counts the services of that stage at that level.</span>";
+  }
   function matches(b) {
     var c = b.catalogue, s = b.service, q = $("q").value.trim().toLowerCase(), stages = model ? chosenStages() : null;
     return (!stages || c.landscape.some(function (x) { return stages.indexOf(x) >= 0; })) &&
@@ -102,6 +136,8 @@
       (!$("f-model").value || c.serviceModel === $("f-model").value) &&
       (!$("f-persp").value || c.perspective === $("f-persp").value) &&
       (!$("f-provider").value || c.provider === $("f-provider").value) &&
+      (!$("f-align").value || levelOf(b, "principles") === $("f-align").value) &&
+      (!$("f-interop").value || levelOf(b, "interop") === $("f-interop").value) &&
       (!q || [s.name, s.tagline, s.description].concat(s.tags || [], s.categories.map(function (x) { return term(x.category); })).join(" ").toLowerCase().indexOf(q) >= 0);
   }
   function render() {
@@ -113,7 +149,8 @@
       return '<article class="card' + (b._local ? " local" : "") + '" tabindex="0" data-id="' + esc(slug(b)) + '">' + picture(b) + "<h3>" + esc(s.name) + "</h3><p>" + esc(s.tagline || "") + '</p><div class="tags">' +
         c.landscape.map(function (x) { return '<span class="tag stage" title="' + esc("Research lifecycle stage. " + ((model && model.byId[x] && model.byId[x].def) || "")) + '">' + esc(stageLabel(x)) + "</span>"; }).join("") +
         '<span class="tag" title="' + esc(TIPS[c.serviceModel] || "Service model") + '">' + esc(c.serviceModel) + '</span><span class="tag" title="Provider: the organisation that runs the service">' + esc(c.provider) + "</span>" +
-        (c.eoscExchange ? '<span class="tag" title="In the EOSC Exchange: researchers all over Europe can find it through the EOSC EU Node">EOSC</span>' : "") + (b._local ? localTag(b._local) : "") + "</div></article>";
+        (c.eoscExchange ? '<span class="tag" title="In the EOSC Exchange: researchers all over Europe can find it through the EOSC EU Node">EOSC</span>' : "") + (b._local ? localTag(b._local) : "") +
+        (state.view === "principles" || $("f-align").value ? levelTag(b, "principles") : "") + (state.view === "interop" || $("f-interop").value ? levelTag(b, "interop") : "") + "</div></article>";
     }).join("") || '<p class="muted">No services match. Try another stage or practice, or clear the search. Missing a tool? <a href="#add">Add your tool</a>.</p>';
     if (model) { drawWheel(); practiceButtons(); }
   }
@@ -143,14 +180,20 @@
   function drawWheel() {
     var counts = {};
     services.forEach(function (b) { b.catalogue.landscape.forEach(function (x) { counts[x] = (counts[x] || 0) + 1; }); });
-    var badges = {};
-    Object.keys(counts).forEach(function (k) { badges[k] = [{ svg: '<rect x="3" y="3" width="18" height="18" rx="3"/>', count: counts[k], label: "Services" }]; });
+    var badges = {}, per = {}, v = state.view;
+    if (v === "services") Object.keys(counts).forEach(function (k) { badges[k] = [{ svg: '<rect x="3" y="3" width="18" height="18" rx="3"/>', count: counts[k], label: "Services" }]; });
+    else { // per stage, a badge for each level: how many of its services are at that level
+      services.forEach(function (b) { var lv = levelOf(b, v); b.catalogue.landscape.forEach(function (x) { per[x] = per[x] || {}; per[x][lv] = (per[x][lv] || 0) + 1; }); });
+      Object.keys(per).forEach(function (k) { badges[k] = LEVELS.filter(function (l) { return per[k][l[0]]; }).map(function (l) { return { id: "lvl-" + l[0], svg: l[2], count: per[k][l[0]], label: VIEWS[v] + ", " + l[1] }; }); });
+    }
+    legend();
     $("wheel").innerHTML = SPIIWheel.draw(model, { r0: 150, r1: 380, badges: badges });
     var WHEEL = "The research lifecycle: the stages of research, before, during and after. Click a stage to see the services and open science practices for it; click it again to see everything.";
     $("wheel").insertAdjacentHTML("afterbegin", "<title>" + esc(WHEEL) + "</title>");
     $("wheel").querySelectorAll(".w-slice").forEach(function (g) {
       var id = g.dataset.id, n = counts[id] || 0, def = model.byId[id] && model.byId[id].def;
-      g.insertAdjacentHTML("afterbegin", "<title>" + esc(stageLabel(id) + (def ? ": " + def : "") + "\n\n" + (n ? n + " service" + (n > 1 ? "s" : "") + " for this stage. " : "No services for this stage yet. ") +
+      var lv = v !== "services" && per[id] ? "\n" + VIEWS[v] + ": " + LEVELS.filter(function (l) { return per[id][l[0]]; }).map(function (l) { return per[id][l[0]] + " " + l[1].toLowerCase(); }).join(", ") + ". " : "";
+      g.insertAdjacentHTML("afterbegin", "<title>" + esc(stageLabel(id) + (def ? ": " + def : "") + "\n\n" + (n ? n + " service" + (n > 1 ? "s" : "") + " for this stage. " : "No services for this stage yet. ") + lv +
         (id === state.stage ? "Click to show all services again." : "Click to show the services and open science practices for this stage.")) + "</title>");
       g.classList.toggle("is-selected", g.dataset.id === state.stage);
       g.classList.toggle("is-empty", !counts[g.dataset.id]);
@@ -178,6 +221,7 @@
       ["Updated by the walk", c.updatedByWalk ? esc((c.updatedByWalk.fields || []).join(", ") + ", " + (c.updatedByWalk.on || "")) + (url(c.updatedByWalk.from) ? ' · <a href="' + esc(url(c.updatedByWalk.from)) + '" target="_blank" rel="noopener">source</a>' : "") : ""], ["Service model", c.serviceModel ? esc(c.serviceModel + " · " + (TIPS[c.serviceModel] || "").split(": ").pop()) : "", "serviceModel"], ["Provider", esc(c.provider), "provider"],
       ["Categories", vals(s.categories.map(function (x) { return x.category; })), "categories"], ["Scientific domains", vals((s.scientificDomains || []).map(function (x) { return x.scientificDomain; })), "scientificDomains"],
       ["For", vals(s.targetUsers || []), "targetUsers"], ["Access", vals((s.accessModes || []).concat(s.orderType ? [s.orderType] : []), " · "), "orderType"],
+      ["Principles alignment", alignOf(b) ? esc((alignOf(b).title || alignOf(b).framework || "") + ": " + Math.round(alignOf(b).score) + "%" + (alignOf(b).total ? " (" + (Number(alignOf(b).answered) || 0) + " of " + (Number(alignOf(b).total) || 0) + " principles answered)" : "") + (alignOf(b).assessedOn ? ", " + alignOf(b).assessedOn : "")) : "", "alignment"],
       ["Persistent identifier", (s.alternativeIdentifiers || []).filter(isPid).map(function (a) { return '<a href="' + esc(pidHref(a)) + '" target="_blank" rel="noopener">' + esc(a.value) + "</a>"; }).join(", "), "pid"],
       ["Languages", esc((s.languageAvailabilities || []).join(", ")), "languages"], ["EOSC Exchange", c.eoscExchange ? "Yes, shared with EOSC" : "Not (yet) shared with EOSC", "eoscExchange"]
     ];
@@ -207,7 +251,7 @@
     var head = '<h3>How it works with other tools <button type="button" class="info-i" data-info="assessment" aria-label="About: the SPII assessments" title="What is this?">i</button></h3>';
     if (b._local && b._local !== "edited") { box.innerHTML = head + '<p class="muted small">Once the service is in the catalogue, the SPII Interoperability Assessment Tool checks it every week.</p>'; return; }
     box.innerHTML = head + '<p class="muted small">Loading the assessment…</p>';
-    (assessIdx || (assessIdx = fetch(ASSESS_URL, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })))
+    assessIndex()
       .then(function (idx) {
         if ($("d-body").dataset.id !== b.id) return;
         var a = idx.services.filter(function (x) { return x.slug === id; })[0];
@@ -285,6 +329,8 @@
     tagline: ["Tagline", q("Short tagline summarizing the service.") + " At most 80 characters. Optional." + form_("it is shown on the card."), "een"],
     description: ["Description", q("An abstract with a detailed description of the service.") + " Required.", "een"],
     webpage: ["Web page", q("URL of the service’s webpage.") + " Required.", "een"],
+    levels: ["The levels on the wheel", "Principles alignment: the score a provider got in the SPII Principles Alignment Assessment Tool (1B, POSI with the SPII principles), published with the service. Interoperability: the share of the automatic checks of the SPII Interoperability Assessment Tool (3B) that found something valid, from its weekly check. High is 75% or more, medium 50 to 74%, low under 50%. A service without a published alignment, or not checked yet, counts as not assessed. Both are self-assessments and automatic checks: a start for a conversation, not a verdict.", "own"],
+    alignment: ["Principles alignment", "The score of the service in the SPII Principles Alignment Assessment Tool (1B): POSI with the SPII principles. Take it from 1B in this browser, or import the joint summary a 1B user exported. Only the score, the number of principles answered and the date go into the record; the answers stay with you. Optional.", "own"],
     machines: ["For machines", "What another tool, a catalogue or an agent needs to find and use your service without a person: its persistent identifier, its machine interfaces, and the files to put on your web server under /.well-known/ (SPII Interoperability Guidelines, Part C: G1 and G2).", "own"],
     pid: ["Persistent identifier (PID)", q("Alternative identifiers of the service.") + " A Handle or DOI that keeps pointing to the service, also when its web address changes; it goes in the EEN record as an alternative identifier. The record behind it follows PIDINST (RDA), read for services. Optional.", "een"],
     requestPid: ["Ask for a PID", "SURF's PID service mints a Handle for the service once it is in the catalogue: a PID is permanent, so it is minted after a maintainer has checked the description, not from this form. The Handle then appears here and on the card.", "own"],
@@ -451,6 +497,25 @@
       '<details><summary>Server settings (Apache, nginx)</summary><pre>' + esc('# Apache (.htaccess or the site configuration)\n<Files "api-catalog">\n  ForceType application/linkset+json\n</Files>\n<IfModule mod_headers.c>\n  <FilesMatch "^(api-catalog|security\\.txt|eosc-service\\.json)$">\n    Header set Access-Control-Allow-Origin "*"\n  </FilesMatch>\n</IfModule>\n\n# nginx\nlocation = /.well-known/api-catalog {\n  default_type application/linkset+json;\n  add_header Access-Control-Allow-Origin *;\n}\nlocation ~ ^/(\\.well-known/security\\.txt|eosc-service\\.json)$ {\n  add_header Access-Control-Allow-Origin *;\n}') + "</pre></details>";
   }
   var wkFiles = [];
+  // the principles alignment of the service: from 1B's part of the joint summary (this browser) or an imported summary
+  var principlesVal = null;
+  function cleanAlign(f, on) { // only what goes into the record: the score, what was answered, the framework, the date
+    if (!f || typeof f !== "object" || typeof f.score !== "number" || !isFinite(f.score) || f.score < 0 || f.score > 100) return null;
+    var o = { framework: /^[a-z0-9][a-z0-9-]{0,40}$/.test(String(f.id || f.framework || "")) ? String(f.id || f.framework) : "posi", title: String(f.title || "").slice(0, 120), score: Math.round(f.score * 10) / 10 };
+    var a = parseInt(f.answered, 10), t = parseInt(f.total, 10); if (t > 0 && a >= 0 && a <= t) { o.answered = a; o.total = t; }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(on || f.assessedOn || ""))) o.assessedOn = String(on || f.assessedOn);
+    return o;
+  }
+  function alignFrom(part) { // POSI (with the SPII principles) first, else the first principles framework with a score
+    var fws = part && Array.isArray(part.frameworks) ? part.frameworks.filter(function (f) { return f && !/^spii-interop/.test(String(f.id)); }) : [];
+    var f = fws.filter(function (x) { return x.id === "posi"; })[0] || fws.filter(function (x) { return typeof x.score === "number"; })[0];
+    return cleanAlign(f, part && part.report && part.report.assessedOn);
+  }
+  function showAlign() {
+    var p = principlesVal;
+    $("a-pr-now").textContent = p ? "In the record: " + (p.title || p.framework) + ", " + Math.round(p.score) + "%" + (p.total ? " (" + p.answered + " of " + p.total + " principles answered)" : "") + (p.assessedOn ? ", " + p.assessedOn : "") + ". On the wheel: " + levelLabel(band(p.score)).toLowerCase() + "." : "No principles alignment in the record yet.";
+    $("a-pr-drop").hidden = !p;
+  }
   function toBundle() {
     var b = { service: {}, catalogue: {} };
     Array.from(form.elements).forEach(function (el) {
@@ -464,6 +529,7 @@
       var v = el.value.trim(); if (v) t[k] = LISTS[p] ? v.split(/\s*[,;]\s*/).filter(Boolean) : v;
     });
     if (!b.catalogue.requestPid) delete b.catalogue.requestPid;
+    if (principlesVal) b.catalogue.principles = principlesVal; else delete b.catalogue.principles;
     var pv = pidValue(), ids = otherIds.filter(function (x) { return !(pv && x && x.value === pv); });
     if (pv) ids = ids.concat([{ type: $("a-pid-type").value, value: pv }]);
     if (ids.length) b.service.alternativeIdentifiers = ids;
@@ -491,6 +557,8 @@
       if (el.type === "checkbox") el.checked = el.value === "on" ? !!v : (v || []).some(function (x) { return String(wrap ? x[wrap] : x).toUpperCase() === el.value.toUpperCase(); });
       else if (v != null) el.value = Array.isArray(v) ? v.join(", ") : v;
     });
+    principlesVal = cleanAlign(c.principles && { id: c.principles.framework, title: c.principles.title, score: c.principles.score, answered: c.principles.answered, total: c.principles.total, assessedOn: c.principles.assessedOn });
+    showAlign();
     var pids = (s.alternativeIdentifiers || []).filter(isPid), mine1 = pids[pids.length - 1];
     otherIds = (s.alternativeIdentifiers || []).filter(function (a) { return a !== mine1; });
     $("a-pid-type").value = mine1 ? mine1.type : "handle"; $("a-pid").value = mine1 ? mine1.value : "";
@@ -543,6 +611,25 @@
     a.download = (slug(b) || "service") + ".json"; a.click(); URL.revokeObjectURL(a.href);
   }
 
+  $("a-pr-take").addEventListener("click", function () {
+    var id = toBundle().id, part = null;
+    try { part = ((JSON.parse(localStorage.getItem("spii-dossier.parts.v1")) || {})[id] || {}).principles; } catch (e) {}
+    var got = alignFrom(part);
+    if (!got) { say("No principles alignment for this service in this browser. Assess it in SPII 1B first (it keeps its result here), or import a joint summary."); return; }
+    principlesVal = got; showAlign(); update(); say("The principles alignment from 1B is in the record.");
+  });
+  $("a-pr-import").addEventListener("click", function () { $("a-pr-file").click(); });
+  $("a-pr-file").addEventListener("change", function () {
+    var f = this.files[0]; this.value = ""; if (!f) return;
+    f.text().then(JSON.parse).then(function (d) {
+      var list = [].concat(d || []), id = toBundle().id;
+      var one = list.filter(function (x) { return x && x.service && x.service.id === id; })[0] || list[0];
+      var got = one && one.format === "spii-dossier/1" ? alignFrom(one.principles) : null;
+      if (!got) throw new Error("no alignment");
+      principlesVal = got; showAlign(); update(); say("The principles alignment from " + f.name + " is in the record.");
+    }).catch(function () { say(f.name + " holds no principles alignment: export the joint summary as JSON from SPII 1B, 2B or 3B."); });
+  });
+  $("a-pr-drop").addEventListener("click", function () { principlesVal = null; showAlign(); update(); });
   $("a-iface-add").addEventListener("click", function () { $("a-ifaces").insertAdjacentHTML("beforeend", ifaceRow()); update(); });
   $("a-pid-type").addEventListener("change", function () { pidCheck(); update(); });
   form.addEventListener("click", function (e) {
@@ -654,7 +741,8 @@
   $("wheel").addEventListener("keydown", function (e) { var g = e.target.closest(".w-slice"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(g.dataset.id); } });
   $("phases").addEventListener("click", function (e) { var b = e.target.closest("button[data-phase]"); if (b) { state.phase = b.dataset.phase; state.stage = ""; keepPractice(); phaseButtons(); render(); } });
   $("practices").addEventListener("click", function (e) { var b = e.target.closest("button[data-practice]"); if (b) { state.practice = state.practice === b.dataset.practice ? "" : b.dataset.practice; render(); } });
-  ["q", "f-model", "f-persp", "f-provider"].forEach(function (id) { $(id).addEventListener("input", render); });
+  ["q", "f-model", "f-persp", "f-provider", "f-align", "f-interop"].forEach(function (id) { $(id).addEventListener("input", render); });
+  $("wheel-views").addEventListener("click", function (e) { var b = e.target.closest("[data-wview]"); if (!b) return; state.view = b.dataset.wview; render(); });
   $("detail").addEventListener("close", function () { if (!isAdd()) history.replaceState(null, "", location.pathname + location.search); });
   window.addEventListener("hashchange", route);
 
@@ -690,7 +778,7 @@
     buildForm();
     var draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT)); } catch (e) {}
     fill(draft || { service: { languageAvailabilities: ["EN"] } });
-    phaseButtons(); render(); route();
+    phaseButtons(); render(); route(); loadInterop();
   });
   }
 })();
