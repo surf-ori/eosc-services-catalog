@@ -81,6 +81,11 @@ check("the rows show the app's titles as text", (await page.locator("#d-assess b
 await page.click('#d-assess [data-assess="fw:fair"]');
 check("a row's button: open(service, its step)", (await page.evaluate(() => calls.slice(-1)[0])).join() === "open,surf-node:servicebundle:data-archive,fw:fair");
 check("the card shows the achievements as badges (described, principles complete)", (await page.locator('#cards article[data-id="data-archive"] .badges img').count()) === 2);
+// propose: the form's service as an issue; who filled it in comes from the app when the form has no name
+await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }; });
+await page.evaluate(() => { api.form({ service: { name: "To propose", description: "x", webpage: "https://example.org/", languageAvailabilities: ["EN"] } }); });
+await page.evaluate(() => api.propose({ filledInBy: "A. Provider" }));
+check("api.propose({ filledInBy }) fills in who, when empty", (await page.inputValue('[name="catalogue.filledInBy"]')) === "A. Provider");
 await page.click("#own-info");
 check("the jacket's own (i) is not the catalogue's", await page.locator("#cat-info-pop").isHidden());
 check("no hash written at all", (await hash()) === "#mine");
