@@ -88,6 +88,13 @@ await page.click("#a-save");
 await page.goto(SITE + "#example-tool", { waitUntil: "networkidle" });
 await page.waitForSelector("#d-body dd a[href='https://doi.org/10.1234/EXAMPLE']", { timeout: 8000 }).catch(() => {});
 check("the detail shows the PID, linked to its resolver", (await page.locator("#d-body dd a[href='https://doi.org/10.1234/EXAMPLE']").count()) === 1);
+// reading another page while changing a service starts a new one: its id, PID and interfaces do not carry over
+await page.locator('#d-body [data-act="edit"]').click(); await page.waitForTimeout(300);
+check("Edit: the form has the service with its PID", JSON.parse(await page.locator("#json-out").textContent()).id === "surf-node:servicebundle:example-tool");
+await page.evaluate(() => { const i = document.querySelector("#a-url"); i.value = "https://another-tool.example.org/"; document.querySelector("#a-scrape").click(); });
+await page.waitForTimeout(800);
+const other = JSON.parse(await page.locator("#json-out").textContent());
+check("another page: a new service, not a change of the one being edited (no id, PID or interfaces carried over)", other.id !== "surf-node:servicebundle:example-tool" && !other.service.alternativeIdentifiers && !(other.catalogue.interfaces || {}).apis && other.service.webpage === "https://another-tool.example.org/", JSON.stringify(other).slice(0, 300));
 check("no page errors", errors.length === 0, errors.join(" | "));
 await browser.close();
 console.log(failures ? failures + " FAILED" : "all passed");
