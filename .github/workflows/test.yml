@@ -40,3 +40,5 @@ jobs:
         run: node test/test-wellknown.mjs
       - name: The wheel's views and filters on the principles alignment and the interoperability
         run: node test/test-levels.mjs
+      - name: Embedded in SPII's one app (window.CATALOGUE.embed)
+        run: node test/test-embed.mjs

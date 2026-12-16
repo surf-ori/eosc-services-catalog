@@ -7,7 +7,10 @@
    window.CATALOGUE = { texts: { <data-text key>: "<html>" } } replaces texts of app/catalogue.html (the jacket's
    own code, so trusted). The data are one: services, members, vocabularies and the issue form are always those
    of this repository, wherever the jacket is; both jackets share this browser's drafts and own services.
-   Put into the element #catalogue-app. */
+   Put into the element #catalogue-app.
+   Embedded in SPII's one app (the 1B page): window.CATALOGUE.embed = { open(bundle, step), saved(bundle), next(step), ready(api) }.
+   The app then owns the address bar: no hash routing here; it shows the list or the form through api (list(), form(bundle),
+   bundle(id), show("list"|"add"), mode()) and hears back when a provider opens, saves or goes on with a service. */
 (function () {
   "use strict";
   var script = document.currentScript;
@@ -65,7 +68,9 @@
     })).sort(function (a, b) { return a.service.name.localeCompare(b.service.name); });
   }
   var slug = function (b) { return b.id.split(":").pop(); };
-  var isAdd = function () { return location.hash === "#add" || location.hash === "#add-map"; };
+  var EMB = CFG.embed || null, mode = "list"; // embedded: the app's own view state, not the address
+  var isAdd = function () { return EMB ? mode === "add" : location.hash === "#add" || location.hash === "#add-map"; };
+  function show(m) { mode = m === "add" ? "add" : "list"; route(); }
 
   // ---------- the SPII assessment journey (spii-journey.js, in a jacket that loads it: SPII 2B) ----------
   // One service through Describe, Map (here), Principles (1B) and Interoperability (3B). Without the script, nothing of it shows.
@@ -232,14 +237,14 @@
        /^[^\s@:/?#]+@[^\s@:/?#]+$/.test(s.helpdeskEmail || "") ? '<a href="mailto:' + esc(s.helpdeskEmail) + '">Helpdesk</a>' : ""].filter(Boolean).join(" · ") + "</p>" +
       (url(c.launchUrl) ? '<p><a class="button" href="' + esc(url(c.launchUrl)) + '" target="_blank" rel="noopener">Open ' + esc(s.name) + "</a></p>" : "") +
       '<section class="assess" id="d-assess" aria-label="SPII assessments"></section>' +
-      '<div class="actions">' + (X ? '<button type="button" class="outline small" data-act="export">Export the summary</button>' : "") + (J ? '<button type="button" class="small" data-act="journey">' + (J.get() && J.get().service.id === b.id ? "Continue assessing it" : "Assess this infrastructure") + "</button>" : "") +
+      '<div class="actions">' + (X ? '<button type="button" class="outline small" data-act="export">Export the summary</button>' : "") + (J || EMB ? '<button type="button" class="small" data-act="journey">' + (EMB && EMB.opened && EMB.opened(b.id) || J && J.get() && J.get().service.id === b.id ? "Continue assessing it" : "Assess this infrastructure") + "</button>" : "") +
       (b._local ? localTag(b._local) + '<button type="button" class="small" data-act="send">Propose for the catalogue</button>' : "") +
       '<button type="button" class="outline small" data-act="edit">Edit</button><button type="button" class="outline small" data-act="copy">Duplicate</button>' +
       (b._local ? '<button type="button" class="ghost small" data-act="drop">' + (b._local === "edited" ? "Undo my changes" : "Remove from this browser") + "</button>" : "") + "</div>";
     $("d-body").dataset.id = b.id;
     assessments(id, b);
     $("d-visit").hidden = !url(s.webpage); $("d-visit").href = url(s.webpage) || "#";
-    history.replaceState(null, "", "#" + id);
+    if (!EMB) history.replaceState(null, "", "#" + id);
     if (!$("detail").open) $("detail").showModal();
   }
 
@@ -395,9 +400,9 @@
     filledInOn: "Researchers and maintainers can see how recent the description is."
   };
   document.addEventListener("click", function (e) {
-    var b = e.target.closest(".info-i"); if (!b) return;
+    var b = e.target.closest(".info-i"); if (!b || !mount.contains(b)) return; // only the catalogue's own (a jacket may have others)
     e.preventDefault(); e.stopPropagation();
-    var pop = $("info-pop"), title, html, src;
+    var pop = $("cat-info-pop"), title, html, src;
     if (b.dataset.voc) { title = nice(b.dataset.voc); html = esc(VOC[b.dataset.voc].description); src = vocSrc(b.dataset.voc); }
     else if (b.dataset.stage) { var c = model.byId[b.dataset.stage]; title = c.label; html = esc(c.def); src = SRC.tax + " (skos:definition, after MaLDReTH)"; }
     else { var it = INFO[b.dataset.info]; title = it[0]; html = typeof it[1] === "function" ? it[1]() : it[1];
@@ -708,10 +713,17 @@
     var t = "It is in the catalogue for you only (" + LOCAL[services.filter(function (x) { return x.id === b.id; })[0]._local].toLowerCase() + "). Send it as a GitHub issue to share it.";
     say("Saved in this browser. " + t); if (window.ot && ot.toast) ot.toast(t, "Saved in this browser", { variant: "success" });
     nextSteps(shown);
+    if (EMB && EMB.saved) EMB.saved(JSON.parse(JSON.stringify(shown)));
   });
   // in the SPII jacket, after saving: the next steps of the providers' route, for this infrastructure
   function nextSteps(b) {
     var box = $("a-next"); if (!box) return;
+    if (EMB) { // in the one app: the next steps are tabs of the same infrastructure
+      box.hidden = false;
+      box.innerHTML = '<p><b>Next, for ' + esc(b.service.name) + ':</b> the other two steps. Your description stays here.</p><div class="next-row">' +
+        '<button type="button" data-next="principles">2. Align it to the principles →</button><button type="button" data-next="interop">3. Assess its interoperability →</button></div>';
+      return;
+    }
     var to = J ? J.links(journeyService(b)) : {}, done = (J && J.get() && J.get().done) || {};
     box.hidden = !(to.align && to.check);
     if (box.hidden) return;
@@ -723,13 +735,14 @@
   $("d-body").addEventListener("click", function (e) {
     var act = (e.target.closest("[data-act]") || {}).dataset; if (!act) return;
     var id = $("d-body").dataset.id, b = JSON.parse(JSON.stringify(services.filter(function (x) { return x.id === id; })[0]));
-    if (act.act === "journey") { journey(b); $("detail").close(); window.scrollTo(0, 0); return; }
+    if (act.act === "journey") { if (J) journey(b); $("detail").close(); window.scrollTo(0, 0); if (EMB && EMB.open) EMB.open(clean(b), "assess"); return; }
     if (act.act === "export") { X.exportMenu(e.target.closest("[data-act]"), journeyService(b), null, notify); return; }
-    delete b._local; delete b.catalogue.filledInBy; delete b.catalogue.filledInOn;
+    b = clean(b);
     if (act.act === "drop") { keepMine(mine().filter(function (x) { return x.id !== id; })); merge(); render(); $("detail").close(); return; }
     if (act.act === "copy") { b.id = b.service.id = ""; b.service.name = "Copy of " + b.service.name; }
     if (act.act === "send") b.catalogue.filledInOn = undefined;
-    $("detail").close(); delete form.dataset.check; say(""); fill(b); location.hash = "#add"; window.scrollTo(0, 0);
+    $("detail").close(); delete form.dataset.check; say(""); fill(b); window.scrollTo(0, 0);
+    if (EMB) { if (EMB.open) EMB.open(JSON.parse(JSON.stringify(b)), "describe"); show("add"); } else location.hash = "#add";
     if (act.act === "send") form.requestSubmit(); // checks the form, then opens the GitHub issue
   });
   $("a-import").addEventListener("click", function () { $("a-file").click(); });
@@ -741,7 +754,9 @@
   $("a-clear").addEventListener("click", function () { try { localStorage.removeItem(DRAFT); } catch (e) {} delete form.dataset.check; $("a-pick").value = $("a-url").value = ""; fill({ service: { languageAvailabilities: ["EN"] } }); say(""); });
 
   // ---------- views ----------
+  function clean(b) { b = JSON.parse(JSON.stringify(b)); delete b._local; if (b.catalogue) { delete b.catalogue.filledInBy; delete b.catalogue.filledInOn; } return b; }
   function route() {
+    if (EMB) { $("view-catalogue").hidden = mode === "add"; $("view-add").hidden = mode !== "add"; return; }
     // #edit=<slug> and #map=<slug> (the journey's Describe and Map): the service in the form, then #add or #add-map
     var m = /^#(edit|map)=([A-Za-z0-9._-]+)$/.exec(location.hash);
     if (m) {
@@ -764,8 +779,12 @@
   $("practices").addEventListener("click", function (e) { var b = e.target.closest("button[data-practice]"); if (b) { state.practice = state.practice === b.dataset.practice ? "" : b.dataset.practice; render(); } });
   ["q", "f-model", "f-persp", "f-provider", "f-align", "f-interop"].forEach(function (id) { $(id).addEventListener("input", render); });
   $("wheel-views").addEventListener("click", function (e) { var b = e.target.closest("[data-wview]"); if (!b) return; state.view = b.dataset.wview; render(); });
-  $("detail").addEventListener("close", function () { if (!isAdd()) history.replaceState(null, "", location.pathname + location.search); });
-  window.addEventListener("hashchange", route);
+  $("detail").addEventListener("close", function () { if (!EMB && !isAdd()) history.replaceState(null, "", location.pathname + location.search); });
+  if (!EMB) window.addEventListener("hashchange", route);
+  else {
+    mount.addEventListener("click", function (e) { var a = e.target.closest('a[href="#add"]'); if (a) { e.preventDefault(); if (EMB.add) EMB.add(); else show("add"); } });
+  }
+  if (EMB) $("a-next").addEventListener("click", function (e) { var b = e.target.closest("[data-next]"); if (b && EMB.next) EMB.next(b.dataset.next); });
 
   var VOCS = "SERVICE_CLASSIFICATION SCIENTIFIC_DOMAIN TARGET_USER ACCESS_MODE TRL ORDER_TYPE".split(" ");
   Promise.all([
@@ -800,6 +819,13 @@
     var draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT)); } catch (e) {}
     fill(draft || { service: { languageAvailabilities: ["EN"] } });
     phaseButtons(); render(); route(); loadInterop();
+    if (EMB && EMB.ready) EMB.ready({
+      list: function () { if ($("detail").open) $("detail").close(); show("list"); },
+      form: function (b) { delete form.dataset.check; say(""); fill(b ? clean(b) : { service: { languageAvailabilities: ["EN"] } }); show("add"); },
+      bundle: function (id) { var b = services.filter(function (x) { return x.id === id; })[0]; return b ? clean(b) : null; },
+      show: show,
+      mode: function () { return mode; }
+    });
   });
   }
 })();
