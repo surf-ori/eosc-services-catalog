@@ -10,7 +10,7 @@
    Put into the element #catalogue-app.
    Embedded in SPII's one app (the 1B page): window.CATALOGUE.embed = { open(bundle, step), saved(bundle), next(step), ready(api) }.
    The app then owns the address bar: no hash routing here; it shows the list or the form through api (list(), form(bundle),
-   bundle(id), show("list"|"add"), reload(), detail(id), propose(), mode()) and hears back; status(id) tells it what was
+   bundle(id), show("list"|"add"), reload(), detail(id), propose({ filledInBy }), mode()) and hears back; status(id) tells it what was
    assessed in this browser (the rows of a service's Assessments, and the badges on its card) when a provider opens, saves or goes on with a service. */
 (function () {
   "use strict";
@@ -858,7 +858,11 @@
       show: show,
       reload: function () { merge(); render(); },
       detail: function (sid) { var b = services.filter(function (x) { return x.id === sid; })[0]; if (!b) return false; show("list"); open(slug(b)); return true; },
-      propose: function () { $("a-pr-take").click(); form.requestSubmit(); }, // the form's service, with the principles alignment of this browser, as a GitHub issue // after the app changed this browser's own services (eosc-catalogue.mine.v1)
+      propose: function (opt) { // opt.filledInBy: who filled in the assessment, when the form does not say who filled it in
+        var by = form.querySelector('[name="catalogue.filledInBy"]');
+        if (by && !by.value.trim() && opt && typeof opt.filledInBy === "string" && opt.filledInBy.trim()) { by.value = opt.filledInBy.trim().slice(0, 200); update(); }
+        $("a-pr-take").click(); form.requestSubmit();
+      }, // the form's service, with the principles alignment of this browser, as a GitHub issue // after the app changed this browser's own services (eosc-catalogue.mine.v1)
       mode: function () { return mode; }
     });
   });
