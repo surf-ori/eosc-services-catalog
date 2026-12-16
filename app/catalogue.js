@@ -10,7 +10,8 @@
    Put into the element #catalogue-app.
    Embedded in SPII's one app (the 1B page): window.CATALOGUE.embed = { open(bundle, step), saved(bundle), next(step), ready(api) }.
    The app then owns the address bar: no hash routing here; it shows the list or the form through api (list(), form(bundle),
-   bundle(id), show("list"|"add"), reload(), mode()) and hears back when a provider opens, saves or goes on with a service. */
+   bundle(id), show("list"|"add"), reload(), detail(id), propose(), mode()) and hears back; status(id) tells it what was
+   assessed in this browser (the rows of a service's Assessments, and the badges on its card) when a provider opens, saves or goes on with a service. */
 (function () {
   "use strict";
   var script = document.currentScript;
@@ -150,7 +151,7 @@
       (state.practice ? " · practice: " + practices[state.practice].label : "") + (own ? " · " + own + " saved in this browser only" : "");
     $("cards").innerHTML = hits.map(function (b) {
       var s = b.service, c = b.catalogue;
-      return '<article class="card' + (b._local ? " local" : "") + '" tabindex="0" data-id="' + esc(slug(b)) + '">' + picture(b) + "<h3>" + esc(s.name) + "</h3><p>" + esc(s.tagline || "") + '</p><div class="tags">' +
+      return '<article class="card' + (b._local ? " local" : "") + '" tabindex="0" data-id="' + esc(slug(b)) + '">' + picture(b) + "<h3>" + esc(s.name) + badges(b) + "</h3><p>" + esc(s.tagline || "") + '</p><div class="tags">' +
         c.landscape.map(function (x) { return '<span class="tag stage" title="' + esc("Research lifecycle stage. " + ((model && model.byId[x] && model.byId[x].def) || "")) + '">' + esc(stageLabel(x)) + "</span>"; }).join("") +
         '<span class="tag" title="' + esc(TIPS[c.serviceModel] || "Service model") + '">' + esc(c.serviceModel) + '</span><span class="tag" title="Provider: the organisation that runs the service">' + esc(c.provider) + "</span>" +
         (c.eoscExchange ? '<span class="tag" title="In the EOSC Exchange: researchers all over Europe can find it through the EOSC EU Node">EOSC</span>' : "") + (b._local ? localTag(b._local) : "") +
@@ -250,31 +251,60 @@
 
   // ---------- SPII assessments (step 3: the reports of SPII 3B and 1B come back to the catalogue) ----------
   var ASSESS_URL = "https://surf-ori.github.io/spii-3b-toolbox-shared-tools/reports/index.json", assessIdx = null;
+  // One row per assessment, the same in every jacket: what it is, its result, one button to open it in SPII's one app.
+  // Embedded in that app, the rows also show what was assessed in this browser (EMB.status) and the buttons open the step.
+  var T1B = "https://surf-ori.github.io/spii-1b-principles-alignment-tool/", T3B = "https://surf-ori.github.io/spii-3b-toolbox-shared-tools/", HEX = "https://surf-ori.github.io/spii-design-system/assets/hex/";
+  function status(b) { var st = EMB && EMB.status ? EMB.status(b.id) : null; return st && typeof st === "object" ? st : { described: false, assessments: [] }; }
+  function badges(b) { // the achievements of this service in this browser (the one app): a pictogram per completed step
+    var st = status(b), list = (st.described ? [{ deliverable: "2b", label: "Described" }] : []).concat((st.assessments || []).filter(function (a) { return a.complete; }).map(function (a) { return { deliverable: a.deliverable, label: a.title + " complete" }; }));
+    if (!list.length) return "";
+    var names = list.map(function (x) { return x.label; }).join(", ");
+    return '<span class="badges" role="img" aria-label="' + esc("Achievements in this browser: " + names) + '" title="' + esc("Achievements in this browser: " + names) + '">' +
+      list.map(function (x) { return '<img src="' + HEX + (/^(1b|2b|3b)$/.test(x.deliverable) ? x.deliverable : "1b") + '.svg" alt="" width="14" height="19">'; }).join("") + "</span>";
+  }
   function assessments(id, b) {
     var box = $("d-assess"); if (!box) return;
-    var head = '<h3>How it works with other tools <button type="button" class="info-i" data-info="assessment" aria-label="About: the SPII assessments" title="What is this?">i</button></h3>';
-    if (b._local && b._local !== "edited") { box.innerHTML = head + '<p class="muted small">Once the service is in the catalogue, the SPII Interoperability Assessment Tool checks it every week.</p>'; return; }
-    box.innerHTML = head + '<p class="muted small">Loading the assessment…</p>';
+    var head = '<h3>Assessments <button type="button" class="info-i" data-info="assessment" aria-label="About: the SPII assessments" title="What is this?">i</button></h3>';
+    var st = status(b), own = st.assessments || [], c = b.catalogue || {};
+    var mineOf = function (step) { return own.filter(function (a) { return a.step === step && a.answered > 0; })[0]; };
+    var result = function (a) { return esc(a.title) + ": " + (a.pct == null ? "–" : a.pct + "%") + ", " + a.answered + " of " + a.total + " answered (in this browser)" + (a.complete ? ' <span class="tag done">✓ Complete</span>' : ""); };
+    var button = function (step, label, href) {
+      if (EMB) return '<button type="button" class="small" data-assess="' + esc(step) + '">' + esc(label) + "</button>";
+      return url(href) ? '<a class="button small" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + "</a>" : "";
+    };
+    var row = function (d, title, tool, body, action) {
+      return '<div class="as-row"><img src="' + HEX + d + '.svg" alt="" width="22" height="30"><div class="as-main"><b>' + esc(title) + '</b> <span class="muted small">' + esc(tool) + "</span>" + body + '</div><div class="as-act">' + action + "</div></div>";
+    };
+    // principles: this browser's, else the published record's (catalogue.principles), else none yet
+    var pm = mineOf("principles"), pp = c.principles && typeof c.principles === "object" && typeof c.principles.score === "number" ? c.principles : null;
+    var pText = pm ? result(pm) : pp ? esc(pp.title || pp.framework || "Principles") + ": " + Math.round(pp.score) + "% aligned" + (pp.total ? ", " + (Number(pp.answered) || 0) + " of " + (Number(pp.total) || 0) + " answered" : "") + (pp.assessedOn ? ", " + esc(String(pp.assessedOn).slice(0, 10)) : "") : "Not assessed yet.";
+    var J1 = J ? J.links(journeyService(b)) : {};
+    var html = row("1b", "Principles alignment", "SPII 1B", '<p class="small">' + pText + "</p>", button("principles", pm || pp ? "Open the principles alignment" : "Align to the principles", J1.align || T1B));
+    // interoperability: this browser's answers, and the weekly automatic check
+    var im = mineOf("interop");
+    html += row("3b", "Interoperability", "SPII 3B", (im ? '<p class="small">' + result(im) + "</p>" : "") + '<div class="small" id="as-weekly">' + (b._local && b._local !== "edited" ? '<p class="muted">The weekly automatic check runs once the service is in the catalogue.</p>' : '<p class="muted">Loading the weekly automatic check…</p>') + "</div>",
+      button("interop", im ? "Open the interoperability assessment" : "Assess interoperability", T3B + "#check=" + encodeURIComponent(addressFor(b) || "") + "&service=" + encodeURIComponent(slug(b))));
+    // more assessments added in this browser (FAIR, GORC, CARE, …)
+    own.filter(function (a) { return /^fw:/.test(a.step); }).forEach(function (a) { html += row(a.deliverable === "3b" ? "3b" : "1b", a.title, "added assessment", '<p class="small">' + result(a) + "</p>", button(a.step, "Open this assessment")); });
+    box.innerHTML = head + html;
+    if (b._local && b._local !== "edited") return;
     assessIndex()
       .then(function (idx) {
-        if ($("d-body").dataset.id !== b.id) return;
+        var w = $("as-weekly"); if (!w || $("d-body").dataset.id !== b.id) return;
         var a = idx.services.filter(function (x) { return x.slug === id; })[0];
-        if (!a) { box.innerHTML = head + '<p class="muted small">Not assessed yet. The SPII Interoperability Assessment Tool checks the services of this catalogue every week.</p>'; return; }
+        if (!a) { w.innerHTML = '<p class="muted">Not checked yet: the weekly automatic check runs for the services of this catalogue.</p>'; return; }
         // the index is another site's file: numbers as numbers, links only http(s)
         var num = function (x) { return Number(x) || 0; }, sc = {}, sm = {};
         Object.keys(a.score || {}).forEach(function (k) { sc[k] = num(a.score[k]); });
         Object.keys(a.summary || {}).forEach(function (k) { sm[k] = num(a.summary[k]); });
-        var tot = sc.automatic || 1, alink = function (label, u) { return url(u) ? '<a href="' + esc(url(u)) + '" target="_blank" rel="noopener">' + label + "</a>" : ""; };
+        var tot = sc.automatic || 1;
         var bar = '<span class="as-bar" role="img" aria-label="' + esc(sm.valid + " valid, " + sm.invalid + " not valid, " + sm["not-found"] + " not found, " + (sm["not-checked"] || 0) + " not checked, " + sm["not-applicable"] + " not applicable") + '">' +
           ["valid", "invalid", "not-found", "not-checked", "not-applicable"].map(function (k) { return '<span class="as-' + k + '" style="width:' + (100 * (sm[k] || 0) / tot).toFixed(1) + '%"></span>'; }).join("") + "</span>";
-        box.innerHTML = head +
-          '<p><b>Interoperability</b> (SPII 3B): ' + sc.valid + " of " + sc.checked + " recommendations found and valid, critical " + sc.criticalValid + " of " + sc.critical +
-          '; checked on ' + esc(String(a.checkedOn || "").slice(0, 10)) + " at " + esc(a.address) + "." +
-          (a.reachable === false ? " The site refused the automatic checker (HTTP " + esc(a.homeStatus) + "), so part of it could not be checked." : "") + "</p>" + bar +
-          '<p class="small">' + [alink("See the assessment", a.assessment), alink("Assess the principles (1B)", a.principles)].filter(Boolean).join(" · ") + "</p>" +
-          '<p class="muted small">' + sc.manual + ' recommendations cannot be seen from outside: a person assesses them in 3B. The principles are assessed in the 1B alignment tool.</p>';
+        w.innerHTML = "<p>Weekly automatic check of " + esc(String(a.checkedOn || "").slice(0, 10)) + ": " + sc.valid + " of " + sc.checked + " recommendations found and valid (critical: " + sc.criticalValid + " of " + sc.critical + ")" +
+          (a.reachable === false ? "; the site refused the checker (HTTP " + esc(a.homeStatus) + "), so part of it could not be checked" : "") + ". " + sc.manual + " more are for a person to answer in the assessment.</p>" + bar +
+          (url(a.assessment) ? '<p><a href="' + esc(url(a.assessment)) + '" target="_blank" rel="noopener">The weekly check in detail</a></p>' : "");
       })
-      .catch(function () { assessIdx = null; box.innerHTML = head + '<p class="muted small">The assessments could not be loaded.</p>'; });
+      .catch(function () { assessIdx = null; var w = $("as-weekly"); if (w) w.innerHTML = '<p class="muted">The weekly check could not be loaded.</p>'; });
   }
 
   // ---------- add your tool ----------
@@ -367,7 +397,7 @@
     privacyPolicy: ["Privacy policy", q("URL of the privacy policy."), "een"],
     accessPolicy: ["Access policy", q("URL of the access policy."), "een"],
     eoscExchange: ["EOSC Exchange", q("The EOSC Exchange is the set of services, datasets and other research products collectively provided by EOSC Nodes and made accessible through the EOSC Federation.") + form_("only services in the Exchange are shared with the EOSC EU Node through the catalogue API. A maintainer checks this before the service is accepted."), "hb"],
-    assessment: ["SPII assessments", "The <a href=\"https://surf-ori.github.io/spii-3b-toolbox-shared-tools/\" target=\"_blank\" rel=\"noopener\">SPII Interoperability Assessment Tool (3B)</a> checks every service of this catalogue each week against the <a href=\"https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/\" target=\"_blank\" rel=\"noopener\">SPII Interoperability Guidelines</a>: from its description here and from its address (“Address to check”, else “Start the tool at”, else the web page). The result opens in the <a href=\"https://surf-ori.github.io/spii-1b-principles-alignment-tool/\" target=\"_blank\" rel=\"noopener\">SPII 1B alignment tool</a>, where a person assesses what cannot be checked automatically, and the principles. A proof of concept: the checks are automatic and can be wrong.", "own"],
+    assessment: ["Assessments", "Each service can be assessed in <a href=\"https://surf-ori.github.io/spii-1b-principles-alignment-tool/\" target=\"_blank\" rel=\"noopener\">SPII's assessment app</a> (also at the addresses of SPII 1B and 3B): its <b>principles alignment</b> (POSI with the complementary SPII principles, SPII 1B) and its <b>interoperability</b> against the <a href=\"https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/\" target=\"_blank\" rel=\"noopener\">SPII Interoperability Guidelines</a> (SPII 3B), and with other frameworks (FAIR, GORC, CARE, …). For interoperability, a weekly automatic check looks at what machines can see from the service's address (“Address to check”, else “Start the tool at”, else the web page); its result fills in those answers when the assessment is opened, and a person answers the rest. A proof of concept: the checks are automatic and can be wrong.", "own"],
   };
   // why each field helps a researcher find (or choose) the service: how this catalogue and the EOSC portals use it
   var WHY = {
@@ -733,6 +763,8 @@
   }
   // Edit, Duplicate and Remove in a service's dialog
   $("d-body").addEventListener("click", function (e) {
+    var as = e.target.closest("[data-assess]");
+    if (as && EMB && EMB.open) { var ab = services.filter(function (x) { return x.id === $("d-body").dataset.id; })[0]; if (ab) { $("detail").close(); EMB.open(clean(ab), as.dataset.assess); } return; }
     var act = (e.target.closest("[data-act]") || {}).dataset; if (!act) return;
     var id = $("d-body").dataset.id, b = JSON.parse(JSON.stringify(services.filter(function (x) { return x.id === id; })[0]));
     if (act.act === "journey") { if (J) journey(b); $("detail").close(); window.scrollTo(0, 0); if (EMB && EMB.open) EMB.open(clean(b), "assess"); return; }
@@ -824,7 +856,9 @@
       form: function (b) { delete form.dataset.check; say(""); fill(b ? clean(b) : { service: { languageAvailabilities: ["EN"] } }); show("add"); },
       bundle: function (id) { var b = services.filter(function (x) { return x.id === id; })[0]; return b ? clean(b) : null; },
       show: show,
-      reload: function () { merge(); render(); }, // after the app changed this browser's own services (eosc-catalogue.mine.v1)
+      reload: function () { merge(); render(); },
+      detail: function (sid) { var b = services.filter(function (x) { return x.id === sid; })[0]; if (!b) return false; show("list"); open(slug(b)); return true; },
+      propose: function () { $("a-pr-take").click(); form.requestSubmit(); }, // the form's service, with the principles alignment of this browser, as a GitHub issue // after the app changed this browser's own services (eosc-catalogue.mine.v1)
       mode: function () { return mode; }
     });
   });
