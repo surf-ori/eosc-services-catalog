@@ -243,7 +243,11 @@
       '<button type="button" class="outline small" data-act="edit">Edit</button><button type="button" class="outline small" data-act="copy">Duplicate</button>' +
       (b._local ? '<button type="button" class="ghost small" data-act="drop">' + (b._local === "edited" ? "Undo my changes" : "Remove from this browser") + "</button>" : "") + "</div>";
     $("d-body").dataset.id = b.id;
-    assessments(id, b);
+    if (EMB) { // in SPII's app the catalogue is for researchers: no assessments or provider actions here; Edit a copy starts one
+      var acts = $("d-body").querySelector(".actions"); if (acts) acts.remove();
+      var as = $("d-assess"); if (as) as.remove();
+      $("d-copy").hidden = !EMB.open;
+    } else assessments(id, b);
     $("d-visit").hidden = !url(s.webpage); $("d-visit").href = url(s.webpage) || "#";
     if (!EMB) history.replaceState(null, "", "#" + id);
     if (!$("detail").open) $("detail").showModal();
@@ -673,6 +677,7 @@
     if (e.target.closest("[data-use-root]")) { var r = rootOf(toBundle()); if (r) { $("a-check").value = r + "/"; update(); } }
   });
   form.addEventListener("input", function (e) {
+    if (EMB && EMB.named && e.target.id === "a-name") EMB.named(e.target.value);
     if (e.target.id === "a-pid") pidCheck();
     if (e.target.name === "catalogue.landscape") { touched = true; renderStages(checked("catalogue.landscape")); }
     else if (e.target.name === "service.categories") renderStages(checked("catalogue.landscape"));
@@ -762,6 +767,12 @@
       step("align", 2, "Align it to the principles", "1B") + step("check", 3, "Assess its interoperability", "3B") + "</div>";
   }
   // Edit, Duplicate and Remove in a service's dialog
+  $("d-copy").addEventListener("click", function () { // Edit a copy (the app): "Copy of …" as a new service, in the Describe step
+    var src = services.filter(function (x) { return x.id === $("d-body").dataset.id; })[0]; if (!src || !EMB || !EMB.open) return;
+    var b = clean(src); b.id = b.service.id = ""; b.service.name = "Copy of " + b.service.name;
+    $("detail").close(); delete form.dataset.check; say(""); fill(b); show("add"); window.scrollTo(0, 0);
+    EMB.open(JSON.parse(JSON.stringify(b)), "describe");
+  });
   $("d-body").addEventListener("click", function (e) {
     var as = e.target.closest("[data-assess]");
     if (as && EMB && EMB.open) { var ab = services.filter(function (x) { return x.id === $("d-body").dataset.id; })[0]; if (ab) { $("detail").close(); EMB.open(clean(ab), as.dataset.assess); } return; }
@@ -812,6 +823,7 @@
   ["q", "f-model", "f-persp", "f-provider", "f-align", "f-interop"].forEach(function (id) { $(id).addEventListener("input", render); });
   $("wheel-views").addEventListener("click", function (e) { var b = e.target.closest("[data-wview]"); if (!b) return; state.view = b.dataset.wview; render(); });
   $("detail").addEventListener("close", function () { if (!EMB && !isAdd()) history.replaceState(null, "", location.pathname + location.search); });
+  if (EMB) ["wheel-views", "wheel-legend", "f-align", "f-interop"].forEach(function (id) { var el = $(id); if (el) el.style.display = "none"; }); // the app's Overview: no levels (December 2026 feedback)
   if (!EMB) window.addEventListener("hashchange", route);
   else {
     mount.addEventListener("click", function (e) { var a = e.target.closest('a[href="#add"]'); if (a) { e.preventDefault(); if (EMB.add) EMB.add(); else show("add"); } });

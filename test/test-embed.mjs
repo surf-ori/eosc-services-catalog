@@ -21,7 +21,7 @@ const JACKET = `<!doctype html><meta charset="utf-8"><title>Embed test</title>
   window.calls = [];
   window.CATALOGUE = { embed: {
     ready: (api) => { window.api = api; calls.push(["ready"]); },
-    open: (b, step) => calls.push(["open", b.id, step]), saved: (b) => calls.push(["saved", b.id, b.service.name]),
+    open: (b, step) => calls.push(["open", b.id, step]), named: (n) => calls.push(["named", n]), saved: (b) => calls.push(["saved", b.id, b.service.name]),
     next: (step) => calls.push(["next", step]), add: () => calls.push(["add"]), opened: () => false,
     status: (id) => /data-archive$/.test(id) ? { described: true, assessments: [
       { step: "principles", title: "Principles alignment, <b>POSI</b>", deliverable: "1b", pct: 80, answered: 23, total: 23, complete: true },
@@ -52,13 +52,16 @@ check("ready: the app gets the api once the catalogue is loaded", (await page.ev
 check("the address bar is the app's: its hash is left alone", (await hash()) === "#mine" && await page.locator("#view-catalogue").isVisible());
 await page.locator("#cards article").first().click(); await page.waitForSelector("#detail[open]");
 check("opening a service: no hash written", (await hash()) === "#mine");
-await page.click('#detail [data-act="journey"]');
+// in the app the catalogue is for researchers: the detail has no assessments and no provider actions, but Edit a copy
+check("the detail in the app: no assessments, no Export, Edit, Duplicate or Assess; Edit a copy between Visit and Close", (await page.locator("#d-assess, #detail [data-act]").count()) === 0 && await page.locator("#d-copy").isVisible() && (await page.locator("#detail footer > *").evaluateAll((es) => es.map((e) => e.id || e.value).join())) === "d-visit,d-copy,close");
+check("the wheel's views and the levels' filters are not in the app", await page.locator("#wheel-views").isHidden() && await page.locator("#f-align").isHidden() && await page.locator("#f-interop").isHidden());
+const srcName = await page.locator("#d-title").innerText();
+await page.click("#d-copy");
 let calls = await page.evaluate(() => calls);
-check("Assess this infrastructure: open(service, 'assess')", calls.some((c) => c[0] === "open" && /^surf-node:servicebundle:/.test(c[1]) && c[2] === "assess"), JSON.stringify(calls));
-await page.locator("#cards article").nth(1).click(); await page.waitForSelector("#detail[open]");
-await page.click('#detail [data-act="edit"]');
-calls = await page.evaluate(() => calls);
-check("Edit: open(service, 'describe') and the form shows, the hash unchanged", calls.some((c) => c[0] === "open" && c[2] === "describe") && await page.locator("#view-add").isVisible() && (await hash()) === "#mine", JSON.stringify(calls.slice(-2)));
+const opened = calls.filter((c) => c[0] === "open").slice(-1)[0] || [];
+check("Edit a copy: open(a copy without id, 'describe'), the form shows \"Copy of …\", the hash unchanged", opened[1] === "" && opened[2] === "describe" && (await page.inputValue("#a-name")) === "Copy of " + srcName && await page.locator("#view-add").isVisible() && (await hash()) === "#mine", JSON.stringify(opened));
+await page.fill("#a-name", "Renamed copy");
+check("typing the name tells the app (named)", (await page.evaluate(() => calls.filter((c) => c[0] === "named").slice(-1)[0] || [])).join() === "named,Renamed copy");
 await page.evaluate(() => api.list());
 check("api.list() shows the list again", await page.locator("#view-catalogue").isVisible() && await page.locator("#view-add").isHidden());
 await page.evaluate(() => api.form({ service: { name: "Embedded <b>one</b>", description: "From the app", languageAvailabilities: ["EN"] } }));
@@ -72,14 +75,9 @@ const id = calls.find((c) => c[0] === "saved")[1];
 check("api.bundle(id) gives the saved service", (await page.evaluate((x) => api.bundle(x) && api.bundle(x).service.name, id)) === "Embedded <b>one</b>");
 await page.evaluate((x) => { const l = JSON.parse(localStorage.getItem("eosc-catalogue.mine.v1")); l.find((b) => b.id === x).service.description = "Changed by the app"; localStorage.setItem("eosc-catalogue.mine.v1", JSON.stringify(l)); api.reload(); }, id);
 check("api.reload() takes this browser's own services again", (await page.evaluate((x) => api.bundle(x).service.description, id)) === "Changed by the app");
-// the assessments of a service: a row each, with this browser's result (status) and a button that opens the step
-await page.evaluate(() => api.detail("surf-node:servicebundle:data-archive"));
-await page.waitForSelector("#detail[open]");
-const rows = await page.locator("#d-assess .as-row").allInnerTexts();
-check("api.detail(id) opens a service; its assessments are rows: principles, interoperability, the added ones", rows.length === 3 && /Principles alignment/.test(rows[0]) && /80%, 23 of 23 answered \(in this browser\)/.test(rows[0]) && /Complete/.test(rows[0]) && /Interoperability/.test(rows[1]) && /FAIR v1\.0/.test(rows[2]), JSON.stringify(rows));
-check("the rows show the app's titles as text", (await page.locator("#d-assess b b").count()) === 0 && rows[0].includes("<b>POSI</b>"));
-await page.click('#d-assess [data-assess="fw:fair"]');
-check("a row's button: open(service, its step)", (await page.evaluate(() => calls.slice(-1)[0])).join() === "open,surf-node:servicebundle:data-archive,fw:fair");
+await page.evaluate(() => api.detail("surf-node:servicebundle:data-archive")); await page.waitForSelector("#detail[open]");
+check("api.detail(id) opens that service's detail", /Data Archive/.test(await page.locator("#d-title").innerText()));
+await page.evaluate(() => document.querySelector("#detail").close());
 check("the card shows the achievements as badges (described, principles complete)", (await page.locator('#cards article[data-id="data-archive"] .badges img').count()) === 2);
 // propose: the form's service as an issue; who filled it in comes from the app when the form has no name
 await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }; });
