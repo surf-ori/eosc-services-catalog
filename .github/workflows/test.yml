@@ -28,6 +28,13 @@ jobs:
       - run: pip install -r api/requirements.txt pytest httpx pyyaml jsonschema "spii-check @ git+https://github.com/surf-ori/spii-3b-toolbox-shared-tools.git"
       - name: pytest
         run: pytest -q
+      - name: The API's container builds and answers
+        run: |
+          docker build -t eosc-catalogue-api .
+          docker run -d --name api -p 8000:8000 eosc-catalogue-api
+          for i in $(seq 1 20); do curl -fs localhost:8000/healthz && break; sleep 1; done
+          curl -fs localhost:8000/api/services > /dev/null
+          curl -fs localhost:8000/.well-known/api-catalog > /dev/null
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
