@@ -516,10 +516,61 @@
     bundle.catalogue.interfaces = Object.assign({}, ifc, { apiCatalog: cat, description: desc });
     var files = [{ name: "api-catalog", where: cat, type: "application/linkset+json", text: JSON.stringify({ linkset: linkset }, null, 2) + "\n" },
       { name: desc.split("/").pop().split(/[?#]/)[0] || "eosc-service.json", where: desc, type: "application/json", text: JSON.stringify(bundle, null, 2) + "\n" }];
+    files[0].g = "G1.1"; files[1].g = "G1.2, G2.1";
+    files.push(contract(b, root, ifc));
     var mail = String(s.securityContactEmail || "").replace(/[\r\n\s]/g, "");
     if (mail) files.push({ name: "security.txt", where: root + "/.well-known/security.txt", type: "text/plain",
       text: "Contact: mailto:" + mail + "\nExpires: " + new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 19) + "Z\nPreferred-Languages: en\nCanonical: " + root + "/.well-known/security.txt\n" });
     return { root: root, files: files, apis: linkset.length - 1, head: '<link rel="describedby" href="' + desc + '" type="application/json" profile="' + SPECS + '">\n<link rel="api-catalog" href="/.well-known/api-catalog">' };
+  }
+  // A first data contract (ODCS v3.2.0, guidelines G3.1 and G3.2) for the metadata of the research objects in the service,
+  // after the example in the guidelines. A property is required where the records have it, as the interoperability
+  // step's Part B questions say (EMB.fair, in SPII's one app); with nothing answered yet, the guidelines' minimum.
+  var GUIDE = "https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/";
+  function yq(v) { return JSON.stringify(String(v)); } // a double-quoted YAML scalar: JSON strings are valid YAML
+  function contract(b, root, ifc) {
+    var s = b.service, name = String(s.name || "").trim() || "the service", fair = {};
+    try { fair = (EMB && EMB.fair && EMB.fair()) || {}; } catch (e) { fair = {}; }
+    var has = function (g, pre) { var c = fair[g]; return Array.isArray(c) ? c.some(function (x) { return String(x).indexOf(pre) === 0; }) : null; };
+    var where = (ifc.contracts || []).filter(url)[0] || root + "/contracts/metadata.odcs.yaml";
+    var L = ["# A first data contract for the metadata of the research objects in " + name.replace(/[\r\n]+/g, " ") + ",",
+      "# made by the SPII service description form (" + GUIDE + "#g3-open-data-contracts).",
+      "# Complete it before you publish it: the schema you use (DCAT, CodeMeta, the OpenAIRE profile), the servers, the owner.",
+      "apiVersion: v3.2.0", "kind: DataContract", "id: " + yq(where.replace(/\.odcs\.ya?ml$|\.ya?ml$/i, "")),
+      "name: " + yq("Metadata of the research objects in " + name), "version: 0.1.0", "status: draft", "description:",
+      "  purpose: " + yq("The metadata of the research objects in " + name + ", for catalogues and for the next tool in the researcher's journey."),
+      "  usage: " + yq("Each record states the access status and the licence of its object.")];
+    var apis = (ifc.apis || []).filter(function (a) { return url(a.href); });
+    L.push("servers:");
+    (apis.length ? apis : [{ href: root, title: "production" }]).forEach(function (a, i) {
+      L.push("  - server: " + yq(String(a.title || "").trim() || "api-" + (i + 1)), "    type: api", "    location: " + yq(a.href));
+    });
+    var json = has("F3", "json-ld");
+    L.push("schema:", "  - name: record", "    logicalType: object", "    physicalType: " + yq(json === false ? "metadata record" : "JSON-LD record"),
+      "    description: " + yq("One research object in " + name + ", with its FAIR metadata (SPII guidelines, Part B)."), "    properties:");
+    // [name, logical type, description, guideline, choice id prefix (null: never required), taxonomy]
+    [["identifier", "string", "F1: the persistent identifier of the object (a DOI, Handle or SWHID), as a resolvable IRI", "F1", ["publications-and-datasets", "software"]],
+      ["type", "string", "F2, IR1: the resource type, a COAR Resource Types IRI", "F2", ["resource-type"], "https://vocabularies.coar-repositories.org/resource_types/"],
+      ["title", "string", "F2: the name or title", "F2", ["name-or-title"]],
+      ["creator", "array", "F1, F2: the creators, each with an ORCID IRI", "F2", ["creator"]],
+      ["created", "date", "F2: the creation date", "F2", ["creation-date"]],
+      ["available", "date", "F2: the date of open availability", "F2", ["date-of-open-availability"]],
+      ["version", "string", "F2, IR4: the version", "F2", ["version"]],
+      ["publisher", "string", "F2: the publisher, if applicable", "F2", null],
+      ["accessRights", "string", "IR2: the access status, a COAR Access Rights IRI", "IR2", ["the-access-status"], "https://vocabularies.coar-repositories.org/access_rights/"],
+      ["license", "string", "IR2: the licence, an SPDX or Creative Commons IRI", "IR2", ["the-licence"]],
+      ["isNewVersionOf", "string", "IR4: the PID of the previous version", "IR4", null]].forEach(function (r) {
+      var h = r[4] ? r[4].map(function (pre) { return has(r[3], pre); }) : [false], known = h.some(function (x) { return x !== null; });
+      var req = r[4] ? (known ? h.some(function (x) { return x === true; }) : true) : false;
+      L.push("      - name: " + r[0], "        logicalType: " + r[1], "        required: " + req,
+        "        description: " + yq(r[2] + (r[4] && known && !req ? " (not yet in your records, so not required here: see " + r[3] + ")" : "")));
+      if (r[1] === "array") L.push("        items:", "          logicalType: string");
+      if (r[5]) L.push("        authoritativeDefinitions:", "          - type: taxonomy", "            url: " + yq(r[5]));
+    });
+    L.push("customProperties:", "  - property: interactionType", "    value: metadata exchange");
+    var help = String(s.helpdeskEmail || "").replace(/[\r\n\s]/g, "");
+    if (help) L.push("support:", "  - channel: email", "    url: " + yq("mailto:" + help));
+    return { name: where.split("/").pop().split(/[?#]/)[0] || "metadata.odcs.yaml", where: where, type: "application/yaml", g: "G3.1, G3.2", text: L.join("\n") + "\n" };
   }
   function renderWellKnown(b) {
     var w = wellKnown(b), box = $("a-wellknown"); wkFiles = w ? w.files : [];
@@ -528,9 +579,9 @@
     var checks = addressFor(b), notes = [];
     if (!w.apis) notes.push("Add at least one interface with its OpenAPI description or documentation: otherwise the API catalogue lists no interface, and the SPII check (3B) marks G1.1 as not valid.");
     if (checks.replace(/\/+$/, "") !== w.root) notes.push('The SPII check (3B) looks for these files at ' + esc(checks) + '. <button type="button" class="ghost small" data-use-root>Check ' + esc(w.root) + "/ instead</button>");
-    box.innerHTML = '<p class="label">Files for your web server</p><p class="hint">Put each file at the address shown, on the server of ' + esc(w.root) + '. Serve the API catalogue with the content type <code>application/linkset+json</code>, and all three with <code>Access-Control-Allow-Origin: *</code> so that tools in a browser can read them (G1.8).</p>' +
+    box.innerHTML = '<p class="label">Files for your web server</p><p class="hint">Put each file at the address shown, on the server of ' + esc(w.root) + '. Serve the API catalogue with the content type <code>application/linkset+json</code>, and all of them with <code>Access-Control-Allow-Origin: *</code> so that tools in a browser can read them (G1.8).</p>' +
       notes.map(function (n) { return '<p class="note">' + n + "</p>"; }).join("") +
-      w.files.map(function (f, i) { return '<div class="wk-file"><div><b>' + esc(f.name) + '</b> → <code>' + esc(f.where) + '</code></div><button type="button" class="outline small" data-wk="' + i + '">Download</button><details><summary>Show</summary><pre>' + esc(f.text) + "</pre></details></div>"; }).join("") +
+      w.files.map(function (f, i) { return '<div class="wk-file"><div><b>' + esc(f.name) + '</b>' + (f.g ? ' <span class="g">(' + esc(f.g) + ')</span>' : "") + ' → <code>' + esc(f.where) + '</code></div><button type="button" class="outline small" data-wk="' + i + '">Download</button><details><summary>Show</summary><pre>' + esc(f.text) + "</pre></details></div>"; }).join("") +
       '<div class="wk-file"><div><b>On your home page</b>, in <code>&lt;head&gt;</code></div><details><summary>Show</summary><pre>' + esc(w.head) + "</pre></details></div>" +
       '<details><summary>Server settings (Apache, nginx)</summary><pre>' + esc('# Apache (.htaccess or the site configuration)\n<Files "api-catalog">\n  ForceType application/linkset+json\n</Files>\n<IfModule mod_headers.c>\n  <FilesMatch "^(api-catalog|security\\.txt|eosc-service\\.json)$">\n    Header set Access-Control-Allow-Origin "*"\n  </FilesMatch>\n</IfModule>\n\n# nginx\nlocation = /.well-known/api-catalog {\n  default_type application/linkset+json;\n  add_header Access-Control-Allow-Origin *;\n}\nlocation ~ ^/(\\.well-known/security\\.txt|eosc-service\\.json)$ {\n  add_header Access-Control-Allow-Origin *;\n}') + "</pre></details>";
   }
@@ -633,6 +684,7 @@
     $("json-out").textContent = JSON.stringify(b, null, 2);
     renderWellKnown(b);
     try { localStorage.setItem(DRAFT, JSON.stringify(b)); } catch (e) { /* private mode */ }
+    if (EMB && EMB.changed) EMB.changed({ name: b.service.name, description: b.service.description, webpage: b.service.webpage, filledInBy: b.catalogue.filledInBy, filledInOn: b.catalogue.filledInOn });
     return b;
   }
   function valid() {
@@ -828,6 +880,11 @@
   else {
     mount.addEventListener("click", function (e) { var a = e.target.closest('a[href="#add"]'); if (a) { e.preventDefault(); if (EMB.add) EMB.add(); else show("add"); } });
   }
+  if (EMB) { // in SPII's one app: the form's parts as numbered sections, like the assessments' sections
+    form.classList.add("in-app"); if (EMB.basic) form.classList.add("app-basic"); // basic: the app shows the basic description itself (api.set)
+    var secN = 0;
+    form.querySelectorAll(":scope > fieldset").forEach(function (f) { if (f.id === "f-principles" || (EMB.basic && f.id === "f-stages")) return; var lg = f.querySelector(":scope > legend"); if (lg) lg.insertAdjacentHTML("afterbegin", '<span class="sec-n">' + (++secN) + ".</span> "); });
+  }
   if (EMB) $("a-next").addEventListener("click", function (e) { var b = e.target.closest("[data-next]"); if (b && EMB.next) EMB.next(b.dataset.next); });
 
   var VOCS = "SERVICE_CLASSIFICATION SCIENTIFIC_DOMAIN TARGET_USER ACCESS_MODE TRL ORDER_TYPE".split(" ");
@@ -868,6 +925,16 @@
       form: function (b) { delete form.dataset.check; say(""); fill(b ? clean(b) : { service: { languageAvailabilities: ["EN"] } }); show("add"); },
       bundle: function (id) { var b = services.filter(function (x) { return x.id === id; })[0]; return b ? clean(b) : null; },
       show: show,
+      // the app's basic description (its own first card) into the form's hidden fields: { "service.name": "…", "catalogue.landscape": [ids] }
+      set: function (p) {
+        if (!p || typeof p !== "object") return;
+        Object.keys(p).forEach(function (n) {
+          if (n === "catalogue.landscape") { if (Array.isArray(p[n])) { touched = true; renderStages(p[n].filter(function (x) { return typeof x === "string"; })); } return; }
+          var el = /^(service|catalogue)\.[A-Za-z]+$/.test(n) && form.querySelector('[name="' + n + '"]');
+          if (el && el.type !== "checkbox" && p[n] != null) el.value = String(p[n]).slice(0, 4000);
+        });
+        update();
+      },
       reload: function () { merge(); render(); },
       detail: function (sid) { var b = services.filter(function (x) { return x.id === sid; })[0]; if (!b) return false; show("list"); open(slug(b)); return true; },
       propose: function (opt) { // opt.filledInBy: who filled in the assessment, when the form does not say who filled it in

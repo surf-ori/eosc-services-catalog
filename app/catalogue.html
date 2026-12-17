@@ -46,17 +46,17 @@
     <fieldset>
       <legend data-info="service">The service</legend>
       <div class="two">
-        <div data-field><label for="a-who" data-info="filledInBy">Filled in by</label><input id="a-who" name="catalogue.filledInBy" required placeholder="Your name"></div>
-        <div data-field><label for="a-date" data-info="filledInOn">Date</label><input id="a-date" name="catalogue.filledInOn" type="date" required></div>
+        <div data-field data-basic><label for="a-who" data-info="filledInBy">Filled in by</label><input id="a-who" name="catalogue.filledInBy" required placeholder="Your name"></div>
+        <div data-field data-basic><label for="a-date" data-info="filledInOn">Date</label><input id="a-date" name="catalogue.filledInOn" type="date" required></div>
       </div>
       <div class="two">
-        <div data-field><label for="a-name" data-info="name">Name</label><input id="a-name" name="service.name" required></div>
+        <div data-field data-basic><label for="a-name" data-info="name">Name</label><input id="a-name" name="service.name" required></div>
         <div data-field><label for="a-abbr" data-info="abbreviation">Abbreviation</label><input id="a-abbr" name="service.abbreviation"></div>
       </div>
       <div data-field><label for="a-tagline" data-info="tagline">Tagline</label><input id="a-tagline" name="service.tagline" placeholder="One line, e.g. Secure and flexible collaboration"></div>
-      <div data-field><label for="a-desc" data-info="description">Description</label><textarea id="a-desc" name="service.description" required></textarea></div>
+      <div data-field data-basic><label for="a-desc" data-info="description">Description</label><textarea id="a-desc" name="service.description" required></textarea></div>
       <div class="two">
-        <div data-field><label for="a-web" data-info="webpage">Web page</label><input id="a-web" name="service.webpage" type="url" required placeholder="https://"></div>
+        <div data-field data-basic><label for="a-web" data-info="webpage">Web page</label><input id="a-web" name="service.webpage" type="url" required placeholder="https://"></div>
         <div data-field><label for="a-launch" data-info="launchUrl">Start the tool at</label><input id="a-launch" name="catalogue.launchUrl" type="url" placeholder="https://"></div>
         <div data-field><label for="a-check" data-info="checkAddress">Address to check</label><input id="a-check" name="catalogue.checkAddress" type="url" placeholder="https:// (where the tool's interfaces are)"></div>
         <div data-field><label for="a-provider" data-info="provider">Provider</label><input id="a-provider" name="catalogue.provider" required list="a-members" placeholder="Type to search the SURF members"><datalist id="a-members"></datalist></div>
@@ -112,7 +112,6 @@
         <div data-field><label for="a-contracts" data-info="contracts">Data contracts (ODCS)</label><input id="a-contracts" placeholder="https://…odcs.yaml, comma separated (optional)"></div>
         <div data-field><label for="a-descurl" data-info="descUrl">Where you will put the service description</label><input id="a-descurl" type="url" placeholder="https://your-tool.example.org/eosc-service.json"></div>
       </div>
-      <div id="a-wellknown" class="wellknown"></div>
     </fieldset>
     <div class="actions">
       <button type="button" id="a-save">Save in this browser</button>
@@ -124,6 +123,11 @@
     </div>
     <p id="a-msg" role="status" aria-live="polite"></p>
     <div id="a-next" class="next-steps" hidden></div>
+    <section class="helpbox" id="a-helpbox" aria-labelledby="a-helpbox-h">
+      <h2 id="a-helpbox-h">Help: files that meet the interoperability guidelines</h2>
+      <p class="hint">Not part of the record. From what you filled in above, these are the files that let machines find and use your service, as the <a href="https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/" target="_blank" rel="noopener">SPII Practical Interoperability Guidelines</a> ask: the API catalogue (G1.1), the service description (G1.2, G2.1) and a first data contract (G3.1, G3.2). Download them and put them on your web server.</p>
+      <div id="a-wellknown" class="wellknown"></div>
+    </section>
     <details><summary>The record as JSON</summary><pre id="json-out"></pre></details>
   </form>
 </main>

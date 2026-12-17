@@ -72,6 +72,17 @@ dialog header h2 { margin: 0; } dialog dl { margin: var(--space-4) 0; display: g
 /* For machines: interfaces and the files for /.well-known/ */
 .iface { border: 1px dashed var(--border, #ccc); border-radius: var(--radius-2, 8px); padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2); }
 .iface label { display: block; font-size: var(--fs-caption); }
+/* the helper files: apart from the form, since they are not part of the record */
+.helpbox { margin-top: var(--space-5); padding: var(--space-4); border: 1px dashed var(--border, #c9c2b6); border-radius: .75rem; background: var(--faint, rgba(0, 0, 0, .025)); max-width: 52rem; }
+.helpbox h2 { font-size: 1.1rem; margin: 0 0 var(--space-2); }
+.wellknown .wk-file .g { font-size: var(--fs-caption); color: var(--muted-foreground, #6b6b6b); font-weight: 400; }
+/* in SPII's one app: the basic description is the app's own first card, the principles go through the app's next step */
+#add-form.in-app #f-principles, #add-form.app-basic [data-basic], #add-form.app-basic #f-stages { display: none; }
+/* in SPII's one app: each part of the form as a section, like the assessments' sections */
+#add-form.in-app > fieldset { border: 1px solid var(--border, #ddd); border-radius: .6rem; padding: 0 var(--space-4) var(--space-3); }
+#add-form.in-app > fieldset > legend { float: left; width: calc(100% + 2 * var(--space-4)); margin: 0 calc(-1 * var(--space-4)) var(--space-3); padding: .6rem 1rem; border-radius: .6rem .6rem 0 0; background: var(--sec, #5b2a86); color: #fff; font-weight: 700; font-size: 1.05rem; }
+#add-form.in-app > fieldset > legend + * { clear: left; }
+#add-form.in-app > fieldset > legend .info-i, #add-form.in-app > fieldset > legend button { color: #fff; border-color: rgba(255, 255, 255, .7); }
 .wellknown .wk-file { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--border, #ddd); }
 .wellknown .wk-file details { grid-column: 1 / -1; }
 .wellknown pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-caption); max-height: 24rem; overflow: auto; }
