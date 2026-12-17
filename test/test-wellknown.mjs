@@ -3,7 +3,9 @@
 //
 //   node test/test-wellknown.mjs           (Playwright with Chromium; the page's own files are served from this checkout)
 //   OUT=dir node test/test-wellknown.mjs   (also writes the downloaded files to dir, e.g. to run the SPII 3B check on them)
-import { readFileSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync, mkdirSync, mkdtempSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -60,9 +62,10 @@ await set("#a-contracts", "https://tool.example.org/contracts/records.odcs.yaml"
 r = await record();
 check("the interfaces go into the record (G2.4), with the API catalogue's address", r.catalogue.interfaces.apis[0].serviceDesc === "https://tool.example.org/api/openapi.json" && r.catalogue.interfaces.apiCatalog === "https://tool.example.org/.well-known/api-catalog" && r.catalogue.interfaces.contracts.length === 1, JSON.stringify(r.catalogue.interfaces));
 const names = await page.locator("#a-wellknown .wk-file b").allInnerTexts();
-check("three files and the lines for the home page", JSON.stringify(names) === '["api-catalog","eosc-service.json","security.txt","On your home page"]', JSON.stringify(names));
+check("four files and the lines for the home page", JSON.stringify(names) === '["api-catalog","eosc-service.json","records.odcs.yaml","security.txt","On your home page"]', JSON.stringify(names));
+check("the files are help apart from the form, with the guidelines they meet", (await page.locator("#add-form > fieldset #a-wellknown").count()) === 0 && (await page.locator("#a-helpbox #a-wellknown").count()) === 1 && /\(G3\.1, G3\.2\)/.test(await page.locator("#a-wellknown").innerText()));
 const got = {};
-for (const i of [0, 1, 2]) {
+for (const i of [0, 1, 2, 3]) {
   const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(`[data-wk="${i}"]`).click()]);
   got[dl.suggestedFilename()] = readFileSync(await dl.path(), "utf8");
 }
@@ -72,6 +75,16 @@ check("api-catalog: the interface with its OpenAPI description and documentation
 check("api-catalog: the description with the EOSC profile (G1.2) and the data contract (G1.4)", top.describedby[0].href === "https://tool.example.org/eosc-service.json" && top.describedby[0].profile === SPECS && /open-data-contract-standard/.test(top.describedby[1].profile));
 const desc = JSON.parse(got["eosc-service.json"]);
 check("the description: the service with its PID and its interfaces", desc.service.name === "Example Tool" && desc.service.alternativeIdentifiers[0].value === "21.T12345/SVC-EXAMPLE-TOOL" && desc.catalogue.interfaces.apiCatalog === top.anchor);
+// the first data contract (G3.1, G3.2): ODCS v3.2.0, at the address given, with the service's interface as its server
+const odcs = got["records.odcs.yaml"] || "";
+check("data contract: ODCS v3.2.0, its id from the address given, the interface as server", /^apiVersion: v3\.2\.0$/m.test(odcs) && /^kind: DataContract$/m.test(odcs) && /^id: "https:\/\/tool\.example\.org\/contracts\/records"$/m.test(odcs) && /location: "https:\/\/tool\.example\.org\/api\/"/.test(odcs), odcs.slice(0, 600));
+check("data contract: the FAIR minimum of the guidelines required when nothing is answered", ["identifier", "type", "title", "creator", "created", "available", "version", "accessRights", "license"].every((n) => new RegExp("- name: " + n + "\\n\\s+logicalType: \\w+\\n\\s+required: true").test(odcs)) && /- name: publisher\n\s+logicalType: string\n\s+required: false/.test(odcs), odcs);
+{ // valid against the JSON Schema of ODCS v3.2.0 (Python with pyyaml and jsonschema, as in the workflow)
+  const dir = mkdtempSync(tmpdir() + "/odcs-"); writeFileSync(dir + "/c.yaml", odcs);
+  const v = spawnSync(process.env.PYTHON || "python3", [ROOT + "test/validate_odcs.py", dir + "/c.yaml"], { encoding: "utf8" });
+  if (v.error || /No module named/.test(v.stderr || "")) console.log("SKIP  data contract against the ODCS JSON Schema: no Python with pyyaml and jsonschema");
+  else check("data contract: valid against the JSON Schema of ODCS v3.2.0", v.status === 0, (v.stdout || "") + (v.stderr || ""));
+}
 const sec = got["security.txt"];
 const exp = /Expires: (\S+)/.exec(sec);
 check("security.txt (RFC 9116): contact and an expiry in the future", /^Contact: mailto:security@tool\.example\.org$/m.test(sec) && exp && new Date(exp[1]) > new Date(), sec);
@@ -79,7 +92,7 @@ check("security.txt (RFC 9116): contact and an expiry in the future", /^Contact:
 check("the form says where the SPII check looks, and offers the root", /looks for these files at https:\/\/tool\.example\.org\/about/.test(await page.locator("#a-wellknown").innerText()));
 await page.click("[data-use-root]");
 check("…and then checks the root", (await page.locator("#a-check").inputValue()) === "https://tool.example.org/" && !(await page.locator("[data-use-root]").count()));
-if (process.env.SHOT) { await page.setViewportSize({ width: 1100, height: 900 }); await page.locator("#a-wellknown details").first().evaluate((d) => { d.open = true; }); await page.locator("#f-machines").screenshot({ path: process.env.SHOT }); }
+if (process.env.SHOT) { await page.setViewportSize({ width: 1100, height: 900 }); await page.locator("#a-wellknown details").first().evaluate((d) => { d.open = true; }); await page.locator("#a-helpbox").screenshot({ path: process.env.SHOT }); }
 if (process.env.OUT) { mkdirSync(process.env.OUT + "/.well-known", { recursive: true }); writeFileSync(process.env.OUT + "/.well-known/api-catalog", got["api-catalog"]); writeFileSync(process.env.OUT + "/eosc-service.json", got["eosc-service.json"]); writeFileSync(process.env.OUT + "/.well-known/security.txt", sec); }
 
 // saved in this browser: the card's detail shows the PID as a link
