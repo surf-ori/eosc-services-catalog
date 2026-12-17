@@ -44,6 +44,9 @@ The [tests workflow](.github/workflows/test.yml) runs both on every push and pul
 
 The EEN registration URL is then `https://<host>/api` (planned: `https://services.eosc.nl/api`).
 
+
+**As a container.** `docker build -t eosc-catalogue-api .` and `docker run -p 8000:8000 eosc-catalogue-api` ([`Dockerfile`](Dockerfile): python:3.12-slim, non-root, a health check on `/healthz`). The services are the files of the repository at build time, so a merge to `main` means a new image. The PID settings (`PID_API`, `PID_PREFIX`, `PID_USER`, `PID_PASSWORD`, `PID_MINT_TOKEN`) are environment variables; without them minting is off. How it runs together with SPII 3B's checks API: [docs/deploy in spii-overview](https://github.com/surf-ori/spii-overview/tree/main/docs/deploy).
+
 ## Node discovery and DCAT
 
 - [`.well-known/eosc-federation/node`](.well-known/eosc-federation/node): the EOSC Node Endpoint in the format of [EOSC Beyond D8.2, section 2.2.2](https://doi.org/10.5281/zenodo.17357992) (`node_endpoint`, `capabilities` with `capability_type`, `endpoint`, `version`), plus the Node Registry fields under `node_details` and the `api_spec`/`protocol` fields of the 2026 catalogue hackathon. The API serves the same file; it has to be published at `https://eosc.nl/.well-known/eosc-federation/node`.
