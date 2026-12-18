@@ -78,6 +78,16 @@ dialog header h2 { margin: 0; } dialog dl { margin: var(--space-4) 0; display: g
 .wellknown .wk-file .g { font-size: var(--fs-caption); color: var(--muted-foreground, #6b6b6b); font-weight: 400; }
 /* in SPII's one app: the basic description is the app's own first card, the principles go through the app's next step */
 #add-form.in-app #f-principles, #add-form.app-basic [data-basic], #add-form.app-basic #f-stages { display: none; }
+/* in SPII's one app: as wide as the app's cards, the sections in two columns on a wide screen; the form's own
+   Save and Send and its next steps give way to the app's bar (#a-host-bar) */
+#add-form.in-app { max-width: none; }
+#add-form.app-bar > .actions, #add-form.app-bar > #a-next { display: none; }
+#add-form.in-app .helpbox { max-width: none; }
+#add-form.in-app .rec-actions { margin: var(--space-2) 0; }
+@media (min-width: 1100px) {
+  #add-form.in-app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--space-4); align-items: start; }
+  #add-form.in-app > :not(fieldset), #add-form.in-app > #f-start { grid-column: 1 / -1; }
+}
 /* in SPII's one app: each part of the form as a section, like the assessments' sections */
 #add-form.in-app > fieldset { border: 1px solid var(--border, #ddd); border-radius: .6rem; padding: 0 var(--space-4) var(--space-3); }
 #add-form.in-app > fieldset > legend { float: left; width: calc(100% + 2 * var(--space-4)); margin: 0 calc(-1 * var(--space-4)) var(--space-3); padding: .6rem 1rem; border-radius: .6rem .6rem 0 0; background: var(--sec, #5b2a86); color: #fff; font-weight: 700; font-size: 1.05rem; }

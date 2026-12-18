@@ -66,6 +66,7 @@ await page.evaluate(() => api.list());
 check("api.list() shows the list again", await page.locator("#view-catalogue").isVisible() && await page.locator("#view-add").isHidden());
 await page.evaluate(() => api.form({ service: { name: "Embedded <b>one</b>", description: "From the app", languageAvailabilities: ["EN"] } }));
 check("in the app: the principles part is left to the app's next step, the parts are numbered sections", !(await page.locator("#f-principles").isVisible()) && /^1\.\s/.test(await page.locator("#add-form > fieldset > legend").first().innerText()));
+check("in the app without a bar of its own: the form keeps its Save and next steps", await page.locator("#a-save").isVisible() && (await page.locator("#a-host-bar").count()) === 0);
 check("in the app: the helper files sit apart from the form's sections", (await page.locator("#add-form > fieldset #a-wellknown").count()) === 0 && (await page.locator("#a-helpbox #a-wellknown").count()) === 1);
 check("api.form(bundle) fills the form and shows it", (await page.inputValue("#a-name")) === "Embedded <b>one</b>" && await page.locator("#view-add").isVisible());
 await page.click("#a-save"); await page.waitForSelector('#a-next [data-next="principles"]');

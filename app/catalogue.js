@@ -676,15 +676,17 @@
       g.toggleAttribute("data-todo", empty); if (empty) missing.push(g.dataset.name);
     });
     $("a-todo").textContent = !form.dataset.check ? "" : missing.length ? "Still to fill in (highlighted): " + missing.join(", ") + "." : "All required fields are filled in. Check them, then send.";
+    var total = form.querySelectorAll("[data-field] [required]").length + form.querySelectorAll("[data-required]").length;
+    return { done: total - missing.length, total: total, missing: missing };
   }
   function update() {
-    var b = toBundle(), was = services.filter(function (x) { return x.id === editing; })[0]; todo();
+    var b = toBundle(), was = services.filter(function (x) { return x.id === editing; })[0], req = todo();
     $("a-editing").hidden = !was;
     if (was) $("a-editing").textContent = "You are changing " + was.service.name + (was._local ? " (" + LOCAL[was._local].toLowerCase() + ")" : " from the catalogue") + ". Save keeps your changes in this browser; send them as a GitHub issue to propose them. Clear the form to start a new service.";
     $("json-out").textContent = JSON.stringify(b, null, 2);
     renderWellKnown(b);
     try { localStorage.setItem(DRAFT, JSON.stringify(b)); } catch (e) { /* private mode */ }
-    if (EMB && EMB.changed) EMB.changed({ name: b.service.name, description: b.service.description, webpage: b.service.webpage, filledInBy: b.catalogue.filledInBy, filledInOn: b.catalogue.filledInOn });
+    if (EMB && EMB.changed) EMB.changed({ name: b.service.name, description: b.service.description, webpage: b.service.webpage, filledInBy: b.catalogue.filledInBy, filledInOn: b.catalogue.filledInOn, required: req });
     return b;
   }
   function valid() {
@@ -881,7 +883,18 @@
     mount.addEventListener("click", function (e) { var a = e.target.closest('a[href="#add"]'); if (a) { e.preventDefault(); if (EMB.add) EMB.add(); else show("add"); } });
   }
   if (EMB) { // in SPII's one app: the form's parts as numbered sections, like the assessments' sections
-    form.classList.add("in-app"); if (EMB.basic) form.classList.add("app-basic"); // basic: the app shows the basic description itself (api.set)
+    form.classList.add("in-app");
+    // the app's own bar (Save, What's next) goes between the form and what the form makes (the files, the record):
+    // a slot for it; the form's own Save and Send give way to it, Download, Import and Clear go with the record
+    // (only when the app says it has one: EMB.bar)
+    if (EMB.bar) {
+      form.classList.add("app-bar");
+      var howTo = $("view-add").querySelector(":scope > p"); if (howTo && /Save it in this browser/.test(howTo.textContent)) howTo.hidden = true; // its buttons are the app's now
+      var slot = document.createElement("div"); slot.id = "a-host-bar"; $("a-helpbox").parentNode.insertBefore(slot, $("a-helpbox"));
+      var rec = $("json-out").closest("details"), more = document.createElement("div"); more.className = "actions rec-actions";
+      ["a-download", "a-import", "a-clear"].forEach(function (id) { more.appendChild($(id)); });
+      rec.insertBefore(more, $("json-out"));
+    } if (EMB.basic) form.classList.add("app-basic"); // basic: the app shows the basic description itself (api.set)
     var secN = 0;
     form.querySelectorAll(":scope > fieldset").forEach(function (f) { if (f.id === "f-principles" || (EMB.basic && f.id === "f-stages")) return; var lg = f.querySelector(":scope > legend"); if (lg) lg.insertAdjacentHTML("afterbegin", '<span class="sec-n">' + (++secN) + ".</span> "); });
   }
