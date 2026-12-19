@@ -529,47 +529,95 @@
   var GUIDE = "https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/";
   function yq(v) { return JSON.stringify(String(v)); } // a double-quoted YAML scalar: JSON strings are valid YAML
   function contract(b, root, ifc) {
-    var s = b.service, name = String(s.name || "").trim() || "the service", fair = {};
+    // A first data contract, section by section as in ODCS v3.2.0 and SPII 3A G3.2: each section reuses what the
+    // Describe step and the interoperability answers (EMB.fair, Part B) already say; what is not known yet is a comment.
+    var s = b.service, c = b.catalogue || {}, name = String(s.name || "").trim() || "the service", fair = {};
     try { fair = (EMB && EMB.fair && EMB.fair()) || {}; } catch (e) { fair = {}; }
-    var has = function (g, pre) { var c = fair[g]; return Array.isArray(c) ? c.some(function (x) { return String(x).indexOf(pre) === 0; }) : null; };
+    var has = function (g, pre) { var x = fair[g]; return Array.isArray(x) ? x.some(function (y) { return String(y).indexOf(pre) === 0; }) : null; };
+    var one = function (v) { return String(v || "").replace(/[\r\n]+/g, " ").trim(); };
     var where = (ifc.contracts || []).filter(url)[0] || root + "/contracts/metadata.odcs.yaml";
-    var L = ["# A first data contract for the metadata of the research objects in " + name.replace(/[\r\n]+/g, " ") + ",",
-      "# made by the SPII service description form (" + GUIDE + "#g3-open-data-contracts).",
-      "# Complete it before you publish it: the schema you use (DCAT, CodeMeta, the OpenAIRE profile), the servers, the owner.",
+    var L = ["# A first data contract for the metadata of the research objects in " + one(name) + ",",
+      "# made by the SPII service description form, section by section as in ODCS v3.2.0 (" + GUIDE + "#g3-open-data-contracts).",
+      "# Complete it before you publish it: the lines with # say what is still yours to fill in.",
+      "", "# Fundamentals",
       "apiVersion: v3.2.0", "kind: DataContract", "id: " + yq(where.replace(/\.odcs\.ya?ml$|\.ya?ml$/i, "")),
-      "name: " + yq("Metadata of the research objects in " + name), "version: 0.1.0", "status: draft", "description:",
+      "name: " + yq("Metadata of the research objects in " + name), "version: 0.1.0", "status: draft",
+      "dataProduct: " + yq("Research object metadata of " + name)];
+    // Terms of use (Part B IR2, IR3; the terms of use, access policy and privacy policy of the description)
+    var lic = has("IR2", "the-licence"), odrl = has("IR3", "machine-readable");
+    L.push("", "# Terms of use (IR2, IR3)", "description:",
       "  purpose: " + yq("The metadata of the research objects in " + name + ", for catalogues and for the next tool in the researcher's journey."),
-      "  usage: " + yq("Each record states the access status and the licence of its object.")];
-    var apis = (ifc.apis || []).filter(function (a) { return url(a.href); });
-    L.push("servers:");
-    (apis.length ? apis : [{ href: root, title: "production" }]).forEach(function (a, i) {
-      L.push("  - server: " + yq(String(a.title || "").trim() || "api-" + (i + 1)), "    type: api", "    location: " + yq(a.href));
-    });
+      "  usage: " + yq((lic === false ? "" : "Each record states the access status and the licence of its object. ") + "Metadata licence: to fill in (for example CC0 1.0)."),
+      "  limitations: " + yq(odrl ? "Restricted objects link an ODRL policy with the conditions for access." : "Restricted objects state their conditions for access (IR3)."));
+    var terms = [["termsOfUse", "Terms of use"], ["accessPolicy", "Access policy"], ["privacyPolicy", "Privacy policy"]].filter(function (t) { return url(s[t[0]]); });
+    if (terms.length) { L.push("  authoritativeDefinitions:"); terms.forEach(function (t) { L.push("    - type: businessDefinition", "      url: " + yq(s[t[0]]), "      description: " + yq(t[1])); }); }
+    // Schema: the community metadata schema (F3), with the FAIR fields (F1, F2, IR1, IR2, IR4) and their allowed values
     var json = has("F3", "json-ld");
-    L.push("schema:", "  - name: record", "    logicalType: object", "    physicalType: " + yq(json === false ? "metadata record" : "JSON-LD record"),
-      "    description: " + yq("One research object in " + name + ", with its FAIR metadata (SPII guidelines, Part B)."), "    properties:");
-    // [name, logical type, description, guideline, choice id prefix (null: never required), taxonomy]
+    L.push("", "# Schema (F3): the community metadata schema, with the FAIR fields and their allowed values (G3.3)",
+      "schema:", "  - name: record", "    logicalType: object", "    physicalType: " + yq(json === false ? "metadata record" : "JSON-LD record"),
+      "    description: " + yq("One research object in " + name + ", with its FAIR metadata (SPII guidelines, Part B)."),
+      "    # authoritativeDefinitions: link the schema you use (DCAT, CodeMeta, the OpenAIRE profile, DataCite, RO-Crate)",
+      "    properties:");
+    var COAR_AR = [["http://purl.org/coar/access_right/c_abf2", "open access"], ["http://purl.org/coar/access_right/c_f1cf", "embargoed access"], ["http://purl.org/coar/access_right/c_16ec", "restricted access"], ["http://purl.org/coar/access_right/c_14cb", "metadata only access"]];
+    // [name, logical type, description, guideline, choice id prefixes (null: never required), taxonomy, extra lines]
     [["identifier", "string", "F1: the persistent identifier of the object (a DOI, Handle or SWHID), as a resolvable IRI", "F1", ["publications-and-datasets", "software"]],
       ["type", "string", "F2, IR1: the resource type, a COAR Resource Types IRI", "F2", ["resource-type"], "https://vocabularies.coar-repositories.org/resource_types/"],
       ["title", "string", "F2: the name or title", "F2", ["name-or-title"]],
-      ["creator", "array", "F1, F2: the creators, each with an ORCID IRI", "F2", ["creator"]],
+      ["creator", "array", "F1, F2: the creators, each with an ORCID IRI", "F2", ["creator"], null,
+        ["        items:", "          logicalType: string", "          logicalTypeOptions:", "            pattern: " + yq("^https://orcid\\.org/\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$")]],
       ["created", "date", "F2: the creation date", "F2", ["creation-date"]],
       ["available", "date", "F2: the date of open availability", "F2", ["date-of-open-availability"]],
       ["version", "string", "F2, IR4: the version", "F2", ["version"]],
       ["publisher", "string", "F2: the publisher, if applicable", "F2", null],
-      ["accessRights", "string", "IR2: the access status, a COAR Access Rights IRI", "IR2", ["the-access-status"], "https://vocabularies.coar-repositories.org/access_rights/"],
+      ["accessRights", "string", "IR2: the access status, a COAR Access Rights IRI", "IR2", ["the-access-status"], "https://vocabularies.coar-repositories.org/access_rights/",
+        ["        enum:"].concat([].concat.apply([], COAR_AR.map(function (v) { return ["          - value: " + v[0], "            label: " + v[1]]; })))],
       ["license", "string", "IR2: the licence, an SPDX or Creative Commons IRI", "IR2", ["the-licence"]],
       ["isNewVersionOf", "string", "IR4: the PID of the previous version", "IR4", null]].forEach(function (r) {
       var h = r[4] ? r[4].map(function (pre) { return has(r[3], pre); }) : [false], known = h.some(function (x) { return x !== null; });
       var req = r[4] ? (known ? h.some(function (x) { return x === true; }) : true) : false;
       L.push("      - name: " + r[0], "        logicalType: " + r[1], "        required: " + req,
         "        description: " + yq(r[2] + (r[4] && known && !req ? " (not yet in your records, so not required here: see " + r[3] + ")" : "")));
-      if (r[1] === "array") L.push("        items:", "          logicalType: string");
+      if (r[6]) L.push.apply(L, r[6]); else if (r[1] === "array") L.push("        items:", "          logicalType: string");
       if (r[5]) L.push("        authoritativeDefinitions:", "          - type: taxonomy", "            url: " + yq(r[5]));
     });
-    L.push("customProperties:", "  - property: interactionType", "    value: metadata exchange");
-    var help = String(s.helpdeskEmail || "").replace(/[\r\n\s]/g, "");
-    if (help) L.push("support:", "  - channel: email", "    url: " + yq("mailto:" + help));
+    // Data quality (recommended): rules a machine runs on every delivery
+    L.push("", "# Data quality (recommended): rules a machine runs on every delivery (G3.3)",
+      "    quality:", "      - id: every_record_has_a_title", "        metric: nullValues", "        mustBe: 0", "        description: " + yq("F2: every record has a title."));
+    // Team and support (the provider, the helpdesk and the security contact of the description)
+    var help = String(s.helpdeskEmail || "").replace(/[\r\n\s]/g, ""), sec = String(s.securityContactEmail || "").replace(/[\r\n\s]/g, "");
+    L.push("", "# Team", "team:", "  name: " + yq(one(c.provider) || name), "  members:",
+      "    - username: " + yq(help || "owner"), "      role: owner", "    # add the data steward of these records, with role: data steward");
+    L.push("", "# Support & communication channels");
+    if (help || sec || url(s.userManual)) {
+      L.push("support:");
+      if (help) L.push("  - channel: helpdesk", "    tool: email", "    url: " + yq("mailto:" + help), "    scope: issues");
+      if (sec) L.push("  - channel: security", "    tool: email", "    url: " + yq("mailto:" + sec), "    scope: issues");
+      if (url(s.userManual)) L.push("  - channel: documentation", "    tool: other", "    url: " + yq(s.userManual), "    scope: interactive");
+    } else L.push("# support: the helpdesk e-mail of your description goes here");
+    // SLA (recommended): left to the provider, with the principles they come from
+    L.push("", "# Service-level agreement (recommended), for example:",
+      "# slaProperties:", "#   - property: frequency      # how often new records come", "#     value: 1", "#     unit: d",
+      "#   - property: retention      # the principle Available and preserved", "#     value: 10", "#     unit: y");
+    // Servers: the endpoint and the protocol, one per route (A1)
+    var apis = (ifc.apis || []).filter(function (a) { return url(a.href); });
+    L.push("", "# Infrastructure & servers (A1): the endpoint and the protocol, one server per route", "servers:");
+    (apis.length ? apis : [{ href: root, title: "production" }]).forEach(function (a, i) {
+      L.push("  - server: " + yq(String(a.title || "").trim() || "api-" + (i + 1)), "    type: api", "    environment: production", "    location: " + yq(a.href));
+    });
+    if (url(ifc.mcp)) L.push("  - server: mcp", "    type: api", "    environment: production", "    location: " + yq(ifc.mcp), "    description: " + yq("MCP server for AI agents (G4)."));
+    [["oai-pmh", "OAI-PMH", "oai-pmh"], ["a-sparql", "SPARQL", "sparql"], ["coar-notify", "COAR Notify (G3.4)", "ldn"], ["a-bulk", "a bulk download (Parquet)", "https"]].forEach(function (r) {
+      if (has("A1", r[0])) L.push("  # " + r[1] + " (your answer at A1): add it, for example", "  # - server: " + r[2], "  #   type: custom", "  #   location: https://...", "  #   customProperties:", "  #     - property: protocol", "  #       value: " + r[2]);
+    });
+    // AI context (recommended; G4, G4.5)
+    L.push("", "# AI context (recommended): how AI agents may use these records (G4, G4.5)", "context:",
+      "  instructions: " + yq("Cite a research object by its persistent identifier, and check its access status and licence before you offer or reuse it."),
+      "  constraints:", "    - id: respect-access-status", "      constraint: " + yq("Do not use the files of restricted or embargoed objects without permission."));
+    // Custom properties: the SPII terms
+    var stages = (Array.isArray(c.landscape) ? c.landscape : []).filter(function (x) { return /^[a-z-]{2,30}$/.test(String(x)); });
+    L.push("", "# Custom properties: the SPII terms", "customProperties:",
+      "  - property: spiiResearchObjectType", "    value: " + yq("to fill in (publication, dataset, software, ...)"),
+      "  - property: spiiInteractionType", "    value: metadata exchange",
+      "  - property: spiiResearchActivities", "    value: " + (stages.length ? "[" + stages.join(", ") + "]" : "[]"));
     return { name: where.split("/").pop().split(/[?#]/)[0] || "metadata.odcs.yaml", where: where, type: "application/yaml", g: "G3.1, G3.2", text: L.join("\n") + "\n" };
   }
   function renderWellKnown(b) {

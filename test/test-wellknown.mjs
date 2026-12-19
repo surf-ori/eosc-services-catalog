@@ -85,6 +85,13 @@ check("data contract: the FAIR minimum of the guidelines required when nothing i
   if (v.error || /No module named/.test(v.stderr || "")) console.log("SKIP  data contract against the ODCS JSON Schema: no Python with pyyaml and jsonschema");
   else check("data contract: valid against the JSON Schema of ODCS v3.2.0", v.status === 0, (v.stdout || "") + (v.stderr || ""));
 }
+{ // G3.2 (draft 0.5): the contract follows the sections of ODCS, each filled from the description where it can
+  const sec = ["# Fundamentals", "# Terms of use", "# Schema", "# Data quality", "# Team", "# Support & communication channels", "# Service-level agreement", "# Infrastructure & servers", "# AI context", "# Custom properties"];
+  const at = sec.map((s) => odcs.indexOf(s));
+  check("data contract: the sections of ODCS, in order", at.every((i, k) => i >= 0 && (k === 0 || i > at[k - 1])), JSON.stringify(at));
+  check("data contract: the core sections filled in (purpose, usage, team, support from the security contact, the SPII terms)", /^ {2}purpose: /m.test(odcs) && /^ {2}usage: /m.test(odcs) && /^team:\n {2}name: /m.test(odcs) && /^support:\n {2}- channel: security\n {4}tool: email\n {4}url: "mailto:security@tool\.example\.org"/m.test(odcs) && /spiiResearchObjectType/.test(odcs) && /spiiInteractionType/.test(odcs) && /spiiResearchActivities/.test(odcs), odcs.slice(0, 200));
+  check("data contract: the FAIR fields with their allowed values (ORCID pattern, COAR access rights), a quality rule and an AI context", /pattern: "\^https:\/\/orcid/.test(odcs) && /value: http:\/\/purl\.org\/coar\/access_right\/c_abf2/.test(odcs) && /metric: nullValues/.test(odcs) && /^context:\n {2}instructions: /m.test(odcs));
+}
 const sec = got["security.txt"];
 const exp = /Expires: (\S+)/.exec(sec);
 check("security.txt (RFC 9116): contact and an expiry in the future", /^Contact: mailto:security@tool\.example\.org$/m.test(sec) && exp && new Date(exp[1]) > new Date(), sec);

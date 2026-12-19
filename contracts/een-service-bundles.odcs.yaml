@@ -82,6 +82,14 @@ slaProperties:
   - property: retention
     value: current
     description: The API gives the current version of each service only.
+# AI context (SPII 3A G3.2)
+context:
+  instructions: >-
+    Each result is an EOSC service bundle; its id is surf-node:servicebundle:<slug> and equals service.id.
+    Use the vocabularies of the EEN Guidelines V7.2 to read the coded fields.
+  constraints:
+    - id: exchange-only
+      constraint: This exchange holds only the services in the EOSC Exchange; do not read it as the whole SURF catalogue.
 customProperties:
   - property: spiiInteractionType
     value: metadata exchange
