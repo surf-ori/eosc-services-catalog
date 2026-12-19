@@ -71,6 +71,18 @@ slaProperties:
   - property: frequencyOfUpdate
     value: on change
     description: A record changes as soon as its service file is merged and catalogue.json is rebuilt.
+# AI context (SPII 3A G3.2)
+context:
+  instructions: >-
+    Find services with find_services and read one with get_service. Name a service by its name and link its
+    webpage; the stages (landscape) and practices are SPII's placement, not the provider's own claim.
+  verifiedStatements:
+    - id: eosc-exchange
+      question: Which services are in the EOSC Exchange?
+      answer: Those whose catalogue.eoscExchange is true; only they go to the EOSC EU Node.
+  constraints:
+    - id: practices-estimate
+      constraint: Do not present the open science practices of a record as confirmed by its provider; they are a first estimate.
 customProperties:
   - property: spiiInteractionType
     value: [metadata exchange, API integration, other (MCP)]
